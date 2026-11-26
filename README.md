@@ -20,7 +20,76 @@ Web-App, die für einen Umstiegsbahnhof den konkreten Weg vom Ankunftsgleis zum 
 - **Frontend:** React + Vite + TypeScript. Design siehe unten. Mobil zuerst.
 - **Betrieb:** Frontend statisch auf **Vercel**, Backend als dauerhaft laufender **Container** (Fly.io). Bewusst getrennt – SSE, EVA-Poller und Graph-Cache brauchen einen Prozess mit Gedächtnis, den Serverless nicht garantiert. Siehe [`docs/deployment.md`](./docs/deployment.md).
 
-## Hier weitermachen (Stand 26.11.2026, abends)
+## Hier weitermachen (Stand 26.11.2026, nachts – morgen, 27.11., weiter)
+
+### Morgen als Erstes
+
+1. **iOS-Bau mit Mitteilungen starten (Julian):** *GitHub → Actions → iOS →
+   Run workflow*, Zweig **`feat/mitteilungen`** (nicht `main`!). Lauf 19
+   von heute Abend lief auf `main` `c49b181` – also wieder **ohne**
+   Mitteilungen (gleicher Code wie Lauf 18). Der Workflow baut bei *Run
+   workflow* auch auf diesem Zweig für TestFlight. Kritisch beim ersten Lauf:
+   Übersetzen der Erweiterung „Mitteilung“ (Simulator-Job) und ggf. „No
+   profiles for 'online.umstieg.app.mitteilung'“ im TestFlight-Job → App-ID
+   im Portal anlegen, „Re-run failed jobs“. Claude verfolgt den Lauf über
+   die API.
+2. **Testen** nach „Testanleitung Mitteilungen über Firebase“ unten
+   (Testmitteilung bei gesperrtem Handy zuerst).
+3. **TikTok-Voiceover** weiter (Abschnitt „TikTok 1“ unten): drei
+   Probestimmen mit VoxCPM2 erzeugen, Julian wählt.
+
+### Sitzung 26.11.2026: Commits, Pushes, Deploys, Bauten
+
+Alle Commits mit Julian als Autor, ohne Claude-Kennzeichnung, auf
+`feat/mitteilungen`:
+
+| Commit | Inhalt |
+|---|---|
+| `9f7a8bc` | feat(app): Reise beim Server an- und abmelden, lokale Mitteilungen als Rückfall (Task 8) |
+| `53d9c0c` | feat(app): Server-Mitteilungen als Meldungen nachtragen, Antippen öffnet die Reise (Task 9) |
+| `58330b7` | feat(app): aufgeklappte Mitteilung mit Live-Stand – Content Extension `Mitteilung` (Task 10) |
+| `3da7be0` | docs: Datenschutz, `PrivacyInfo.xcprivacy`, Store-Vorlage, `NOTICE`, `docs/app-ios.md`, README (Task 11) |
+| `9e3faa1` | fix(app): gleiche Reise während der Anmeldung verwirft das Ergebnis nicht mehr; `import CoreText` (Abschlussdurchsicht) |
+| `de2dee9` | fix(app): Testmitteilung (`test: '1'`) nie als Meldung nachtragen; README mit Testanleitungen |
+| *(dieser)* | docs: README – Stand der Sitzung, morgen weiter |
+
+| Was | Wann | Stand |
+|---|---|---|
+| **Deploy Backend** Fly `umstieg-backend` **v39** aus `932b453` (`flyctl deploy backend --ha=false`) | 26.11., ~20:10 | eine Maschine, health 200, `FIREBASE_SERVICE_ACCOUNT` „Deployed“, FCM erreichbar (Test mit erfundenem Token → 502 `token-ungueltig`) |
+| **Push** `feat/mitteilungen` `932b453..de2dee9` (auf Julians Anweisung) | 26.11., abends | 6 Commits; danach kein Lauf auf dem Zweig |
+| Vercel / `main` | – | **unverändert** auf `c49b181` |
+| iOS Lauf 17 (`main` `c49b181`) | 19:57 | abgebrochen (Fotoschritt) |
+| iOS **Lauf 18** (`main` `c49b181`) | 20:11–20:37 | grün, in TestFlight (Build 18) – ohne Mitteilungen |
+| iOS **Lauf 19** (`main` `c49b181`) | 21:09–21:33 | grün, in TestFlight (Build 19) – **gleicher Code wie 18, ohne Mitteilungen** |
+
+Außerhalb des Repos eingerichtet: VoiceStudio 0.5.8 in `E:\VoiceStudio`
+(siehe „TikTok 1“).
+
+### TikTok 1 – Schnitt fertig, neues Voiceover in Arbeit
+
+Ordner: `E:\Claude-code\Umstieg_Medienordner\TikTok\` (nicht im Repo).
+
+- **Schnitt fertig:** `TikTok_1_Chaos_Gleis16_3x.mp4` (30,1 s) – „Chaos mit
+  VO“ mit 1,25-fach, die „Karte“ (Sek. 22–27) ersetzt durch „Gleis 4 Gleis
+  16“ Sek. 3–25 mit 3-fach. Alte Fassung `…_4x.mp4` (33,5 s, ohne 1,25-fach)
+  liegt noch daneben.
+- **Neues Voiceover:** Entwurf `design-voiceover.md` (freigegeben, mit
+  Julians Kartenzeile „Du folgst einfach der Route. Vom Regio zur S-Bahn –
+  ohne einen Sprint einzulegen.“), Plan `plan-voiceover.md`.
+  Modell **VoxCPM2** (Apache 2.0, kommerziell erlaubt) statt OmniVoice
+  (nicht-kommerziell). Weg A: Synchronisation in VoiceStudio.
+- **Stand:** VoxCPM2-Engine installiert (`E:\VoiceStudio\engines\voxcpm2`),
+  als TTS-Engine gewählt, Lizenz angenommen; Gewichte (5 GB) laden bzw.
+  sind geladen nach `E:\VoiceStudio\modelle`. Skript für die Proben:
+  `arbeit\proben.sh` (w1, w2 weiblich, m1 männlich – Julians Wahl).
+- **Weiter:** Plan Task 1 Step 2 – `bash arbeit/proben.sh`, dann Julian
+  hört und wählt; danach Stimme speichern, Synchronisation, Export
+  `TikTok_1_Chaos_Gleis16_VO_neu.mp4`.
+- **Achtung:** VoxCPM2 braucht auf der CPU viel RAM (frei waren 6,4 GB);
+  vorher Chrome/WhatsApp schließen. Beim Hochladen auf TikTok „KI-generierte
+  Inhalte“ einschalten (Lizenzpflicht).
+
+## Davor: Stand 26.11.2026, abends
 
 ### Mitteilungen über Firebase – in 1.0, App-Seite fertig, Cloud-Bau steht aus
 
@@ -29,9 +98,9 @@ Julian, 26.11.2026: **„Mitteilungen in 1.0 – deploye“.**
 | | Stand |
 |---|---|
 | Backend (Tasks 1–6) | **auf Fly ausgeliefert** am 26.11.2026 aus `feat/mitteilungen` `932b453` (`flyctl deploy backend --ha=false`, eine Maschine, Release v39). Geprüft: `/api/health` 200, `FIREBASE_SERVICE_ACCOUNT` „Deployed“, `POST /api/mitteilungen/test` mit erfundenem Token → 502 `token-ungueltig` (FCM erreicht, nichts verschickt) |
-| App (Tasks 7–11) | auf `feat/mitteilungen` committet; `origin/feat/mitteilungen` steht auf `932b453` (Task 7), **Tasks 8–11 nicht gepusht**. Frontend 1279/1279 Tests (110 Dateien), Lint und Bau grün; Backend 1233/1233 |
+| App (Tasks 7–11) | auf `feat/mitteilungen` committet und **gepusht** (`de2dee9`), noch **nicht gebaut**. Frontend 1279/1279 Tests (110 Dateien), Lint und Bau grün; Backend 1233/1233 |
 | `main`, Vercel | unverändert auf `c49b181` |
-| iOS | **Bau 5** = Lauf 18 aus `main` `c49b181` in TestFlight (26.11.2026, ohne Mitteilungen; Lauf 17 abgebrochen) |
+| iOS | Lauf 18 und 19 aus `main` `c49b181` in TestFlight (26.11.2026, beide ohne Mitteilungen; Lauf 17 abgebrochen) |
 
 **Neu in der App (Tasks 8–11):**
 
@@ -69,9 +138,9 @@ speichern (Datenschutztext ändern) – Julians Entscheidung.
 
 **Als Nächstes (jeweils nur auf Julians Anweisung):**
 
-1. **Push von `feat/mitteilungen`** und Simulator-Lauf (*Actions → iOS → Run
-   workflow* auf `feat/mitteilungen`): prüft Swift, `Mitteilung.appex`,
-   Firebase-Plist und Auto-Init.
+1. ~~Push von `feat/mitteilungen`~~ (erledigt 26.11.2026) und Lauf
+   (*Actions → iOS → Run workflow* auf `feat/mitteilungen`): prüft Swift,
+   `Mitteilung.appex`, Firebase-Plist und Auto-Init und lädt nach TestFlight.
 2. Ist der grün: **`main` per Fast-Forward nachziehen** (Vercel baut die
    Website neu – dort ändert sich nur der Datenschutztext) und **Bau 6**
    über *Run workflow* auf `main`. Falls das Archiv „No profiles for
@@ -107,10 +176,10 @@ die Erinnerung 5 Min. vor Ankunft. Geprüft wird, was seit Bau 4 neu ist:
    App ihn unterwegs (alle 3 Min.).
 5. Befunde mit Foto nach `E:\Claude-code\Fehlerbilder\` und hier eintragen.
 
-#### Testanleitung Mitteilungen über Firebase (ab Bau 6)
+#### Testanleitung Mitteilungen über Firebase (ab dem ersten Bau aus `feat/mitteilungen`)
 
-Voraussetzung: Bau 6 aus `main` nach dem Fast-Forward von `feat/mitteilungen`
-(Schritte 1–2 oben), Backend v39 läuft schon. Am besten zuerst die App
+Voraussetzung: ein TestFlight-Bau aus `feat/mitteilungen` (Lauf auf dem
+Zweig, siehe „Morgen als Erstes“), Backend v39 läuft schon. Am besten zuerst die App
 löschen und neu aus TestFlight installieren, damit iOS die
 Mitteilungs-Erlaubnis frisch fragt.
 
