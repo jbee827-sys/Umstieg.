@@ -65,7 +65,24 @@ Alle Commits mit Julian als Autor, ohne Claude-Kennzeichnung, auf
 Außerhalb des Repos eingerichtet: VoiceStudio 0.5.8 in `E:\VoiceStudio`
 (siehe „TikTok 1“).
 
-### TikTok 1 – Schnitt fertig, neues Voiceover in Arbeit
+### TikTok-Videos – drei fertig (27.11.2026)
+
+Ordner `E:\Claude-code\Umstieg_Medienordner\TikTok\final\`:
+
+| Datei | Länge | Stimme | Inhalt |
+|---|---|---|---|
+| `TikTok_1_Chaos_Gleis16_VO_neu.mp4` | 30,1 s | w2 „Umstieg Energisch“ (`523d456b`) | Chaos-Schnitt mit Karte, neuer Text laut `design-voiceover.md` |
+| `TikTok_2_Woher_weiss_ich_mein_Gleis_VO_neu.mp4` | 37,8 s | w2 | Motion Graphic, Frage am Anfang, lockerer; eingebrannte Untertitel durch neue im gleichen Stil ersetzt |
+| `TikTok_3_Bento_Pitch_VO.mp4` | 31,5 s | m1 „Umstieg Pitch m1“ (`41a96161`) | Pitch aus der Wir-Perspektive, Soundeffekte des Originals leise darunter |
+
+Alle −14 bis −15 LUFS, 1080×1920, per Transkription geprüft. Erzeugt mit
+VoxCPM2 (Apache 2.0) Satz für Satz und selbst gemischt (`arbeit\sprich.sh`,
+`arbeit\mische.sh`, `arbeit\untertitel.py`) – die Synchronisation von
+VoiceStudio brach bei Satz 1 mit `dub_timing_overflow` ab und verwarf dabei
+alle Sätze. **Beim Hochladen „KI-generierte Inhalte“ einschalten.**
+
+#### TikTok 1 – Vorgeschichte (26.11.2026)
+
 
 Ordner: `E:\Claude-code\Umstieg_Medienordner\TikTok\` (nicht im Repo).
 
