@@ -1,5 +1,5 @@
 import { SCHLUESSEL as ENTWURF_SCHLUESSEL } from '../sitzung/eingabespeicher'
-import { REISE_SCHLUESSEL } from '../sitzung/reisespeicher'
+import { REISE_SCHLUESSEL, reiseAblage } from '../sitzung/reisespeicher'
 
 /**
  * Was der Nutzer vor der Einführungstour im Sitzungsspeicher hatte - roh, so
@@ -13,10 +13,8 @@ export interface Sicherung {
   eintraege: Record<string, string | null>
 }
 
-const SCHLUESSEL = [ENTWURF_SCHLUESSEL, REISE_SCHLUESSEL]
-
 /** Wie in den Speichermodulen: Schon der Zugriff kann werfen (Safari privat). */
-function speicher(): Storage | null {
+function sitzungsspeicher(): Storage | null {
   try {
     return window.sessionStorage
   } catch {
@@ -24,12 +22,20 @@ function speicher(): Storage | null {
   }
 }
 
+/**
+ * Je Schlüssel die Ablage, in der das Speichermodul ihn führt. Die Reise
+ * liegt in der App im localStorage (`reiseAblage`, seit 30.11.2026).
+ */
+const ABLAGEN: Record<string, () => Storage | null> = {
+  [ENTWURF_SCHLUESSEL]: sitzungsspeicher,
+  [REISE_SCHLUESSEL]: reiseAblage,
+}
+
 export function sichere(): Sicherung {
-  const s = speicher()
   const eintraege: Record<string, string | null> = {}
-  for (const schluessel of SCHLUESSEL) {
+  for (const [schluessel, ablage] of Object.entries(ABLAGEN)) {
     try {
-      eintraege[schluessel] = s ? s.getItem(schluessel) : null
+      eintraege[schluessel] = ablage()?.getItem(schluessel) ?? null
     } catch {
       eintraege[schluessel] = null
     }
@@ -38,10 +44,10 @@ export function sichere(): Sicherung {
 }
 
 export function stelleWiederHer(sicherung: Sicherung): void {
-  const s = speicher()
-  if (!s) return
   for (const [schluessel, wert] of Object.entries(sicherung.eintraege)) {
     try {
+      const s = ABLAGEN[schluessel]?.()
+      if (!s) continue
       if (wert === null) s.removeItem(schluessel)
       else s.setItem(schluessel, wert)
     } catch {

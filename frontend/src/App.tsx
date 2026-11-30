@@ -162,7 +162,7 @@ function App() {
   // auch im Bahnhof ohne Netz, wo neu rechnen nicht ginge.
   const [start] = useState(() => {
     const reise = liesReise()
-    return { reise, bildschirm: startBildschirm(window.location.pathname, reise !== null) }
+    return { reise, bildschirm: startBildschirm(window.location.pathname, reise !== null, istApp()) }
   })
   const [bildschirm, setzeBildschirmRoh] = useState<Bildschirm>(start.bildschirm)
   // EIN Zeitpunkt fuer alle Zweige - Ampel-Countdown und Schrittanzeige lesen

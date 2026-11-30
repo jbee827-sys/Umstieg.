@@ -31,9 +31,14 @@ export function brauchtReise(b: Bildschirm): boolean {
   return b !== 'eingabe'
 }
 
-/** Womit die App startet: die Adresse, wenn es die Reise dazu gibt, sonst die Eingabe. */
-export function startBildschirm(pfad: string, hatReise: boolean): Bildschirm {
+/**
+ * Womit die App startet: die Adresse, wenn es die Reise dazu gibt, sonst die
+ * Eingabe. In der App (`reiseFortsetzen`) fuehrt `/` mit gespeicherter Reise
+ * zur Uebersicht - dort startet sie nach dem Beenden durch iOS, und die
+ * Reise endet in der App erst mit „Angekommen" (30.11.2026).
+ */
+export function startBildschirm(pfad: string, hatReise: boolean, reiseFortsetzen = false): Bildschirm {
   const b = bildschirmAusPfad(pfad)
-  if (!b) return 'eingabe'
+  if (!b) return reiseFortsetzen && hatReise ? 'dashboard' : 'eingabe'
   return brauchtReise(b) && !hatReise ? 'eingabe' : b
 }

@@ -2,6 +2,7 @@ import type { Bahnsteigabschnitt, RouteErgebnis, RoutenVariante } from '../api/t
 import type { EingabeWerte } from '../components/Eingabe'
 import type { Meldung } from '../meldungen/modell'
 import { sitzungsspeicherGesperrt } from '../einfuehrung/zustand'
+import { istApp } from '../plattform/istApp'
 
 /**
  * Die laufende Reise, gesichert im Sitzungsspeicher dieses Tabs (Spec
@@ -11,7 +12,8 @@ import { sitzungsspeicherGesperrt } from '../einfuehrung/zustand'
  * Anzeige ohne Netz weiterlaeuft. Ein Neuladen aber, versehentlich oder vom
  * Browser im Hintergrund erzwungen, verlor sie, und neu rechnen geht im
  * Bahnhof ohne Netz gerade nicht. Der Sitzungsspeicher ueberlebt das Neuladen
- * und endet mit dem Tab.
+ * und endet mit dem Tab. In der App liegt sie im localStorage, siehe
+ * `reiseAblage`.
  */
 export interface Reise {
   werte: EingabeWerte
@@ -44,19 +46,32 @@ interface Ablage {
   reise: Reise
 }
 
-// Wie im Eingabespeicher: Schon der Zugriff kann werfen (Safari privat,
-// gesperrte Site-Daten). Ohne Speicher laeuft die App weiter, nur ohne
-// Gedaechtnis ueber das Neuladen hinaus.
+/**
+ * Wo die Reise liegt: im Browser im Sitzungsspeicher des Tabs, in der App im
+ * `localStorage` (Julian, 30.11.2026). Beendet iOS die App - haeufig nach
+ * laengerer Sperre -, ist der Sitzungsspeicher leer, und das Antippen einer
+ * Mitteilung oeffnete eine leere Eingabe statt der Reise. In der App endet
+ * die Reise deshalb erst mit „Angekommen" (oder nach `REISE_HOECHSTALTER_MS`).
+ *
+ * Ohne die Tour-Sperre - die Sitzungssicherung der Tour braucht dieselbe
+ * Ablage. Wie im Eingabespeicher kann schon der Zugriff werfen (Safari privat,
+ * gesperrte Site-Daten); ohne Speicher laeuft die App weiter, nur ohne
+ * Gedaechtnis ueber das Neuladen hinaus.
+ */
+export function reiseAblage(): Storage | null {
+  try {
+    return istApp() ? window.localStorage : window.sessionStorage
+  } catch {
+    return null
+  }
+}
+
 function speicher(): Storage | null {
   // Waehrend der Einfuehrungstour gibt es keinen: Ihre Reise ist ein
   // Beispiel. Laedt jemand mitten in der Tour neu, stuende sie sonst als
   // eigene Reise da - an der Stelle der echten.
   if (sitzungsspeicherGesperrt()) return null
-  try {
-    return window.sessionStorage
-  } catch {
-    return null
-  }
+  return reiseAblage()
 }
 
 const VARIANTEN = new Set(['schnellste', 'einfachste', 'barrierefrei', 'mit-stopp'])
@@ -110,7 +125,12 @@ export function liesReise(jetzt: number = Date.now()): Reise | null {
     if (!istObjekt(abgelegt)) return null
     const { fassung, gespeichertUm, reise } = abgelegt as Partial<Ablage>
     if (!LESBARE_FASSUNGEN.has(fassung as number) || typeof gespeichertUm !== 'number') return null
-    if (jetzt - gespeichertUm > REISE_HOECHSTALTER_MS) return null
+    if (jetzt - gespeichertUm > REISE_HOECHSTALTER_MS) {
+      // Wegraeumen, nicht nur uebergehen: In der App bliebe sie sonst im
+      // localStorage liegen, bis die naechste Reise sie ueberschreibt.
+      s.removeItem(REISE_SCHLUESSEL)
+      return null
+    }
     return istReise(reise) ? reise : null
   } catch {
     // Beschaedigter Eintrag: verwerfen. Die Eingabe ist unangenehmer als

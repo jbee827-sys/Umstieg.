@@ -12,7 +12,8 @@ import { BETREIBER } from '../rechtliches/betreiber'
 // - Reise (Route, Meldungen) im sessionStorage, seit 11.10.2026:
 //   sitzung/reisespeicher.ts, geloescht bei „Angekommen" (App.tsx,
 //   bestaetigeAnkunft), abgesichert in sitzung/reisespeicher.test.ts und
-//   App.test.tsx
+//   App.test.tsx. In der App seit 30.11.2026 im localStorage (reiseAblage),
+//   abgesichert in sitzung/reisespeicher.app.test.ts
 // - Adressen je Bildschirm (/eingabe, /weg ...), seit 11.10.2026:
 //   navigation/adressen.ts - sie tragen keine Reisedaten
 // - Darstellung (Hell/Dunkel) im localStorage, seit 05.10.2026:
@@ -412,10 +413,16 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
           sie ihn ungelesen. Der Text verlässt dein Gerät nicht.
         </p>
         <p>
-          <strong>Speicher auf dem Gerät:</strong> Eingabe und Reise liegen wie
-          oben beschrieben im <code>sessionStorage</code> – in der App bleiben
-          sie, bis du „Angekommen“ bestätigst, einen neuen Umstieg eingibst
-          oder iOS die App beendet.
+          <strong>Speicher auf dem Gerät:</strong> Die Eingabe liegt wie oben
+          beschrieben im <code>sessionStorage</code> – in der App bleibt sie,
+          bis du „Angekommen“ bestätigst, einen neuen Umstieg eingibst oder iOS
+          die App beendet. Die Reise selbst – Bahnhof oder Haltestellen, Züge,
+          Gleise, berechneter Weg und Meldungen – speichert die App im{' '}
+          <code>localStorage</code>, damit sie da ist, auch wenn iOS die App
+          zwischendurch beendet, etwa wenn du später eine Mitteilung antippst.
+          Gelöscht wird sie, sobald du „Angekommen“ bestätigst; ein neuer
+          Umstieg ersetzt sie, und nach 6 Stunden ohne Änderung verwirft die App
+          sie beim nächsten Öffnen. Auch sie verlässt dein Gerät dafür nicht.
         </p>
         <p>
           <strong>Nutzungszählung nur mit Einwilligung:</strong> Die oben
@@ -441,8 +448,9 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
           Abs. 1 lit. a DSGVO. Widerrufen kannst du sie jederzeit unter
           „Einstellungen“ → „Anonyme Nutzungszählung“ → „Aus“; danach wird
           nichts mehr gesendet. Deine Antwort merkt sich die App im{' '}
-          <code>localStorage</code> als Wort „ja“ oder „nein“ – in der App
-          neben der Darstellung der einzige Eintrag dort.
+          <code>localStorage</code> als Wort „ja“ oder „nein“ – dort liegen
+          in der App sonst nur die Darstellung und die laufende Reise (siehe
+          „Speicher auf dem Gerät“).
         </p>
         <p>
           <strong>Links zu anderen Seiten</strong> (etwa zu den Datenquellen

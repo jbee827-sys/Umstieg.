@@ -146,6 +146,15 @@ Julian, 26.11.2026: **„Mitteilungen in 1.0 – deploye“.**
   „Testmitteilung senden“* – vor der Einreichung entfernen (Liste in
   `docs/app-ios.md`).
 
+**Erledigt 30.11.2026 (Julian: „Ja reise speichern. Außer angekommen“):**
+In der App liegt die Reise jetzt im `localStorage` (`reiseAblage` in
+`sitzung/reisespeicher.ts`), im Browser weiter im `sessionStorage`. Gelöscht
+mit „Angekommen“, ersetzt durch einen neuen Umstieg, nach 6 h ohne Änderung
+beim Öffnen weggeräumt. Startet die App auf `/` mit gespeicherter Reise,
+zeigt sie die Übersicht. Tour-Sicherung nutzt dieselbe Ablage. Datenschutz
+(„Speicher auf dem Gerät“, localStorage-Satz bei der Nutzungszählung)
+angepasst. Kommt erst mit dem nächsten Bau nach Lauf 21. Der frühere Stand:
+
 **Offen, nicht in diesem Paket (Abschlussdurchsicht 26.11.2026):** Die
 Reise liegt in der App im `sessionStorage`. Hat iOS die App beendet (häufig
 nach längerer Zeit gesperrt), öffnet das Antippen einer Mitteilung eine

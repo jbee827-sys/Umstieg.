@@ -39,4 +39,13 @@ describe('Adressen der Bildschirme', () => {
     expect(startBildschirm('/', true)).toBe('eingabe')
     expect(startBildschirm('/irgendwas', true)).toBe('eingabe')
   })
+
+  // Julian, 30.11.2026: Die App startet nach dem Beenden durch iOS auf `/` -
+  // mit gespeicherter Reise soll sie die Reise zeigen, nicht die Eingabe.
+  it('in der App ohne Adresse: mit Reise die Übersicht, ohne die Eingabe', () => {
+    expect(startBildschirm('/', true, true)).toBe('dashboard')
+    expect(startBildschirm('/', false, true)).toBe('eingabe')
+    expect(startBildschirm('/weg', true, true)).toBe('navigation')
+    expect(startBildschirm('/eingabe', true, true)).toBe('eingabe')
+  })
 })

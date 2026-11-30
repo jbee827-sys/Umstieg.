@@ -212,6 +212,17 @@ describe('Datenschutz: die App', () => {
     expect(zeige()).toMatch(/localStorage\s*als Wort „ja“ oder „nein“/)
   })
 
+  // Seit 30.11.2026 liegt die Reise in der App im localStorage
+  // (sitzung/reisespeicher.ts, reiseAblage) - bis „Angekommen“.
+  it('sagt, dass die Reise in der App bis „Angekommen“ im localStorage bleibt', () => {
+    const text = zeige()
+    expect(text).toMatch(/Die Reise selbst[\s\S]*speichert die App im\s*localStorage/)
+    expect(text).toContain('auch wenn iOS die App zwischendurch beendet')
+    expect(text).toContain('sobald du „Angekommen“ bestätigst')
+    expect(text).toContain('nach 6 Stunden ohne Änderung')
+    expect(text).not.toMatch(/neben der Darstellung der einzige Eintrag/)
+  })
+
   it('nennt den Widerruf in den Einstellungen von iOS', () => {
     const text = zeige()
     expect(text).toContain('„Umstieg.“ → „Standort“')
