@@ -20,7 +20,22 @@ Web-App, die für einen Umstiegsbahnhof den konkreten Weg vom Ankunftsgleis zum 
 - **Frontend:** React + Vite + TypeScript. Design siehe unten. Mobil zuerst.
 - **Betrieb:** Frontend statisch auf **Vercel**, Backend als dauerhaft laufender **Container** (Fly.io). Bewusst getrennt – SSE, EVA-Poller und Graph-Cache brauchen einen Prozess mit Gedächtnis, den Serverless nicht garantiert. Siehe [`docs/deployment.md`](./docs/deployment.md).
 
-## Hier weitermachen (Stand 26.11.2026, nachts – morgen, 27.11., weiter)
+## Hier weitermachen (Stand 30.11.2026)
+
+- **Lauf 20** (`main`, versehentlich) grün, ohne Mitteilungen. **Lauf 21**
+  (`feat/mitteilungen` `de2dee9`): Simulator grün (die Erweiterung „Mitteilung“
+  übersetzt), **Archiv gescheitert** (Exit 65). Wahrscheinliche Ursache:
+  `aps-environment` = `production`, das Archiv wird aber mit einem
+  Entwicklungsprofil signiert. Behoben auf `development` (Commit vom
+  30.11.); braucht Push und einen **neuen** Lauf, „Re-run“ reicht nicht.
+  Vorsorglich App-ID `online.umstieg.app.mitteilung` im Portal prüfen.
+- Reise in der App bis „Angekommen“ gespeichert (`9cd4488`, gepusht).
+- Einreichungsprüfung: `docs/app-store-eintrag.md`, Abschnitt „Prüfung
+  30.11.2026“. Privacy-Manifest um `UserDefaults`/`1C8F.1` ergänzt (App und
+  Teilen), Etikett um Firebase-Diagnosedaten (7 Arten), neuer
+  Altersfreigabe-Fragebogen.
+
+## Davor: Stand 26.11.2026, nachts
 
 ### Morgen als Erstes
 
@@ -321,7 +336,8 @@ ansehen.
    Plist, beide Secrets vorhanden (nur Namen), Dienstkonto bekommt bei Google
    ein Zugangstoken (ohne eine Mitteilung zu senden).
 2. **Task 7 – lokal erledigt 24.11.2026 (`040cf33`), Cloud-Bau steht aus:**
-   `@capacitor-firebase/messaging` 8.6.0, `aps-environment` = production,
+   `@capacitor-firebase/messaging` 8.6.0, `aps-environment` = production
+   (seit 30.11.2026 `development` – mit production scheiterte Lauf 21 im Archiv),
    `FirebaseMessagingAutoInitEnabled` = NO, kein Banner bei offener App,
    Kategorie `reise` (Aktionen `weg`, `oeffnen`) im `AppDelegate`, APNs-Token
    an das Plugin. Abweichungen vom Plan:

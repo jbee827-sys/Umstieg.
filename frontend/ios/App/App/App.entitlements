@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- App Group fuer die Teilen-Erweiterung (UebergabeSpeicher.swift).
-     aps-environment: Push ueber Firebase/APNs (Konzept Mitteilungen 6.2). Immer
-     production - die App wird nur fuer TestFlight/App Store signiert. -->
+     aps-environment: Push ueber Firebase/APNs (Konzept Mitteilungen 6.2).
+     development, nicht production: Die automatische Signatur archiviert mit
+     einem ENTWICKLUNGSprofil (docs/app-ios.md), und das erlaubt nur
+     development - mit production scheiterte Lauf 21 (30.11.2026) im Archiv.
+     Beim Export fuer App Store Connect setzt Xcode production ein; TestFlight-
+     und Store-Bauten bekommen also Mitteilungen ueber das Produktions-APNs. -->
 <plist version="1.0">
 <dict>
 	<key>aps-environment</key>
-	<string>production</string>
+	<string>development</string>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.online.umstieg.app</string>

@@ -26,8 +26,13 @@
     Fuer die App-Funktion, nicht mit der Identitaet verknuepft, kein
     Tracking. Das Firebase-SDK bringt sein eigenes Manifest mit.
 
-  Schnittstellen mit Begruendungspflicht nutzt der eigene Code nicht. Die
-  Capacitor-Pakete bringen ihre eigenen Manifeste mit.
+  Schnittstellen mit Begruendungspflicht: UserDefaults(suiteName:) in
+  UebergabeSpeicher.swift - der gemeinsame Speicher der App Group
+  group.online.umstieg.app zwischen App und Teilen-Erweiterung. Grund 1C8F.1
+  (nur innerhalb derselben App Group). Die Erweiterung Teilen hat dafuer ein
+  eigenes Manifest (Teilen/PrivacyInfo.xcprivacy). Bis zum 30.11.2026 stand
+  hier faelschlich, der eigene Code nutze keine solche Schnittstelle.
+  Die Capacitor- und Firebase-Pakete bringen ihre eigenen Manifeste mit.
 -->
 <plist version="1.0">
 <dict>
@@ -111,6 +116,15 @@
 		</dict>
 	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -212,6 +212,12 @@ describe('Datenschutz: die App', () => {
     expect(zeige()).toMatch(/localStorage\s*als Wort „ja“ oder „nein“/)
   })
 
+  // Laut den Privacy-Manifesten von FirebaseMessaging/-Installations meldet
+  // das SDK Diagnosedaten (Firebase-„User-Agent“: Geraet, OS, App) - 30.11.2026.
+  it('nennt die technischen Angaben, die das Firebase-Modul uebermittelt', () => {
+    expect(zeige()).toContain('übermittelt technische Angaben wie Gerätetyp, iOS- und App-Version')
+  })
+
   // Seit 30.11.2026 liegt die Reise in der App im localStorage
   // (sitzung/reisespeicher.ts, reiseAblage) - bis „Angekommen“.
   it('sagt, dass die Reise in der App bis „Angekommen“ im localStorage bleibt', () => {

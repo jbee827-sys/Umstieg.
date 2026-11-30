@@ -389,7 +389,8 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
           Apple an dein Gerät zustellt. Google erhält dafür als unser
           Auftragsverarbeiter die Gerätekennung und den Text jeder Mitteilung
           (Zug, Gleis, Uhrzeit, Bahnhof); das Firebase-Modul in der App bildet
-          dazu eine Installationskennung. Google verarbeitet die Daten auch in
+          dazu eine Installationskennung und übermittelt technische Angaben wie
+          Gerätetyp, iOS- und App-Version. Google verarbeitet die Daten auch in
           den USA; abgesichert ist das durch das EU-US Data Privacy Framework.
           Google Analytics, Crashlytics oder andere Firebase-Dienste nutzt die
           App nicht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO – die

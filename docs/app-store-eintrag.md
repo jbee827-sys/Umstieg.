@@ -1,7 +1,9 @@
 # App Store: Vorlagen für den Store-Eintrag (Paket 10)
 
-Stand 24.10.2026. Claude liefert, Julian trägt in App Store Connect ein und
-gibt frei. Grenzen von Apple in Klammern; gezählt mit Leerzeichen.
+Stand 30.11.2026 (erste Fassung 24.10.2026; am 30.11. gegen Apples aktuelle
+Anforderungen geprüft, siehe „Prüfung 30.11.2026“ am Ende). Claude liefert,
+Julian trägt in App Store Connect ein und gibt frei. Grenzen von Apple in
+Klammern; gezählt mit Leerzeichen.
 
 ## Grunddaten
 
@@ -17,7 +19,31 @@ gibt frei. Grenzen von Apple in Klammern; gezählt mit Leerzeichen.
 | Datenschutz-URL | `https://www.umstieg.online/datenschutz` |
 | Marketing-URL | `https://www.umstieg.online/` |
 | Copyright | `2026 Julian Beerbaum` |
-| Altersfreigabe | 4+ (alle Fragen des Fragebogens: „Keine“ bzw. „Nein“ – kein Web-Browser mit freiem Zugang, keine nutzergenerierten Inhalte, keine Käufe) |
+| Altersfreigabe | 4+ – Fragebogen siehe unten |
+| Inhaltsrechte | **Ja**, die App zeigt Inhalte Dritter (Fahrplandaten der DB, Transitous/DELFI, OpenStreetMap, Karten von OpenFreeMap) – und wir haben die Rechte dazu. **Erst bestätigen, wenn die DB-Bedingungen geprüft sind** (`app-store-datenquellen.md`, Abschnitt 2) |
+| Anmeldung für die Prüfung | nicht nötig (kein Konto) |
+| Kontakt für die Prüfung | Vorname, Name, Telefon, E-Mail – trägt Julian ein |
+
+## Altersfreigabe (Fragebogen seit 2025)
+
+Apple hat die Stufen 2025 auf 4+, 9+, 13+, 16+ und 18+ umgestellt und
+Pflichtfragen ergänzt (In-App-Kontrollen, Fähigkeiten, Medizin/Wellness).
+Seit dem 16.11.2026 fragt App Store Connect zusätzlich nach **geteiltem
+Standort**, Pflicht für alle Apps bis zum 12.01.2027.
+
+- Alle Inhaltsfragen (Gewalt, Sexualität, Glücksspiel, Drogen, Horror …):
+  **Keine**
+- Medizinische oder Wellness-Themen: **Nein**
+- Freier Web-Zugang: **Nein** (Links öffnen nur einzelne Seiten in einer
+  Safari-Ansicht)
+- Nutzergenerierte Inhalte: **Nein**
+- Nachrichten/Chat: **Nein** („Etwas melden“ ist eine Mail an uns, kein
+  Austausch zwischen Nutzern)
+- Werbung: **Nein**
+- Geteilter Standort (mit anderen Personen): **Nein**
+- In-App-Kontrollen / Elternkontrolle / Altersprüfung: **Nein**
+
+Ergebnis: 4+.
 
 ## Schlüsselwörter (100)
 
@@ -32,8 +58,11 @@ umsteigen,bahnhof,anschluss,bahnsteig,zug,weg,aufzug,barrierefrei,verspätung,gl
 
 ## Werbetext (170)
 
-> Neu: Umstieg. warnt dich, wenn dein Anschluss das Gleis wechselt, und
-> erinnert dich fünf Minuten vor der Ankunft an dein Abfahrtsgleis.
+> Umstieg. warnt dich, wenn dein Anschluss das Gleis wechselt, und erinnert
+> dich fünf Minuten vor der Ankunft an dein Abfahrtsgleis.
+
+(Ohne „Neu:“ – für die erste Fassung ist nichts neu. Der Werbetext lässt sich
+jederzeit ohne neue Prüfung ändern.)
 
 ## Beschreibung (4000)
 
@@ -73,7 +102,10 @@ umsteigen,bahnhof,anschluss,bahnsteig,zug,weg,aufzug,barrierefrei,verspätung,gl
 > Marketplace), Transitous/DELFI; Bahnhofsgeometrie: © OpenStreetMap-
 > Mitwirkende. Quelloffen unter der AGPL: github.com/jbee827-sys/Umstieg.
 
-## Neuigkeiten (erste Fassung)
+## Neuigkeiten (erst ab Version 1.0.1)
+
+Bei der ersten Version zeigt App Store Connect das Feld „Neuigkeiten“ nicht
+an. Für das erste Update liegt bereit:
 
 > Die erste Fassung von Umstieg. als App – mit Mitteilungen bei Gleiswechsel,
 > Erinnerung vor der Ankunft und Haptik beim Gehen.
@@ -86,6 +118,16 @@ je Eingabe, Übersicht und Weg mit der Beispielreise Berlin Hbf. Apple
 verlangt für iPhone mindestens ein Foto in 6,9 Zoll (1320 × 2868) und für
 iPad in 13 Zoll (2064 × 2752); kleinere Größen leitet App Store Connect
 daraus ab. Julian wählt aus (Vorschlag: hell, alle drei Bildschirme).
+**Beide Sätze sind Pflicht**: Die App läuft auch auf dem iPad
+(`TARGETED_DEVICE_FAMILY = 1,2`). Fotos aus einem Bau ohne
+„Testmitteilung“-Knopf nehmen.
+
+## Barrierefreiheit (freiwillig)
+
+Das Barrierefreiheits-Etikett ist noch freiwillig. Angeben darf man eine
+Funktion nur, wenn alle üblichen Aufgaben der App damit gehen. Vorschlag:
+vorerst leer lassen. *Dunkle Darstellung* erst angeben, wenn Julian sie am
+iPhone durchgeprüft hat; VoiceOver und Große Schrift erst nach eigener Prüfung.
 
 ## App-Datenschutz („Datenschutz-Etikett“)
 
@@ -98,9 +140,10 @@ aufbewahrt, als die Anfrage in Echtzeit braucht. Umstieg. bewahrt nichts auf
 Server an Transitous, und dort haben wir keinen Einfluss darauf, ob sie
 protokolliert wird. Deshalb der vorsichtige Vorschlag:
 
-- **Ja, Daten werden erfasst** – sechs Arten (Kontakt und Kundensupport seit
+- **Ja, Daten werden erfasst** – sieben Arten (Kontakt und Kundensupport seit
   dem 16.11.2026, für „Etwas melden“ in der App; Gerätekennung und Andere
-  Daten seit dem 26.11.2026, für die Server-Mitteilungen):
+  Daten seit dem 26.11.2026, für die Server-Mitteilungen; Diagnosedaten seit
+  dem 30.11.2026, weil das Firebase-SDK sie in seinem Manifest angibt):
   - *Standort → Genauer Standort*: Verwendung **App-Funktionalität**, mit
     der Identität verknüpft **Nein**, Tracking **Nein**. Nicht „grob“: Die
     App rundet auf drei Nachkommastellen (etwa 110 m), und ab drei Stellen
@@ -117,11 +160,26 @@ protokolliert wird. Deshalb der vorsichtige Vorschlag:
   - *Kennungen → Geräte-ID*: Verwendung **App-Funktionalität**, mit der
     Identität verknüpft **Nein**, Tracking **Nein** (das FCM-Token für die
     Mitteilungen; nur mit der Mitteilungs-Erlaubnis von iOS)
-  - *Andere Daten → Andere Datentypen*: Verwendung **App-Funktionalität**,
-    mit der Identität verknüpft **Nein**, Tracking **Nein** (die laufende
-    Reise – Bahnhof, Züge, Gleise, Zeiten –, die der Server bis kurz nach
-    der Abfahrt, höchstens 8 Stunden, im Arbeitsspeicher hält; Google
-    erhält als Auftragsverarbeiter Token und Mitteilungstext)
+  - *Andere Daten → Andere Datentypen*: Verwendung **App-Funktionalität**
+    und **Analyse**, mit der Identität verknüpft **Nein**, Tracking **Nein**
+    (die laufende Reise – Bahnhof, Züge, Gleise, Zeiten –, die der Server bis
+    kurz nach der Abfahrt, höchstens 8 Stunden, im Arbeitsspeicher hält;
+    Google erhält als Auftragsverarbeiter Token und Mitteilungstext. „Analyse“
+    nur, weil das Manifest von FirebaseMessaging diesen Zweck nennt – wir
+    werten nichts aus)
+  - *Diagnose → Andere Diagnosedaten*: Verwendung **App-Funktionalität** und
+    **Analyse**, mit der Identität verknüpft **Nein**, Tracking **Nein**
+    (der Firebase-„User-Agent“: Gerätetyp, iOS-Version, Bundle-ID; laut den
+    Manifesten von FirebaseMessaging und FirebaseInstallations)
+
+Warum die Firebase-Angaben: Firebase bringt eigene Privacy-Manifeste mit
+(`FirebaseMessaging`: Geräte-ID, Andere Daten [Analyse], Andere
+Diagnosedaten; `FirebaseInstallations`: Andere Diagnosedaten [Analyse]).
+Apple fasst alle Manifeste eines Baus im Datenschutzbericht zusammen. Das
+Etikett in App Store Connect soll dazu passen, sonst kann die Prüfung
+nachfragen. Firebase selbst schreibt, der Entwickler müsse die Angaben am
+tatsächlichen Gebrauch prüfen
+(firebase.google.com/docs/ios/app-store-data-collection).
 
 „Verknüpft: Ja“ ist die vorsichtige Angabe: Wer seine Adresse dazuschreibt,
 ist über sie erkennbar, und die Nachricht steht in derselben Mail. Apple
@@ -132,7 +190,13 @@ aktuellem Wortlaut prüfen. Angeben schadet nicht; Weglassen kann es.
 
 Die strenge Lesart („Daten werden nicht erfasst“) wäre vertretbar, solange
 nur unser Server die Koordinate sieht; mit Transitous als Drittem ist sie es
-nicht sicher. Dieselben sechs Angaben stehen in `PrivacyInfo.xcprivacy`.
+nicht sicher. Die ersten sechs Angaben stehen in `PrivacyInfo.xcprivacy`; die
+Diagnosedaten deckt das Manifest des Firebase-SDK ab. Zusätzlich steht dort
+seit dem 30.11.2026 der Grund `1C8F.1` für `UserDefaults` (App Group der
+Teilen-Erweiterung), ebenso in `Teilen/PrivacyInfo.xcprivacy`.
+
+Die gespeicherte Reise im `localStorage` der App (seit 30.11.2026) zählt
+nicht: Was nur auf dem Gerät bleibt, gilt bei Apple nicht als „erfasst“.
 
 ## Exportkonformität
 
@@ -162,7 +226,7 @@ die Verschlüsselung des Systems (HTTPS). Die Frage erscheint dann nicht.
 >   minutes before arrival. Permission is requested only once a journey is
 >   running. With permission, the app registers the running journey with our
 >   server, which watches the departure board and sends the notifications via
->   Firebase Cloud Messaging (no Analytics, no other Firebase services); the
+>   Firebase Cloud Messaging (no Google Analytics, no other Firebase services); the
 >   journey is held in memory only until shortly after departure (at most 8
 >   hours). Without permission or server, the app falls back to local
 >   notifications. Long-press a notification to see the live status (content
@@ -180,5 +244,45 @@ die Verschlüsselung des Systems (HTTPS). Die Frage erscheint dann nicht.
 >   Umstieg. opens, the "Reise importieren" dialog shows the connection and
 >   asks which change to take over.
 >
+> - "Etwas melden" (report a problem, below the settings on the first screen): sends a message,
+>   and optionally an email address for a reply, by email to the developer.
+>   There is no exchange between users.
+>
 > The app is open source under the AGPL with an additional permission for app
 > store distribution: https://github.com/jbee827-sys/Umstieg.
+
+## Prüfung 30.11.2026 – was vor dem Einreichen noch fehlt
+
+Abgeglichen mit den App Review Guidelines (Fassung 16.10.2026), den Seiten
+„App Privacy Details“ und „Submitting“, der Altersfreigabe 2025/2026, den
+Bildschirmfoto-Größen und den Firebase-Manifesten.
+
+**Texte:** fertig (Name, Untertitel 28/30, Schlüsselwörter 96/100 Byte ohne
+Marken, Werbetext, Beschreibung, URLs, Prüfhinweis). Alle Funktionen der
+Beschreibung sind mit den Mitteilungen in 1.0 wahr.
+
+**Erledigt im Code (30.11.2026):** Privacy-Manifest mit `UserDefaults`/`1C8F.1`
+(App und Teilen); `aps-environment` = `development` (Ursache für das
+Scheitern von Lauf 21 im Archiv); Datenschutzerklärung nennt die
+Firebase-Diagnosedaten.
+
+**Noch offen:**
+1. Testfunktionen entfernen – „Testmitteilung senden“ (App und Backend-Route)
+  und „Teilen-Diagnose“ – nach dem Test am iPhone (Richtlinien 2.1/2.5.19).
+2. DB-Bedingungen prüfen (Inhaltsrechte, 5.2.1/5.2.2) und Transitous-Nachricht
+   abschicken.
+3. In App Store Connect: Etikett mit sieben Arten, Altersfreigabe-Fragebogen,
+   Inhaltsrechte, Prüfkontakt, Bildschirmfotos iPhone **und** iPad.
+4. iPad-Sichtprüfung (die Prüfung testet iPhone-Apps auch auf dem iPad) und
+   iPhone im Querformat ansehen (ist freigegeben).
+5. Version: `app-v1.0.0` zeigt auf einen alten Commit. Entweder Tag
+   `app-v1.0.1` und Version 1.0.1 in App Store Connect, oder *Run workflow*
+   auf `main` mit Version 1.0.
+
+`NSLocationAlwaysAndWhenInUseUsageDescription` bleibt in `Info.plist`, obwohl
+die App nur „Beim Verwenden“ fragt. Ohne den Text meldet Apple ITMS-90683,
+weil das Standort-Plugin die „Immer“-Abfrage im Code enthält
+(`docs/app-ios.md`).
+
+SDK: Hochladen verlangt seit 28.04.2026 Xcode 26 mit iOS-26-SDK; der Ablauf
+läuft auf `macos-26`. Ab April 2027 kommen Xcode 27 und iOS 15 als Minimum.
