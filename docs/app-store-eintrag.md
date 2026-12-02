@@ -287,8 +287,9 @@ Standort hat nur noch einen neutralen Knopf „Weiter“ (5.1.1(iv)).
    Web-Fassung (Hinweis „Browsereinstellungen“).
 3. In App Store Connect: Etikett mit sieben Arten, Altersfreigabe-Fragebogen,
    Inhaltsrechte, Prüfkontakt, Bildschirmfotos iPhone **und** iPad.
-4. iPad-Sichtprüfung (die Prüfung testet iPhone-Apps auch auf dem iPad) und
-   iPhone im Querformat ansehen (ist freigegeben).
+4. iPad-Sichtprüfung (die Prüfung testet iPhone-Apps auch auf dem iPad). Das
+   iPhone läuft seit dem 02.12.2026 nur im Hochformat (`Info.plist`); das iPad
+   behält alle vier Richtungen, sonst verlangt Apple `UIRequiresFullScreen`.
 5. Version: *Run workflow* auf `main` – ohne Tag nimmt der Ablauf
    `MARKETING_VERSION` = 1.0 aus dem Projekt. Der alte Tag `app-v1.0.0`
    (Commit `1fd512d`) bleibt unbenutzt.
