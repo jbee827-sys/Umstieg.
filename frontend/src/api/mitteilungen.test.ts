@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { meldeReiseAb, meldeReiseAn, schickeTestmitteilung, type ReiseAnmeldung } from './mitteilungen'
+import { meldeReiseAb, meldeReiseAn, type ReiseAnmeldung } from './mitteilungen'
 
 const reise: ReiseAnmeldung = {
   ort: { pfad: 'bahnhof', eva: '8011160' },
@@ -48,19 +48,5 @@ describe('Reise abmelden', () => {
 
     fetchMock.mockRejectedValueOnce(new TypeError('offline'))
     await expect(meldeReiseAb('tok')).resolves.toBeUndefined()
-  })
-})
-
-describe('Testmitteilung', () => {
-  it('ist nur bei 204 verschickt', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
-    expect(await schickeTestmitteilung('tok')).toBe(true)
-    const [url, init] = fetchMock.mock.calls[0]
-    expect(String(url)).toMatch(/\/api\/mitteilungen\/test$/)
-    expect(init.method).toBe('POST')
-    expect(JSON.parse(init.body)).toEqual({ token: 'tok', plattform: 'ios' })
-
-    fetchMock.mockResolvedValueOnce(new Response('{"fehler":"token-ungueltig"}', { status: 502 }))
-    expect(await schickeTestmitteilung('tok')).toBe(false)
   })
 })

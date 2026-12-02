@@ -362,7 +362,7 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
         </p>
         <p>
           <strong>Standort:</strong> Die App fragt nicht beim Start. Erst wenn
-          du auf „Standort verwenden“ tippst, zeigt iOS die Abfrage – und nur
+          du unter dem Hinweis zum Standort auf „Weiter“ tippst, zeigt iOS die Abfrage – und nur
           für die Zeit, in der du die App verwendest. Verarbeitet wird die
           Position wie unter „Standortdaten“ beschrieben. Widerrufen kannst du
           die Erlaubnis jederzeit in den Einstellungen von iOS unter

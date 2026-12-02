@@ -69,17 +69,3 @@ export async function meldeReiseAb(token: string): Promise<void> {
     // siehe oben
   }
 }
-
-/** VORUEBERGEHEND fuer TestFlight - vor der Einreichung entfernen (wie die Route im Backend). */
-export async function schickeTestmitteilung(token: string): Promise<boolean> {
-  try {
-    const antwort = await fetch(apiUrl('/api/mitteilungen/test'), {
-      method: 'POST',
-      headers: JSON_KOPF,
-      body: JSON.stringify({ token, plattform: 'ios' }),
-    })
-    return antwort.status === 204
-  } catch {
-    return false
-  }
-}

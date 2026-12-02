@@ -1392,8 +1392,9 @@ function App() {
                   Mit deinem Standort erkennt Umstieg den Bahnhof und merkt unterwegs, wann du am Gleis
                   bist. Die Position wird gerundet und nicht gespeichert.
                 </p>
+                {/* Vor der Systemabfrage nur ein neutraler Knopf (App Review 5.1.1(iv)). */}
                 <button type="button" className="knopf-sekundaer" onClick={erlaubeStandort}>
-                  Standort verwenden
+                  Weiter
                 </button>
               </div>
             )}

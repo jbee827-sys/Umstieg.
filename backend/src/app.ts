@@ -132,8 +132,6 @@ const GRENZEN: Record<string, number> = {
   // Reisewache (Konzept Mitteilungen 6.1): An- und Abmelden teilen sich den
   // Zaehler. Die App meldet bei jedem Oeffnen neu an, gedrosselt auf 10 s.
   '/api/mitteilungen/reise': 20,
-  // Testmitteilung fuer TestFlight - jede ist ein Banner auf einem Handy.
-  '/api/mitteilungen/test': 2,
 };
 
 /** Fuer alles, was keine eigene Grenze hat. */
@@ -215,7 +213,7 @@ export function buildApp(
     .filter(Boolean);
   if (erlaubteHerkuenfte.length > 0) {
     // POST fuer /api/zaehle (Nutzungszaehlung der App, routes/zaehler.ts),
-    // /api/meldung („Etwas melden", routes/meldung.ts) und die Testmitteilung;
+    // /api/meldung („Etwas melden", routes/meldung.ts);
     // PUT und DELETE fuer das An- und Abmelden der Reise (routes/mitteilungen.ts).
     app.register(cors, { origin: erlaubteHerkuenfte, methods: ['GET', 'POST', 'PUT', 'DELETE'] });
   }
@@ -515,7 +513,7 @@ export function buildApp(
       instanz.addHook('onClose', async () => eigene.beende());
       reisewachen = eigene;
     }
-    registriereMitteilungsRouten(instanz, reisewachen, fcmVersand);
+    registriereMitteilungsRouten(instanz, reisewachen);
   });
 
   return app;

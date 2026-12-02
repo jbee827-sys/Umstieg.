@@ -177,8 +177,8 @@ describe('Datenschutz: die App', () => {
     expect(zeige()).toContain('Die App für iPhone und iPad')
   })
 
-  it('sagt, dass der Standort erst nach dem Tipp auf „Standort verwenden“ abgefragt wird', () => {
-    expect(zeige()).toContain('Erst wenn du auf „Standort verwenden“ tippst')
+  it('sagt, dass der Standort erst nach dem Tipp auf „Weiter“ abgefragt wird', () => {
+    expect(zeige()).toContain('Erst wenn du unter dem Hinweis zum Standort auf „Weiter“ tippst')
   })
 
   // Seit den Server-Mitteilungen (Konzept Mitteilungen 7, 26.11.2026) gibt

@@ -176,11 +176,8 @@ native Plugin selbst (`registerPlugin`). Der Einstieg des npm-Pakets lädt
 eine Web-Fassung mit `firebase/messaging`, die nur das Web bräuchte – das
 Paket `firebase` ist bewusst nicht installiert.
 
-**Testmitteilung (vorübergehend):** *Einstellungen → Mitteilungen →
-„Testmitteilung senden“* in der App ruft `POST /api/mitteilungen/test`. Ist
-die App offen, zeigt iOS kein Banner (`presentationOptions: []`) – zum
-Prüfen tippen und sofort das Handy sperren. **Vor der Einreichung
-entfernen:** den Knopf in `components/Eingabe.tsx` samt
-`Eingabe.testmitteilung.test.tsx`, `testmitteilung()` in `push.ts`,
-`schickeTestmitteilung()` in `api/mitteilungen.ts` und die Route im Backend
-(`routes/mitteilungen.ts`).
+**Testmitteilung:** Der Knopf *Einstellungen → Mitteilungen →
+„Testmitteilung senden“* und die Route `POST /api/mitteilungen/test` waren nur
+für TestFlight da und sind seit dem 02.12.2026 entfernt (App Review 2.5.19),
+ebenso die „Teilen-Diagnose“. Die Zähler in `UebergabeSpeicher.swift` bleiben
+ungenutzt stehen – Swift lässt sich nur im Cloud-Bau prüfen.

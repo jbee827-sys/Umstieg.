@@ -1,9 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { istGueltigeEva } from '../clients/stations.js';
-import { mitteilungsDaten, textGleis, type Mitteilung } from '../core/mitteilungstexte.js';
 import type { Plattform, ReiseAnmeldung, WachOrt, ZugDerReise } from '../core/reisewache.js';
-import type { Reisewachen, Versand } from '../core/reisewachen.js';
-import { berlinUhrzeit } from '../core/zeit.js';
+import type { Reisewachen } from '../core/reisewachen.js';
 
 /**
  * Mitteilungen ueber Firebase (Konzept 6.1):
@@ -117,40 +115,9 @@ export function pruefeAnmeldung(
   };
 }
 
-/** Beispiel „Gleiswechsel“ aus Konzept 4a, mit denselben Daten wie eine echte Mitteilung. */
-function testmitteilung(jetzt: Date): Mitteilung {
-  const zug = { anzeige: 'RE 3', uhr: '16:23', gleis: '5', richtung: 'Schwedt (Oder)' };
-  return {
-    art: 'gleis-ab',
-    ...textGleis(zug, 'ab', 'Gleis', '6', '5'),
-    buendel: 'test|gleis-ab',
-    // `test` laesst die App die Mitteilung nicht als echte Meldung nachtragen.
-    daten: {
-      ...mitteilungsDaten({
-      art: 'gleis-ab',
-      zug: 'RE 3352',
-      anzeige: 'RE 3',
-      seite: 'ab',
-      alt: '6',
-      neu: '5',
-      restMin: 9,
-      gehMin: 4,
-      status: 'erreichbar',
-      stand: berlinUhrzeit(jetzt.toISOString()),
-      gleisAlt: '6',
-      gleisNeu: '5',
-      aktion: 'weg',
-      aktionGleis: '5',
-      }),
-      test: '1',
-    },
-  };
-}
-
 export function registriereMitteilungsRouten(
   app: FastifyInstance,
   wachen: Reisewachen | null,
-  versand: Versand | null,
 ): void {
   const optionen = { bodyLimit: 16_384 };
 
@@ -174,20 +141,6 @@ export function registriereMitteilungsRouten(
     const body = anfrage.body;
     if (!istObj(body) || !istToken(body.token)) return antwort.code(400).send({ fehler: 'token-ungueltig' });
     wachen?.vergiss(body.token);
-    return antwort.code(204).send();
-  });
-
-  // VORUEBERGEHEND (Konzept 9): Testmitteilung fuer TestFlight - vor der Einreichung entfernen.
-  app.post('/api/mitteilungen/test', optionen, async (anfrage, antwort) => {
-    const body = anfrage.body;
-    if (!istObj(body) || !istToken(body.token)) return antwort.code(400).send({ fehler: 'token-ungueltig' });
-    if (!istPlattform(body.plattform)) return antwort.code(400).send({ fehler: 'plattform-ungueltig' });
-    if (!versand) return antwort.code(503).send({ fehler: 'nicht-eingerichtet' });
-    const ergebnis = await versand(body.token, body.plattform, testmitteilung(new Date()));
-    if (ergebnis !== 'ok') {
-      app.log.warn({ ereignis: 'testmitteilung', ergebnis }, 'Testmitteilung nicht zugestellt');
-      return antwort.code(502).send({ fehler: ergebnis });
-    }
     return antwort.code(204).send();
   });
 }

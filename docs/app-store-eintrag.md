@@ -1,6 +1,6 @@
 # App Store: Vorlagen für den Store-Eintrag (Paket 10)
 
-Stand 30.11.2026 (erste Fassung 24.10.2026; am 30.11. gegen Apples aktuelle
+Stand 02.12.2026 (erste Fassung 24.10.2026; am 30.11. gegen Apples aktuelle
 Anforderungen geprüft, siehe „Prüfung 30.11.2026“ am Ende). Claude liefert,
 Julian trägt in App Store Connect ein und gibt frei. Grenzen von Apple in
 Klammern; gezählt mit Leerzeichen.
@@ -20,7 +20,7 @@ Klammern; gezählt mit Leerzeichen.
 | Marketing-URL | `https://www.umstieg.online/` |
 | Copyright | `2026 Julian Beerbaum` |
 | Altersfreigabe | 4+ – Fragebogen siehe unten |
-| Inhaltsrechte | **Ja**, die App zeigt Inhalte Dritter (Fahrplandaten der DB, Transitous/DELFI, OpenStreetMap, Karten von OpenFreeMap) – und wir haben die Rechte dazu. **Erst bestätigen, wenn die DB-Bedingungen geprüft sind** (`app-store-datenquellen.md`, Abschnitt 2) |
+| Inhaltsrechte | **Ja** – die App zeigt Inhalte Dritter, und die Rechte und Einwilligungen dazu liegen vor (bestätigt 02.12.2026) |
 | Anmeldung für die Prüfung | nicht nötig (kein Konto) |
 | Kontakt für die Prüfung | Vorname, Name, Telefon, E-Mail – trägt Julian ein |
 
@@ -98,9 +98,15 @@ jederzeit ohne neue Prüfung ändern.)
 > Dein Standort wird nur mit deiner Erlaubnis verwendet, auf dem Gerät
 > gerundet und nirgends gespeichert.
 >
-> Für Bahnhöfe in Deutschland. Fahrplandaten: Deutsche Bahn (DB API
-> Marketplace), Transitous/DELFI; Bahnhofsgeometrie: © OpenStreetMap-
-> Mitwirkende. Quelloffen unter der AGPL: github.com/jbee827-sys/Umstieg.
+> Für Bahnhöfe in Deutschland.
+>
+> Quelloffen unter der AGPL:
+> https://github.com/jbee827-sys/Umstieg.
+
+Die Quellen (DB, Transitous/DELFI, OpenStreetMap, OpenFreeMap) nennt die App
+selbst unter „Daten“; im Store-Text sind sie nicht nötig und seit dem
+02.12.2026 gestrichen. Der Punkt am Ende des Links gehört zum Namen des
+Repos (`Umstieg.`) – deshalb steht der Link allein in der letzten Zeile.
 
 ## Neuigkeiten (erst ab Version 1.0.1)
 
@@ -232,7 +238,7 @@ die Verschlüsselung des Systems (HTTPS). Die Frage erscheint dann nicht.
 >   notifications. Long-press a notification to see the live status (content
 >   extension).
 > - Location via Core Location ("while using"), requested only after the user
->   taps "Standort verwenden" with an explanation shown first. Used to detect
+>   taps "Weiter" below the explanation shown first. Used to detect
 >   the station and the arrival at the platform; rounded on device, not stored.
 > - Haptic feedback on step changes and arrival; screen stays awake during
 >   navigation.
@@ -249,7 +255,8 @@ die Verschlüsselung des Systems (HTTPS). Die Frage erscheint dann nicht.
 >   There is no exchange between users.
 >
 > The app is open source under the AGPL with an additional permission for app
-> store distribution: https://github.com/jbee827-sys/Umstieg.
+> store distribution. The repository name ends with a dot, so the link is:
+> <https://github.com/jbee827-sys/Umstieg.>
 
 ## Prüfung 30.11.2026 – was vor dem Einreichen noch fehlt
 
@@ -266,18 +273,25 @@ Beschreibung sind mit den Mitteilungen in 1.0 wahr.
 Scheitern von Lauf 21 im Archiv); Datenschutzerklärung nennt die
 Firebase-Diagnosedaten.
 
+**Erledigt am 02.12.2026:** Testfunktionen entfernt („Testmitteilung senden“
+samt Backend-Route, „Teilen-Diagnose“; Richtlinien 2.1/2.5.19). Rechte und
+Einwilligungen an den Inhalten bestätigt (5.2.1/5.2.2). Die Vorabfrage zum
+Standort hat nur noch einen neutralen Knopf „Weiter“ (5.1.1(iv)).
+
 **Noch offen:**
-1. Testfunktionen entfernen – „Testmitteilung senden“ (App und Backend-Route)
-  und „Teilen-Diagnose“ – nach dem Test am iPhone (Richtlinien 2.1/2.5.19).
-2. DB-Bedingungen prüfen (Inhaltsrechte, 5.2.1/5.2.2) und Transitous-Nachricht
-   abschicken.
+1. Neuer Bau mit Firebase (*Run workflow* auf `main`, Version 1.0 aus dem
+   Projekt) und Test am iPhone.
+2. Bildschirmfotos (iPhone 6,9" und iPad 13") aus dem Artefakt dieses Baus
+   wählen und vorher ansehen. Nicht die Kampagnenfotos in
+   `Umstieg_Konzepte/10-…/screenshots` nehmen – die stammen aus der
+   Web-Fassung (Hinweis „Browsereinstellungen“).
 3. In App Store Connect: Etikett mit sieben Arten, Altersfreigabe-Fragebogen,
    Inhaltsrechte, Prüfkontakt, Bildschirmfotos iPhone **und** iPad.
 4. iPad-Sichtprüfung (die Prüfung testet iPhone-Apps auch auf dem iPad) und
    iPhone im Querformat ansehen (ist freigegeben).
-5. Version: `app-v1.0.0` zeigt auf einen alten Commit. Entweder Tag
-   `app-v1.0.1` und Version 1.0.1 in App Store Connect, oder *Run workflow*
-   auf `main` mit Version 1.0.
+5. Version: *Run workflow* auf `main` – ohne Tag nimmt der Ablauf
+   `MARKETING_VERSION` = 1.0 aus dem Projekt. Der alte Tag `app-v1.0.0`
+   (Commit `1fd512d`) bleibt unbenutzt.
 
 `NSLocationAlwaysAndWhenInUseUsageDescription` bleibt in `Info.plist`, obwohl
 die App nur „Beim Verwenden“ fragt. Ohne den Text meldet Apple ITMS-90683,

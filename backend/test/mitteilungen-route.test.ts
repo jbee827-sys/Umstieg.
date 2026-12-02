@@ -6,7 +6,7 @@ import { pruefeAnmeldung } from '../src/routes/mitteilungen.js';
 import type { Mitteilung } from '../src/core/mitteilungstexte.js';
 
 /**
- * PUT/DELETE /api/mitteilungen/reise und POST /api/mitteilungen/test
+ * PUT/DELETE /api/mitteilungen/reise
  * (Konzept 6.1): Die App meldet ihre Reise an und ab; Texte entstehen nur
  * im Server.
  */
@@ -180,30 +180,11 @@ describe('DELETE /api/mitteilungen/reise', () => {
 });
 
 describe('POST /api/mitteilungen/test', () => {
-  it('schickt die Beispiel-Mitteilung Gleiswechsel aus Konzept 4a', async () => {
+  it('gibt es nicht mehr - die Testmitteilung war nur fuer TestFlight', async () => {
     const { app, gesendet } = aufbau();
     const res = await sende(app, 'POST', '/api/mitteilungen/test', { token: 'g', plattform: 'ios' });
-    expect(res.statusCode).toBe(204);
-    expect(gesendet.map((m) => [m.art, m.titel, m.text])).toEqual([
-      ['gleis-ab', 'Gleis 5 statt 6', 'RE 3 nach Schwedt (Oder), ab 16:23'],
-    ]);
-    expect(gesendet[0]!.daten).toMatchObject({ gleisAlt: '6', gleisNeu: '5', status: 'erreichbar', aktion: 'weg' });
-    await app.close();
-  });
-
-  it('antwortet 502, wenn FCM ablehnt, und 503 ohne Versand', async () => {
-    const { app } = aufbau({ versand: async () => 'token-ungueltig' });
-    expect((await sende(app, 'POST', '/api/mitteilungen/test', { token: 'g', plattform: 'ios' })).statusCode).toBe(502);
-    await app.close();
-    const { app: ohne } = aufbau({ versand: null });
-    expect((await sende(ohne, 'POST', '/api/mitteilungen/test', { token: 'g', plattform: 'ios' })).statusCode).toBe(503);
-    await ohne.close();
-  });
-
-  it('erlaubt nur zwei Testmitteilungen je Minute und Adresse', async () => {
-    const { app } = aufbau();
-    for (let i = 0; i < 2; i++) await sende(app, 'POST', '/api/mitteilungen/test', { token: 'g', plattform: 'ios' });
-    expect((await sende(app, 'POST', '/api/mitteilungen/test', { token: 'g', plattform: 'ios' })).statusCode).toBe(429);
+    expect(res.statusCode).toBe(404);
+    expect(gesendet).toEqual([]);
     await app.close();
   });
 });

@@ -20,7 +20,24 @@ Web-App, die für einen Umstiegsbahnhof den konkreten Weg vom Ankunftsgleis zum 
 - **Frontend:** React + Vite + TypeScript. Design siehe unten. Mobil zuerst.
 - **Betrieb:** Frontend statisch auf **Vercel**, Backend als dauerhaft laufender **Container** (Fly.io). Bewusst getrennt – SSE, EVA-Poller und Graph-Cache brauchen einen Prozess mit Gedächtnis, den Serverless nicht garantiert. Siehe [`docs/deployment.md`](./docs/deployment.md).
 
-## Hier weitermachen (Stand 30.11.2026)
+## Hier weitermachen (Stand 02.12.2026)
+
+- **Einreichung vorbereitet (02.12.2026):** Testmitteilung (Knopf und
+  Backend-Route `POST /api/mitteilungen/test`) und Teilen-Diagnose entfernt;
+  Vorabfrage zum Standort mit neutralem Knopf „Weiter“ (5.1.1(iv)); Rechte an
+  den Inhalten bestätigt, Quellenzeile aus der Store-Beschreibung gestrichen
+  (die App nennt sie unter „Daten“); Repo-Link in Beschreibung und Prüfhinweis
+  allein in einer Zeile (der Punkt gehört zum Namen). Backend ausgeliefert,
+  `main` nachgezogen – damit ist auch die Datenschutzerklärung mit Firebase
+  live.
+- **Als Nächstes (Julian):** *Actions → iOS → Run workflow* auf **`main`**
+  (Version 1.0 aus dem Projekt, mit Firebase), am iPhone testen, Fotos aus dem
+  Artefakt wählen (iPhone **und** iPad), App Store Connect ausfüllen – Liste in
+  `docs/app-store-eintrag.md`, „Noch offen“.
+- Lauf 21: Ursache war Apples Grenze für Entwicklungszertifikate, nicht
+  `aps-environment` (siehe Notiz unten).
+
+## Davor: Stand 30.11.2026
 
 - **Lauf 20** (`main`, versehentlich) grün, ohne Mitteilungen. **Lauf 21**
   (`feat/mitteilungen` `de2dee9`): Simulator grün (die Erweiterung „Mitteilung“

@@ -14,7 +14,6 @@ const nativ = vi.hoisted(() => ({
   raeume: vi.fn(),
   an: vi.fn(),
   ab: vi.fn(),
-  test: vi.fn(),
   vergiss: vi.fn(),
 }))
 
@@ -24,7 +23,6 @@ vi.mock('./mitteilungen', () => ({ vergissErinnerung: nativ.vergiss }))
 vi.mock('../api/mitteilungen', () => ({
   meldeReiseAn: nativ.an,
   meldeReiseAb: nativ.ab,
-  schickeTestmitteilung: nativ.test,
 }))
 vi.mock('./firebase', () => ({
   FirebaseMessaging: {
@@ -74,7 +72,6 @@ beforeEach(async () => {
   })
   nativ.an.mockResolvedValue('ok')
   nativ.ab.mockResolvedValue(undefined)
-  nativ.test.mockResolvedValue(true)
   nativ.zugestellt.mockResolvedValue({ notifications: [] })
   nativ.raeume.mockResolvedValue(undefined)
   // Jede Pruefung mit frischem Modulzustand (Token, Drossel, aktiv). Die
@@ -255,19 +252,6 @@ describe('abmelden', () => {
   })
 })
 
-describe('Testmitteilung', () => {
-  it('holt das Token und schickt die Testmitteilung', async () => {
-    expect(await p.testmitteilung()).toBe(true)
-    expect(nativ.test).toHaveBeenCalledWith('tok-1')
-  })
-
-  it('schickt ohne Erlaubnis nichts', async () => {
-    nativ.erlaubnis = 'denied'
-    expect(await p.testmitteilung()).toBe(false)
-    expect(nativ.test).not.toHaveBeenCalled()
-  })
-})
-
 const GLEIS_DATEN = {
   art: 'gleis-ab',
   zug: 'RE 3352',
@@ -331,18 +315,6 @@ describe('antippen', () => {
     })
     nativ.listener.notificationActionPerformed({ actionId: 'tap', notification: { data: { ...GLEIS_DATEN, art: 'rot', aktion: 'verbindung' } } })
     expect(f).toHaveBeenLastCalledWith({ ereignis: null, art: 'rot', verbindung: true })
-  })
-
-  // Das Backend markiert die Testmitteilung mit `test: '1'` (routes/mitteilungen.ts) -
-  // ihr erfundener Gleiswechsel darf nie als Meldung in eine echte Reise.
-  it('traegt die Testmitteilung nie als Meldung ein', async () => {
-    const f = vi.fn()
-    p.hoereAufAntippen(f)
-    await abwarten()
-    nativ.listener.notificationActionPerformed({ actionId: 'tap', notification: { data: { ...GLEIS_DATEN, test: '1' } } })
-    expect(f).not.toHaveBeenCalled()
-    nativ.zugestellt.mockResolvedValue({ notifications: [{ data: { ...GLEIS_DATEN, test: '1' } }] })
-    expect(await p.holeZugestellte()).toEqual([])
   })
 
   it('uebergeht Wegwischen und fremde Mitteilungen', async () => {
