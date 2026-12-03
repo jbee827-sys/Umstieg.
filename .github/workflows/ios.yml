@@ -108,7 +108,14 @@ jobs:
           plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APP/PlugIns/Mitteilung.appex/Info.plist" | grep -qx com.apple.usernotifications.content-extension
           plutil -extract NSExtension.NSExtensionAttributes.UNNotificationExtensionCategory raw "$APP/PlugIns/Mitteilung.appex/Info.plist" | grep -qx reise
           test -f "$APP/PlugIns/Mitteilung.appex/Archivo.ttf"
-          echo "Mitteilung.appex eingebettet"
+          # 03.12.2026: Ohne gelinktes UserNotificationsUI fehlt iOS die
+          # Kontextklasse der Erweiterung - Absturz in
+          # EXConcreteExtensionContextVendor, langes Druecken zeigt einen
+          # leeren grauen Kasten. Swift-Autolinking reicht nicht, weil der
+          # Code kein Symbol daraus referenziert.
+          otool -L "$APP/PlugIns/Mitteilung.appex/Mitteilung"
+          otool -L "$APP/PlugIns/Mitteilung.appex/Mitteilung" | grep -q UserNotificationsUI.framework
+          echo "Mitteilung.appex eingebettet, UserNotificationsUI gelinkt"
 
       - name: Firebase im App-Paket
         # Der Skript-Schritt "Firebase-Konfiguration" im Xcode-Projekt kopiert
@@ -233,7 +240,8 @@ jobs:
           APP="$RUNNER_TEMP/Umstieg.xcarchive/Products/Applications/App.app"
           test -f "$APP/GoogleService-Info.plist"
           codesign -d --entitlements :- "$APP" 2>/dev/null | grep -q aps-environment
-          echo "Firebase-Plist und aps-environment im Archiv"
+          otool -L "$APP/PlugIns/Mitteilung.appex/Mitteilung" | grep -q UserNotificationsUI.framework
+          echo "Firebase-Plist, aps-environment und UserNotificationsUI im Archiv"
 
       - name: Upload zu App Store Connect
         run: |

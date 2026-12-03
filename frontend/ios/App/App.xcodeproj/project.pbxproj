@@ -28,6 +28,8 @@
 		A7E10C462E9F000100C0FFEE /* Archivo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A7E10C452E9F000100C0FFEE /* Archivo.ttf */; };
 		A7E10C482E9F000100C0FFEE /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A7E10C472E9F000100C0FFEE /* OFL.txt */; };
 		A7E10C502E9F000100C0FFEE /* Mitteilung.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7E10C412E9F000100C0FFEE /* Mitteilung.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7E10C702E9F000100C0FFEE /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E10C722E9F000100C0FFEE /* UserNotifications.framework */; };
+		A7E10C712E9F000100C0FFEE /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E10C732E9F000100C0FFEE /* UserNotificationsUI.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +91,8 @@
 		A7E10C442E9F000100C0FFEE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A7E10C452E9F000100C0FFEE /* Archivo.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Archivo.ttf; sourceTree = "<group>"; };
 		A7E10C472E9F000100C0FFEE /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
+		A7E10C722E9F000100C0FFEE /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		A7E10C732E9F000100C0FFEE /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -111,6 +115,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7E10C702E9F000100C0FFEE /* UserNotifications.framework in Frameworks */,
+				A7E10C712E9F000100C0FFEE /* UserNotificationsUI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,7 +131,17 @@
 				A7E10C172E9F000100C0FFEE /* Teilen */,
 				A7E10C492E9F000100C0FFEE /* Mitteilung */,
 				504EC3051FED79650016851F /* Products */,
+				A7E10C742E9F000100C0FFEE /* Frameworks */,
 			);
+			sourceTree = "<group>";
+		};
+		A7E10C742E9F000100C0FFEE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A7E10C722E9F000100C0FFEE /* UserNotifications.framework */,
+				A7E10C732E9F000100C0FFEE /* UserNotificationsUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		504EC3051FED79650016851F /* Products */ = {
