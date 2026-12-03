@@ -106,10 +106,27 @@ function istTokenUngueltig(status: number, body: FcmFehler | null): boolean {
   return codes.includes('INVALID_ARGUMENT') && /registration token/i.test(body?.error?.message ?? '');
 }
 
+/** Warum ein Versand nicht durchging - fuers Protokoll, nie mit dem Geraetetoken. */
+export interface FcmGrund {
+  ergebnis: Exclude<Versandergebnis, 'ok'>;
+  status?: number;
+  codes?: string[];
+  meldung?: string;
+}
+
+/**
+ * FCM-Meldungen nennen das Token nicht - sicherheitshalber wird trotzdem
+ * jede lange Zeichenkette ohne Leerzeichen ausgeblendet und gekuerzt.
+ */
+function ohneKennungen(text: string): string {
+  return text.replace(/[A-Za-z0-9_:-]{32,}/g, '…').slice(0, 160);
+}
+
 export function erzeugeFcmVersand(
   env: NodeJS.ProcessEnv | Record<string, string | undefined>,
   fetchFn: typeof fetch = fetch,
   jetzt: () => number = Date.now,
+  melde: (grund: FcmGrund) => void = () => undefined,
 ): Versand | null {
   const konto = leseDienstkonto(env.FIREBASE_SERVICE_ACCOUNT);
   if (!konto) return null;
@@ -156,8 +173,17 @@ export function erzeugeFcmVersand(
       // Abgelaufen oder widerrufen: beim naechsten Mal neu tauschen.
       if (antwort.status === 401) zugang = null;
       const body = (await antwort.json().catch(() => null)) as FcmFehler | null;
-      return istTokenUngueltig(antwort.status, body) ? 'token-ungueltig' : 'fehler';
-    } catch {
+      const ergebnis = istTokenUngueltig(antwort.status, body) ? 'token-ungueltig' : 'fehler';
+      const codes = (body?.error?.details ?? []).map((d) => d.errorCode).filter((c): c is string => !!c);
+      melde({
+        ergebnis,
+        status: antwort.status,
+        ...(codes.length ? { codes } : {}),
+        ...(body?.error?.message ? { meldung: ohneKennungen(body.error.message) } : {}),
+      });
+      return ergebnis;
+    } catch (fehler) {
+      melde({ ergebnis: 'fehler', meldung: ohneKennungen(fehler instanceof Error ? fehler.message : String(fehler)) });
       return 'fehler';
     }
   };

@@ -122,6 +122,43 @@ describe('erzeugeFcmVersand', () => {
     expect(await ohneZugang('g', 'ios', M)).toBe('fehler');
   });
 
+  it('meldet den Grund jeder Ablehnung - Status, FCM-Code, Meldung - nie das Token', async () => {
+    const geheim = 'dGVzdC10b2tlbi1kYXMtbmllLWltLXByb3Rva29sbC1zdGVoZW4tZGFyZg1234567890';
+    const { fetchFn } = falschesFetch([
+      () =>
+        json(401, {
+          error: {
+            message: `Auth error from APNS or Web Push Service for ${geheim}`,
+            details: [{ '@type': 'type.googleapis.com/google.firebase.fcm.v1.FcmError', errorCode: 'THIRD_PARTY_AUTH_ERROR' }],
+          },
+        }),
+      () => Promise.reject(new Error('ECONNRESET')),
+      () => json(200, { name: 'ok' }),
+    ]);
+    const gruende: unknown[] = [];
+    const versand = erzeugeFcmVersand(ENV, fetchFn, Date.now, (g) => gruende.push(g))!;
+    expect(await versand(geheim, 'ios', M)).toBe('fehler');
+    expect(await versand(geheim, 'ios', M)).toBe('fehler');
+    expect(await versand(geheim, 'ios', M)).toBe('ok');
+    expect(gruende).toEqual([
+      { ergebnis: 'fehler', status: 401, codes: ['THIRD_PARTY_AUTH_ERROR'], meldung: 'Auth error from APNS or Web Push Service for …' },
+      { ergebnis: 'fehler', meldung: 'ECONNRESET' },
+    ]);
+    expect(JSON.stringify(gruende)).not.toContain(geheim.slice(0, 20));
+  });
+
+  it('meldet auch, wenn der Token-Tausch scheitert', async () => {
+    const gruende: unknown[] = [];
+    const ohneZugang = erzeugeFcmVersand(
+      ENV,
+      (async () => json(400, { error: 'invalid_grant' })) as unknown as typeof fetch,
+      Date.now,
+      (g) => gruende.push(g),
+    )!;
+    expect(await ohneZugang('g', 'ios', M)).toBe('fehler');
+    expect(gruende).toEqual([{ ergebnis: 'fehler', meldung: 'Zugangstoken: HTTP 400' }]);
+  });
+
   it('holt nach 401 beim naechsten Versand ein neues Zugangstoken', async () => {
     const { fetchFn, aufrufe } = falschesFetch([() => json(401, {})]);
     const versand = erzeugeFcmVersand(ENV, fetchFn)!;

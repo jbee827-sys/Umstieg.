@@ -504,7 +504,14 @@ export function buildApp(
     // Mitteilungen ueber Firebase (Konzept Mitteilungen 6.1). Ohne Dienstkonto
     // startet der Server wie bisher; die Anmeldung antwortet dann 503 und die
     // App bleibt bei ihren lokalen Mitteilungen.
-    const fcmVersand = clients.fcmVersand !== undefined ? clients.fcmVersand : erzeugeFcmVersand(process.env);
+    // Jede Ablehnung mit Status und FCM-Code ins Protokoll (02.12.2026: alle
+    // Sendungen scheiterten, der Grund war nicht zu sehen) - nie das Token.
+    const fcmVersand =
+      clients.fcmVersand !== undefined
+        ? clients.fcmVersand
+        : erzeugeFcmVersand(process.env, fetch, Date.now, (grund) =>
+            instanz.log.warn({ degradation: 'fcm-abgelehnt', ...grund }, 'FCM hat den Versand abgelehnt'),
+          );
     let reisewachen = clients.reisewachen ?? null;
     if (clients.reisewachen === undefined && fcmVersand) {
       const eigene = new Reisewachen({ bahnhof: ueberwachung, haltestellen: haltestellenLive }, fcmVersand, {
