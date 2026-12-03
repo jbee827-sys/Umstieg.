@@ -1,4 +1,3 @@
-import { Writable } from 'node:stream';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { Reisewachen, type Versand } from '../src/core/reisewachen.js';
@@ -23,7 +22,7 @@ const REISE = {
 };
 const ANMELDUNG = { token: 'geraet-token-1', plattform: 'ios', reise: REISE };
 
-function aufbau(o: { versand?: Versand | null; max?: number; maxEvas?: number; log?: Writable } = {}) {
+function aufbau(o: { versand?: Versand | null; max?: number; maxEvas?: number } = {}) {
   const gesendet: Mitteilung[] = [];
   const versand: Versand | null =
     o.versand === undefined
@@ -36,10 +35,7 @@ function aufbau(o: { versand?: Versand | null; max?: number; maxEvas?: number; l
   const reisewachen = versand
     ? new Reisewachen({ bahnhof: ueberwachung, haltestellen: null }, versand, { max: o.max })
     : null;
-  const app = buildApp(
-    { ueberwachung, reisewachen, fcmVersand: versand, haltestellen: null },
-    o.log ? { logger: { level: 'info', stream: o.log } } : {},
-  );
+  const app = buildApp({ ueberwachung, reisewachen, fcmVersand: versand, haltestellen: null });
   return { app, reisewachen, gesendet };
 }
 
@@ -168,33 +164,6 @@ describe('PUT /api/mitteilungen/reise', () => {
     for (let i = 0; i < 20; i++) await sende(app, 'PUT', '/api/mitteilungen/reise', ANMELDUNG);
     expect((await sende(app, 'PUT', '/api/mitteilungen/reise', ANMELDUNG)).statusCode).toBe(429);
     await app.close();
-  });
-});
-
-describe('Protokoll der Anmeldungen (03.12.2026)', () => {
-  it('schreibt jede Anmeldung, Ablehnung und Abmeldung mit Ergebnis mit - nie Token oder Reise', async () => {
-    const zeilen: Record<string, unknown>[] = [];
-    const log = new Writable({
-      write(stueck, _k, fertig) {
-        for (const z of String(stueck).split('\n').filter(Boolean)) zeilen.push(JSON.parse(z));
-        fertig();
-      },
-    });
-    const { app } = aufbau({ log });
-    await sende(app, 'PUT', '/api/mitteilungen/reise', ANMELDUNG);
-    await sende(app, 'PUT', '/api/mitteilungen/reise', { ...ANMELDUNG, reise: { ...REISE, ort: { pfad: 'bahnhof', eva: 'x' } } });
-    await sende(app, 'DELETE', '/api/mitteilungen/reise', { token: ANMELDUNG.token });
-    await app.close();
-    const eigene = zeilen.filter((z) => z.ereignis === 'reise-anmeldung');
-    expect(eigene.map((z) => [z.vorgang, z.ergebnis, z.plattform, z.pfad])).toEqual([
-      ['an', 'ok', 'ios', 'bahnhof'],
-      ['an', 'ort-ungueltig', 'ios', 'bahnhof'],
-      ['ab', 'ok', undefined, undefined],
-    ]);
-    const alles = JSON.stringify(zeilen);
-    expect(alles).not.toContain(ANMELDUNG.token);
-    expect(alles).not.toContain('8011160');
-    expect(alles).not.toContain('RE 3352');
   });
 });
 

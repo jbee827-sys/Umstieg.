@@ -70,7 +70,7 @@ beforeEach(async () => {
     nativ.listener[name] = f
     return Promise.resolve({ remove: vi.fn() })
   })
-  nativ.an.mockResolvedValue({ ergebnis: 'ok' })
+  nativ.an.mockResolvedValue('ok')
   nativ.ab.mockResolvedValue(undefined)
   nativ.zugestellt.mockResolvedValue({ notifications: [] })
   nativ.raeume.mockResolvedValue(undefined)
@@ -131,12 +131,12 @@ describe('anmelden', () => {
   // verwarf `melde` das Ergebnis - der Server ueberwachte, die App blieb
   // zusaetzlich lokal: jede Mitteilung doppelt.
   it('wird aktiv, wenn dieselbe Reise waehrend der Anfrage erneut kommt', async () => {
-    let antworte: (e: { ergebnis: 'ok' }) => void = () => undefined
+    let antworte: (e: 'ok') => void = () => undefined
     nativ.an.mockImplementationOnce(() => new Promise((fertig) => (antworte = fertig)))
     p.meldeAnWennNoetig(reise())
     await abwarten()
     p.meldeAnWennNoetig(reise())
-    antworte({ ergebnis: 'ok' })
+    antworte('ok')
     await abwarten()
     expect(p.pushAktiv()).toBe(true)
     expect(nativ.an).toHaveBeenCalledTimes(1)
@@ -148,6 +148,21 @@ describe('anmelden', () => {
     nativ.listener.tokenReceived({ token: 'tok-2' })
     await abwarten()
     expect(nativ.an).toHaveBeenLastCalledWith('tok-2', 'ios', reise())
+  })
+
+  // 03.12.2026: Mit Build 23 kam keine Anmeldung beim Server an. Antwortet
+  // iOS nie, darf die Anmeldung nicht fuer immer haengen und dieselbe Reise
+  // als "angemeldet" vormerken.
+  it('gibt nach 15 s auf, wenn iOS beim Token nicht antwortet, und meldet dieselbe Reise spaeter neu an', async () => {
+    nativ.getToken.mockReturnValueOnce(new Promise(() => undefined))
+    p.meldeAnWennNoetig(reise())
+    await abwarten()
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(p.pushAktiv()).toBe(false)
+    p.meldeAnWennNoetig(reise())
+    await abwarten()
+    expect(nativ.an).toHaveBeenCalledWith('tok-1', 'ios', reise())
+    expect(p.pushAktiv()).toBe(true)
   })
 
   it('fragt nach der Erlaubnis, wenn sie noch offen ist, und bleibt ohne sie lokal', async () => {
@@ -162,7 +177,7 @@ describe('anmelden', () => {
   })
 
   it('bleibt bei lokalen Mitteilungen, wenn die Anmeldung abgelehnt wird', async () => {
-    nativ.an.mockResolvedValue({ ergebnis: 'abgelehnt', grund: 'HTTP 503 voll' })
+    nativ.an.mockResolvedValue('abgelehnt')
     p.meldeAnWennNoetig(reise())
     await abwarten()
     expect(p.pushAktiv()).toBe(false)
@@ -173,7 +188,7 @@ describe('anmelden', () => {
     p.meldeAnWennNoetig(reise())
     await abwarten()
     expect(p.pushAktiv()).toBe(true)
-    nativ.an.mockResolvedValue({ ergebnis: 'abgelehnt', grund: 'HTTP 503 voll' })
+    nativ.an.mockResolvedValue('abgelehnt')
     sichtbar(true)
     await abwarten()
     expect(p.pushAktiv()).toBe(false)
@@ -351,103 +366,5 @@ describe('zugestellte Mitteilungen', () => {
     expect(await p.holeZugestellte()).toEqual([])
     nativ.app = false
     expect(await p.holeZugestellte()).toEqual([])
-  })
-})
-
-// Diagnose 03.12.2026: Am iPhone kam keine Anmeldung beim Server an, und die
-// App sagte nicht, warum - jeder Fehler vor dem Senden wurde geschluckt. Der
-// Stand steht jetzt in den Einstellungen.
-describe('Diagnose fuer die Einstellungen', () => {
-  it('steht anfangs auf Ruhe und nach einer Anmeldung auf aktiv', async () => {
-    expect(p.pushDiagnose()).toMatchObject({ art: 'ruhe' })
-    p.meldeAnWennNoetig(reise())
-    await abwarten()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'aktiv' })
-  })
-
-  it('nennt eine verweigerte Erlaubnis', async () => {
-    nativ.erlaubnis = 'denied'
-    p.meldeAnWennNoetig(reise())
-    await abwarten()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'erlaubnis', wert: 'denied' })
-  })
-
-  it('nennt den Fehler beim Holen des Tokens mit Schritt und Meldung', async () => {
-    nativ.getToken.mockRejectedValue(new Error('No APNS token specified before fetching FCM Token'))
-    p.meldeAnWennNoetig(reise())
-    await abwarten()
-    expect(p.pushDiagnose()).toMatchObject({
-      art: 'fehler',
-      schritt: 'Token holen',
-      meldung: 'No APNS token specified before fetching FCM Token',
-    })
-    expect(nativ.an).not.toHaveBeenCalled()
-    expect(p.pushAktiv()).toBe(false)
-  })
-
-  it('gibt nach 15 s auf, wenn iOS beim Token nicht antwortet', async () => {
-    nativ.getToken.mockReturnValue(new Promise(() => undefined))
-    p.meldeAnWennNoetig(reise())
-    await abwarten()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'ruhe' })
-    await vi.advanceTimersByTimeAsync(15_000)
-    expect(p.pushDiagnose()).toMatchObject({ art: 'zeit', schritt: 'Token holen' })
-    expect(p.pushAktiv()).toBe(false)
-  })
-
-  it('nennt den Grund, wenn der Server ablehnt', async () => {
-    nativ.an.mockResolvedValue({ ergebnis: 'abgelehnt', grund: 'HTTP 400 zeit-ungueltig' })
-    p.meldeAnWennNoetig(reise())
-    await abwarten()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'server', grund: 'HTTP 400 zeit-ungueltig' })
-  })
-
-  it('sagt, wenn sich die Reise nicht anmelden laesst', async () => {
-    p.meldeAnWennNoetig(null)
-    expect(p.pushDiagnose()).toMatchObject({ art: 'reise-unvollstaendig' })
-  })
-
-  it('steht nach dem Reiseende wieder auf Ruhe', async () => {
-    p.meldeAnWennNoetig(reise())
-    await abwarten()
-    await p.meldeAbUndVergiss()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'ruhe' })
-  })
-
-  it('prueft Erlaubnis und Token auch ohne Reise, ohne etwas anzumelden', async () => {
-    await p.pruefePush()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'bereit' })
-    expect(nativ.an).not.toHaveBeenCalled()
-  })
-
-  it('traegt die Uhrzeit und sagt den Hoerern Bescheid', async () => {
-    const f = vi.fn()
-    const weg = p.hoereAufPushDiagnose(f)
-    await p.pruefePush()
-    expect(f).toHaveBeenCalled()
-    expect(p.pushDiagnose().um).toBe(Date.now())
-    weg()
-  })
-
-  it('tut im Browser nichts', async () => {
-    nativ.app = false
-    await p.pruefePush()
-    expect(nativ.check).not.toHaveBeenCalled()
-    expect(p.pushDiagnose()).toMatchObject({ art: 'ruhe' })
-  })
-})
-
-describe('Text der Diagnose', () => {
-  it.each([
-    [{ art: 'ruhe' }, 'Noch keine Reise angemeldet.'],
-    [{ art: 'bereit' }, 'Bereit: Erlaubnis erteilt, Firebase-Token vorhanden.'],
-    [{ art: 'aktiv' }, 'Reise angemeldet – der Server schickt die Mitteilungen.'],
-    [{ art: 'reise-unvollstaendig' }, 'Reise lässt sich nicht anmelden (Zug noch nicht in der Tafel gefunden).'],
-    [{ art: 'erlaubnis', wert: 'denied' }, 'Keine Erlaubnis für Mitteilungen (iOS: denied).'],
-    [{ art: 'fehler', schritt: 'Token holen', meldung: 'kaputt' }, 'Fehler bei „Token holen“: kaputt'],
-    [{ art: 'zeit', schritt: 'Token holen' }, 'Keine Antwort von iOS bei „Token holen“ (15 s).'],
-    [{ art: 'server', grund: 'HTTP 503 voll' }, 'Server hat abgelehnt: HTTP 503 voll'],
-  ] as const)('%o', (stand, text) => {
-    expect(p.beschreibePushDiagnose({ ...stand, um: 0 } as Parameters<Push['beschreibePushDiagnose']>[0])).toBe(text)
   })
 })

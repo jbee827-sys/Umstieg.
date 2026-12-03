@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { holeHaltestellenTafel } from '../api/haltestellen'
 import { bahnhofZumNamen } from '../api/bahnhofZumNamen'
 import { sucheOrte } from '../api/orte'
@@ -30,7 +30,6 @@ import { ladeDarstellung, waehleDarstellung, type Darstellung } from '../einstel
 import { setzeEinwilligung, useEinwilligung } from '../analytik/einwilligung'
 import { istApp } from '../plattform/istApp'
 import { useGeteilterText, verwirfGeteiltenText } from '../plattform/uebergabe'
-import { beschreibePushDiagnose, hoereAufPushDiagnose, pruefePush, pushDiagnose } from '../plattform/push'
 import { useBreitesLayout } from '../aufbau/breite'
 
 /** Haltestellenpfad (Umstieg 2.0): beide Orte mit der gewählten Fahrt. */
@@ -1244,10 +1243,6 @@ export function Eingabe({
               </div>
             </fieldset>
           )}
-          {/* Diagnose der Server-Mitteilungen (03.12.2026): Am iPhone kam
-              keine Anmeldung beim Server an, und die App sagte nicht, warum.
-              Zeigt den letzten Stand, nie das Token. */}
-          {istApp() && <PushDiagnoseFeld />}
         </details>
 
         {/* „Etwas melden" (Spec 2026-11-10): direkt unter den Einstellungen,
@@ -1310,22 +1305,5 @@ export function Eingabe({
         {(laden || ordnetZu) && <span className="lade-kreisel" aria-hidden="true" />}
       </button>
     </form>
-  )
-}
-
-/** Stand der Server-Mitteilungen mit Uhrzeit; „Prüfen“ testet Erlaubnis und Token ohne Reise. */
-function PushDiagnoseFeld() {
-  const stand = useSyncExternalStore(hoereAufPushDiagnose, pushDiagnose)
-  const uhr = new Date(stand.um).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-  return (
-    <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld">
-      <label id="push-diagnose-titel">Mitteilungen vom Server</label>
-      <p className="hinweis-box" role="status" aria-labelledby="push-diagnose-titel">
-        {`${uhr} – ${beschreibePushDiagnose(stand)}`}
-      </p>
-      <button type="button" className="knopf-sekundaer" aria-label="Mitteilungen prüfen" onClick={() => void pruefePush()}>
-        Prüfen
-      </button>
-    </fieldset>
   )
 }

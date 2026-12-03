@@ -42,31 +42,23 @@ export interface ReiseAnmeldung {
   gehzeitSek: number
 }
 
-/**
- * 'abgelehnt' = jede Antwort ausser 204, auch kein Netz - die App bleibt dann
- * lokal. `grund` fuer die Diagnose in den Einstellungen: „HTTP 503 voll“,
- * „HTTP 502“, „kein Netz“.
- */
-export type Anmeldeergebnis = { ergebnis: 'ok' } | { ergebnis: 'abgelehnt'; grund: string }
+/** 'abgelehnt' = jede Antwort ausser 204, auch kein Netz - die App bleibt dann lokal. */
+export type Anmeldeergebnis = 'ok' | 'abgelehnt'
 
 const REISE = '/api/mitteilungen/reise'
 const JSON_KOPF = { 'content-type': 'application/json' }
 
 export async function meldeReiseAn(token: string, plattform: 'ios', reise: ReiseAnmeldung): Promise<Anmeldeergebnis> {
-  let antwort: Response
   try {
-    antwort = await fetch(apiUrl(REISE), {
+    const antwort = await fetch(apiUrl(REISE), {
       method: 'PUT',
       headers: JSON_KOPF,
       body: JSON.stringify({ token, plattform, reise }),
     })
+    return antwort.status === 204 ? 'ok' : 'abgelehnt'
   } catch {
-    return { ergebnis: 'abgelehnt', grund: 'kein Netz' }
+    return 'abgelehnt'
   }
-  if (antwort.status === 204) return { ergebnis: 'ok' }
-  const body = (await antwort.json().catch(() => null)) as { fehler?: unknown } | null
-  const fehler = typeof body?.fehler === 'string' ? ` ${body.fehler.slice(0, 40)}` : ''
-  return { ergebnis: 'abgelehnt', grund: `HTTP ${antwort.status}${fehler}` }
 }
 
 /** Wirft nie: Scheitert das Abmelden, endet die Wache spaetestens nach der Abfahrt von selbst. */

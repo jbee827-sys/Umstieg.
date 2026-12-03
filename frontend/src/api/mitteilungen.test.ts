@@ -18,9 +18,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Reise beim Server anmelden', () => {
-  it('schickt PUT mit JSON und wertet 204 als ok, 503 als abgelehnt mit Grund', async () => {
+  it('schickt PUT mit JSON und wertet 204 als ok, 503 als abgelehnt', async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
-    expect(await meldeReiseAn('tok', 'ios', reise)).toEqual({ ergebnis: 'ok' })
+    expect(await meldeReiseAn('tok', 'ios', reise)).toBe('ok')
     const [url, init] = fetchMock.mock.calls[0]
     expect(String(url)).toMatch(/\/api\/mitteilungen\/reise$/)
     expect(init.method).toBe('PUT')
@@ -28,17 +28,12 @@ describe('Reise beim Server anmelden', () => {
     expect(JSON.parse(init.body)).toEqual({ token: 'tok', plattform: 'ios', reise })
 
     fetchMock.mockResolvedValueOnce(new Response('{"fehler":"voll"}', { status: 503 }))
-    expect(await meldeReiseAn('tok', 'ios', reise)).toEqual({ ergebnis: 'abgelehnt', grund: 'HTTP 503 voll' })
-  })
-
-  it('nennt nur den Status, wenn die Antwort keinen Fehlercode traegt', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 502 }))
-    expect(await meldeReiseAn('tok', 'ios', reise)).toEqual({ ergebnis: 'abgelehnt', grund: 'HTTP 502' })
+    expect(await meldeReiseAn('tok', 'ios', reise)).toBe('abgelehnt')
   })
 
   it('wertet ein fehlendes Netz als abgelehnt', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('offline'))
-    expect(await meldeReiseAn('tok', 'ios', reise)).toEqual({ ergebnis: 'abgelehnt', grund: 'kein Netz' })
+    expect(await meldeReiseAn('tok', 'ios', reise)).toBe('abgelehnt')
   })
 })
 
