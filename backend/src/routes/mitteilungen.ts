@@ -121,11 +121,36 @@ export function registriereMitteilungsRouten(
 ): void {
   const optionen = { bodyLimit: 16_384 };
 
+  /**
+   * Jede An- und Abmeldung mit Ergebnis ins Protokoll (03.12.2026: Reisen
+   * kamen nicht an, und ob die App es ueberhaupt versuchte, war nicht zu
+   * sehen). Nur Vorgang, Ergebnis, Plattform und Pfad - nie Token, Bahnhof,
+   * Zuege oder Zeiten.
+   */
+  function protokolliere(vorgang: 'an' | 'ab', ergebnis: string, body: unknown): void {
+    const plattform = istObj(body) && istPlattform(body.plattform) ? body.plattform : undefined;
+    const reise = istObj(body) && istObj(body.reise) ? body.reise : undefined;
+    const pfadRoh = reise && istObj(reise.ort) ? reise.ort.pfad : undefined;
+    const pfad = pfadRoh === 'bahnhof' || pfadRoh === 'haltestelle' ? pfadRoh : undefined;
+    app.log.info(
+      { ereignis: 'reise-anmeldung', vorgang, ergebnis, ...(plattform ? { plattform } : {}), ...(pfad ? { pfad } : {}) },
+      'Reise beim Server an- oder abgemeldet',
+    );
+  }
+
   app.put('/api/mitteilungen/reise', optionen, async (anfrage, antwort) => {
     const p = pruefeAnmeldung(anfrage.body);
-    if (!p.ok) return antwort.code(400).send({ fehler: p.fehler });
-    if (!wachen) return antwort.code(503).send({ fehler: 'nicht-eingerichtet' });
-    switch (wachen.melde(p.token, p.plattform, p.reise, anfrage.ip)) {
+    if (!p.ok) {
+      protokolliere('an', p.fehler, anfrage.body);
+      return antwort.code(400).send({ fehler: p.fehler });
+    }
+    if (!wachen) {
+      protokolliere('an', 'nicht-eingerichtet', anfrage.body);
+      return antwort.code(503).send({ fehler: 'nicht-eingerichtet' });
+    }
+    const ergebnis = wachen.melde(p.token, p.plattform, p.reise, anfrage.ip);
+    protokolliere('an', ergebnis, anfrage.body);
+    switch (ergebnis) {
       case 'ok':
         return antwort.code(204).send();
       case 'zu-viele':
@@ -139,8 +164,12 @@ export function registriereMitteilungsRouten(
 
   app.delete('/api/mitteilungen/reise', optionen, async (anfrage, antwort) => {
     const body = anfrage.body;
-    if (!istObj(body) || !istToken(body.token)) return antwort.code(400).send({ fehler: 'token-ungueltig' });
+    if (!istObj(body) || !istToken(body.token)) {
+      protokolliere('ab', 'token-ungueltig', undefined);
+      return antwort.code(400).send({ fehler: 'token-ungueltig' });
+    }
     wachen?.vergiss(body.token);
+    protokolliere('ab', 'ok', undefined);
     return antwort.code(204).send();
   });
 }
