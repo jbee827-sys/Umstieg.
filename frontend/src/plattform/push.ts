@@ -66,15 +66,120 @@ function zustaendig(): boolean {
   return istApp() && !vorfuehrungLaeuft()
 }
 
-/** Erlaubnis (fragt einmal, solange noch nicht geantwortet) und Token - `null` ohne. */
-async function holeToken(): Promise<string | null> {
-  let { receive } = await FirebaseMessaging.checkPermissions()
-  if (receive === 'prompt' || receive === 'prompt-with-rationale') {
-    ;({ receive } = await FirebaseMessaging.requestPermissions())
+// --- Diagnose fuer die Einstellungen (03.12.2026) ---
+//
+// Am iPhone kam keine Anmeldung beim Server an, und die App sagte nicht,
+// warum: Jeder Fehler vor dem Senden wurde geschluckt, und ein Aufruf, auf den
+// iOS nie antwortet, liess die Anmeldung still haengen. Jetzt steht der letzte
+// Stand in den Einstellungen - nie mit dem Token.
+
+/** So lange darf iOS fuer Erlaubnis pruefen und Token holen brauchen. */
+const GRENZE_MS = 15_000
+/** Die Erlaubnisfrage wartet auf eine Antwort im Systemdialog. */
+const FRAGE_GRENZE_MS = 120_000
+
+type Schritt = 'Erlaubnis prüfen' | 'Erlaubnis fragen' | 'Token holen'
+
+export type PushDiagnose = { um: number } & (
+  | { art: 'ruhe' | 'bereit' | 'aktiv' | 'reise-unvollstaendig' }
+  | { art: 'erlaubnis'; wert: string }
+  | { art: 'fehler'; schritt: Schritt; meldung: string }
+  | { art: 'zeit'; schritt: Schritt }
+  | { art: 'server'; grund: string }
+)
+
+type OhneZeit<T> = T extends unknown ? Omit<T, 'um'> : never
+
+let diagnose: PushDiagnose = { art: 'ruhe', um: Date.now() }
+const diagnoseHoerer = new Set<() => void>()
+
+/** Der letzte Stand der Server-Mitteilungen - fuer die Einstellungen. */
+export function pushDiagnose(): PushDiagnose {
+  return diagnose
+}
+
+export function hoereAufPushDiagnose(f: () => void): () => void {
+  diagnoseHoerer.add(f)
+  return () => diagnoseHoerer.delete(f)
+}
+
+function setzeDiagnose(neu: OhneZeit<PushDiagnose>): void {
+  diagnose = { ...neu, um: Date.now() } as PushDiagnose
+  for (const f of diagnoseHoerer) f()
+}
+
+export function beschreibePushDiagnose(d: PushDiagnose): string {
+  switch (d.art) {
+    case 'ruhe':
+      return 'Noch keine Reise angemeldet.'
+    case 'bereit':
+      return 'Bereit: Erlaubnis erteilt, Firebase-Token vorhanden.'
+    case 'aktiv':
+      return 'Reise angemeldet – der Server schickt die Mitteilungen.'
+    case 'reise-unvollstaendig':
+      return 'Reise lässt sich nicht anmelden (Zug noch nicht in der Tafel gefunden).'
+    case 'erlaubnis':
+      return `Keine Erlaubnis für Mitteilungen (iOS: ${d.wert}).`
+    case 'fehler':
+      return `Fehler bei „${d.schritt}“: ${d.meldung}`
+    case 'zeit':
+      return `Keine Antwort von iOS bei „${d.schritt}“ (${GRENZE_MS / 1000} s).`
+    case 'server':
+      return `Server hat abgelehnt: ${d.grund}`
   }
-  if (receive !== 'granted') return null
-  if (!token) token = (await FirebaseMessaging.getToken()).token
-  return token
+}
+
+class Zeitueberschreitung extends Error {}
+
+function mitGrenze<T>(arbeit: Promise<T>, ms: number): Promise<T> {
+  let uhr: ReturnType<typeof setTimeout> | undefined
+  const grenze = new Promise<never>((_, nein) => {
+    uhr = setTimeout(() => nein(new Zeitueberschreitung()), ms)
+  })
+  return Promise.race([arbeit, grenze]).finally(() => clearTimeout(uhr))
+}
+
+function meldungAus(fehler: unknown): string {
+  const text = fehler instanceof Error ? fehler.message : String(fehler)
+  return text.slice(0, 160) || 'ohne Meldung'
+}
+
+/**
+ * Erlaubnis (fragt einmal, solange noch nicht geantwortet) und Token - `null`
+ * ohne. Wirft nie; warum es nicht ging, steht dann in `pushDiagnose()`.
+ */
+async function holeToken(): Promise<string | null> {
+  let schritt: Schritt = 'Erlaubnis prüfen'
+  try {
+    let { receive } = await mitGrenze(FirebaseMessaging.checkPermissions(), GRENZE_MS)
+    if (receive === 'prompt' || receive === 'prompt-with-rationale') {
+      schritt = 'Erlaubnis fragen'
+      ;({ receive } = await mitGrenze(FirebaseMessaging.requestPermissions(), FRAGE_GRENZE_MS))
+    }
+    if (receive !== 'granted') {
+      setzeDiagnose({ art: 'erlaubnis', wert: receive })
+      return null
+    }
+    schritt = 'Token holen'
+    if (!token) token = (await mitGrenze(FirebaseMessaging.getToken(), GRENZE_MS)).token || null
+    if (!token) {
+      setzeDiagnose({ art: 'fehler', schritt, meldung: 'leeres Token' })
+      return null
+    }
+    return token
+  } catch (fehler) {
+    setzeDiagnose(
+      fehler instanceof Zeitueberschreitung ? { art: 'zeit', schritt } : { art: 'fehler', schritt, meldung: meldungAus(fehler) },
+    )
+    return null
+  }
+}
+
+/** Knopf „Prüfen“ in den Einstellungen: Erlaubnis und Token, ohne etwas anzumelden. */
+export async function pruefePush(): Promise<void> {
+  if (!istApp()) return
+  const t = await holeToken()
+  if (t && !aktiv) setzeDiagnose({ art: 'bereit' })
 }
 
 function horcheEinmal(): void {
@@ -105,15 +210,21 @@ async function melde(immer: boolean): Promise<void> {
       angemeldet = null
       return setzeAktiv(false)
     }
-    const ergebnis = await meldeReiseAn(t, 'ios', jetzt)
+    const antwort = await meldeReiseAn(t, 'ios', jetzt)
     // Waehrend der Anfrage beendet oder durch eine ANDERE Reise ersetzt: Das
     // Ergebnis gilt nicht mehr. Nach Inhalt verglichen, nicht nach Objekt -
     // die App meldet bei jedem Reiterwechsel dieselbe Reise als neues Objekt.
     if (!reise || JSON.stringify(reise) !== json) return
-    if (ergebnis !== 'ok') angemeldet = null
-    setzeAktiv(ergebnis === 'ok')
-  } catch {
+    if (antwort.ergebnis === 'ok') {
+      setzeDiagnose({ art: 'aktiv' })
+    } else {
+      angemeldet = null
+      setzeDiagnose({ art: 'server', grund: antwort.grund })
+    }
+    setzeAktiv(antwort.ergebnis === 'ok')
+  } catch (fehler) {
     angemeldet = null
+    setzeDiagnose({ art: 'fehler', schritt: 'Token holen', meldung: meldungAus(fehler) })
     setzeAktiv(false)
   }
 }
@@ -127,6 +238,7 @@ export function meldeAnWennNoetig(neu: ReiseAnmeldung | null): void {
   if (!zustaendig()) return
   if (!neu) {
     if (reise || aktiv) void meldeAbUndVergiss()
+    setzeDiagnose({ art: 'reise-unvollstaendig' })
     return
   }
   horcheEinmal()
@@ -153,6 +265,7 @@ export async function meldeAbUndVergiss(): Promise<void> {
   reise = null
   angemeldet = null
   setzeAktiv(false)
+  setzeDiagnose({ art: 'ruhe' })
   if (token && warAngemeldet) await meldeReiseAb(token)
 }
 
