@@ -20,7 +20,73 @@ Web-App, die für einen Umstiegsbahnhof den konkreten Weg vom Ankunftsgleis zum 
 - **Frontend:** React + Vite + TypeScript. Design siehe unten. Mobil zuerst.
 - **Betrieb:** Frontend statisch auf **Vercel**, Backend als dauerhaft laufender **Container** (Fly.io). Bewusst getrennt – SSE, EVA-Poller und Graph-Cache brauchen einen Prozess mit Gedächtnis, den Serverless nicht garantiert. Siehe [`docs/deployment.md`](./docs/deployment.md).
 
-## Hier weitermachen (Stand 02.12.2026)
+## Hier weitermachen (Stand 03.12.2026)
+
+**Mitteilungen über Firebase funktionieren** – am iPhone geprüft mit Build 26
+(`main` `f79b1e5`): Mitteilung auf dem Sperrbildschirm („ICE 852: 21:39
+statt 21:33 – 9 Min. zum Umsteigen“) und aufgeklappte Ansicht beim langen
+Drücken. Fly, 03.12. 21:07–22:07 Uhr: 18 Reisen angemeldet, 15 Mitteilungen
+verschickt (13 `zeit-ab`, 2 `zeit-an`), kein Fehler.
+
+### Befund 03.12.2026: Warum keine Mitteilungen ankamen
+
+1. **Kein Produktions-APNs-Schlüssel in Firebase.** In *Firebase →
+   Projekteinstellungen → Cloud Messaging → Apple-App-Konfiguration* stand
+   der Schlüssel `3C994DV5L4` nur als **Entwicklungs**-Schlüssel.
+   TestFlight- und App-Store-Bauten liefern Produktions-Tokens, also lehnte
+   FCM jede Sendung ab (02.12.: 6 von 6 als `fehler`, Fly-Meldung
+   `mitteilung-fehlgeschlagen`). Die Anmeldung beim Server klappte dabei.
+   **Behoben** von Julian: dieselbe `.p8` (Sandbox & Production) im Feld
+   Produktion hochgeladen – wirkt ohne neuen Bau. Weil die App ihre lokalen
+   Mitteilungen abschaltet, solange der Server die Reise überwacht, kam bei
+   gescheitertem Versand gar nichts an.
+2. **Aufgeklappte Ansicht = leerer grauer Kasten.** Die Erweiterung
+   `Mitteilung` stürzte beim Start ab, bevor eigener Code lief:
+   `EXC_BREAKPOINT` in `+[EXConcreteExtensionContextVendor
+   _extensionContextClass]` (drei Berichte, Build 24, iOS 27.2.1, in
+   `E:\Claude-code\Fehlerbilder\Mitteilung-2026-12-03-*.ips`). Ursache:
+   `UserNotificationsUI` war nicht gelinkt – `import` allein reicht nicht,
+   weil der Code kein Symbol daraus referenziert, und dort liegt die
+   Kontextklasse der Content Extension. **Behoben** in `1eb4aaf` (beide
+   Frameworks in der Phase *Frameworks* des Ziels `Mitteilung`, wie Apples
+   Vorlage). Der Workflow prüft per `otool -L`, dass das Framework gelinkt
+   ist – im Debug-Bau an `Mitteilung.debug.dylib` (dort ist `Mitteilung`
+   nur ein Starter, `f79b1e5`), im Archiv am Programm selbst.
+3. **Ungeklärt:** Mit Build 23 kam am 03.12. um 20:10 Uhr keine Anmeldung
+   beim Server an (Reise über die Tafel, App im Vordergrund), mit Build 24
+   schon. Build 24 brachte eine Zeitgrenze für Erlaubnis und Token (15 s,
+   Erlaubnisfrage 120 s); sie bleibt als Schutz in `plattform/push.ts`.
+   Ob sie die Ursache war, ist nicht belegt.
+
+Die Diagnose dazu ist zurückgebaut: Statuszeile *Einstellungen →
+Mitteilungen vom Server* mit Knopf „Prüfen“ (aus `fc3e87d`, steckt noch in
+Build 24–26) und das Protokoll jeder An-/Abmeldung (`fa1c7f0`). **Bleibt:**
+der Grund jeder FCM-Ablehnung im Fly-Protokoll (`2af90c8`,
+`degradation: 'fcm-abgelehnt'` mit Status, Code und Meldung, nie das Token)
+– bei künftigen Fehlern zuerst dort nachsehen.
+
+### Offen: dieselbe Verspätung wird mehrfach gemeldet
+
+13 `zeit-ab` bei 18 Anmeldungen in einer Stunde. Ursache im Code: Jede
+erneute Anmeldung (die App meldet die Reise bei jedem Zurückkommen in den
+Vordergrund neu an) ersetzt die Wache (`Reisewachen.melde` → `vergiss` +
+`neuerZustand`). Die neue Wache vergleicht gegen `ist ?? soll`, die App
+schickt im Bahnhofspfad aber kein `ist` (`reiseFuerWache` →
+`bahnhofsReise`) – also meldet der erste Abgleich dieselbe Verspätung noch
+einmal, mit Ton. Der Haltestellenpfad schickt `ist` mit. Abhilfe wäre z. B.,
+`ist` auch im Bahnhofspfad mitzuschicken oder beim Ersetzen derselben Reise
+den Stand der alten Wache zu übernehmen – Julians Entscheidung.
+
+### Als Nächstes
+
+1. Rückbau committen und pushen, `main` nachziehen, **Backend auf Fly
+   ausliefern** (ohne das An-/Abmeldeprotokoll) – nur auf Julians Anweisung.
+2. **Neuer iOS-Bau für die Einreichung** (*Run workflow* auf `main`): Build
+   24–26 enthalten noch die Statuszeile.
+3. Doppelte Verspätungs-Mitteilungen (oben) entscheiden.
+4. Weiter wie unten: Fotos, App Store Connect (`docs/app-store-eintrag.md`).
+
+## Davor: Stand 02.12.2026
 
 - **Einreichung vorbereitet (02.12.2026):** Testmitteilung (Knopf und
   Backend-Route `POST /api/mitteilungen/test`) und Teilen-Diagnose entfernt;
