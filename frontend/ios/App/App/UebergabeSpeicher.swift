@@ -68,6 +68,15 @@ enum UebergabeSpeicher {
         return text
     }
 
+    /// Ob ein noch frischer Text wartet - nur nachsehen, nicht abholen
+    /// (UebergabePlugin meldet ihn damit der Seite, 04.12.2026).
+    static var wartet: Bool {
+        guard let speicher = speicher else { return false }
+        let am = speicher.double(forKey: zeitpunkt)
+        guard am > 0, Date().timeIntervalSince1970 - am < haltbarkeit else { return false }
+        return !(speicher.string(forKey: schluessel) ?? "").isEmpty
+    }
+
     /// Der Stand des Speichers fuer die Diagnose in den Einstellungen - ohne
     /// etwas zu veraendern und ohne den Text.
     static func zustand() -> [String: Any] {

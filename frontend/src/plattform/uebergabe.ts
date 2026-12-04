@@ -18,6 +18,11 @@ import { istApp } from './istApp'
  */
 interface UebergabePlugin {
   hole(): Promise<{ text?: string }>
+  /**
+   * `geteilt`: Die App ist aktiv geworden, und im gemeinsamen Speicher wartet
+   * ein Text (UebergabePlugin.swift).
+   */
+  addListener(name: 'geteilt', f: () => void): Promise<{ remove: () => Promise<void> | void }>
 }
 
 const Uebergabe = registerPlugin<UebergabePlugin>('Uebergabe')
@@ -84,8 +89,21 @@ export function beobachteUebergabe(angekommen: () => void): () => void {
   }
   pruefe()
   document.addEventListener('visibilitychange', beiSichtbar)
+  // Zweiter Ausloeser (04.12.2026): Nach dem Teilen aus dem DB Navigator kam
+  // „An Umstieg uebergeben“, die App zeigte bei der Rueckkehr aber nichts. Das
+  // Plugin meldet sich deshalb selbst, wenn die App aktiv wird und ein Text
+  // wartet - unabhaengig davon, ob die WebView `visibilitychange` schickt.
+  // Doppelt abgeholt wird nichts: Das Plugin gibt den Text genau einmal her.
+  let entferne: (() => void) | null = null
+  Uebergabe.addListener('geteilt', pruefe)
+    .then((h) => {
+      entferne = () => void h.remove()
+      if (aus) entferne()
+    })
+    .catch(() => undefined)
   return () => {
     aus = true
     document.removeEventListener('visibilitychange', beiSichtbar)
+    entferne?.()
   }
 }

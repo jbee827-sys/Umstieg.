@@ -247,6 +247,27 @@ jobs:
           otool -L "$APP/PlugIns/Mitteilung.appex/Mitteilung" | grep -q UserNotificationsUI.framework
           echo "Firebase-Plist, aps-environment und UserNotificationsUI im Archiv"
 
+      - name: App Group im Archiv
+        # 04.12.2026: Die Teilen-Erweiterung meldete „An Umstieg uebergeben“,
+        # die App fand den Text nicht. Ohne die App Group in Profil UND
+        # Signatur liest die App einen leeren Speicher, ohne Fehler. Das
+        # Profil folgt der App-ID im Apple-Portal (Identifiers -> App Groups).
+        run: |
+          APP="$RUNNER_TEMP/Umstieg.xcarchive/Products/Applications/App.app"
+          for ZIEL in "$APP" "$APP/PlugIns/Teilen.appex"; do
+            NAME="$(basename "$ZIEL")"
+            security cms -D -i "$ZIEL/embedded.mobileprovision" > "$RUNNER_TEMP/profil.plist"
+            echo "$NAME - Profil:"
+            /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.security.application-groups" "$RUNNER_TEMP/profil.plist" || true
+            if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.security.application-groups" "$RUNNER_TEMP/profil.plist" | grep -q group.online.umstieg.app; then
+              echo "::error::$NAME: Profil ohne group.online.umstieg.app - App-ID im Apple-Portal pruefen (Identifiers -> App Groups)"
+              exit 1
+            fi
+            codesign -d --entitlements :- "$ZIEL" 2>/dev/null | grep -q group.online.umstieg.app \
+              || { echo "::error::$NAME: Signatur ohne group.online.umstieg.app"; exit 1; }
+          done
+          echo "App Group in Profil und Signatur von App und Teilen"
+
       - name: Upload zu App Store Connect
         run: |
           xcodebuild -exportArchive \

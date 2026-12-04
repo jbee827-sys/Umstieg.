@@ -6,9 +6,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  * holt den Text beim Start und bei jeder Rueckkehr - in der Tour nie, im
  * Browser nie.
  */
-const nativ = vi.hoisted(() => ({ app: true, hole: vi.fn() }))
+const nativ = vi.hoisted(() => ({
+  app: true,
+  hole: vi.fn(),
+  hoerer: new Map<string, () => void>(),
+  entfernt: vi.fn(),
+}))
 vi.mock('./istApp', () => ({ istApp: () => nativ.app }))
-vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ hole: nativ.hole }) }))
+vi.mock('@capacitor/core', () => ({
+  registerPlugin: () => ({
+    hole: nativ.hole,
+    addListener: (name: string, f: () => void) => {
+      nativ.hoerer.set(name, f)
+      return Promise.resolve({ remove: nativ.entfernt })
+    },
+  }),
+}))
 
 const u = await import('./uebergabe')
 const { setzeVorfuehrung } = await import('../einfuehrung/zustand')
@@ -23,6 +36,8 @@ function sichtbar(ja: boolean) {
 beforeEach(() => {
   nativ.app = true
   nativ.hole.mockReset()
+  nativ.hoerer.clear()
+  nativ.entfernt.mockReset()
   u.verwirfGeteiltenText()
 })
 
@@ -51,6 +66,24 @@ describe('Uebergabe', () => {
     await abwarten()
     expect(angekommen).toHaveBeenCalledOnce()
     ende()
+  })
+
+  // 04.12.2026: Nach dem Teilen aus dem DB Navigator meldete die Erweiterung
+  // „An Umstieg uebergeben“, die App zeigte bei der Rueckkehr aber nichts.
+  // Das Plugin sagt deshalb selbst Bescheid, wenn die App aktiv wird und ein
+  // Text wartet - unabhaengig vom visibilitychange der WebView.
+  it('holt ab, wenn das Plugin einen wartenden Text meldet', async () => {
+    nativ.hole.mockResolvedValueOnce({}).mockResolvedValueOnce({ text: 'geteilt' })
+    const angekommen = vi.fn()
+    const ende = u.beobachteUebergabe(angekommen)
+    await abwarten()
+    expect(angekommen).not.toHaveBeenCalled()
+    nativ.hoerer.get('geteilt')!()
+    await abwarten()
+    expect(angekommen).toHaveBeenCalledOnce()
+    ende()
+    await abwarten()
+    expect(nativ.entfernt).toHaveBeenCalled()
   })
 
   it('verworfen, sobald der Dialog zu ist', async () => {
