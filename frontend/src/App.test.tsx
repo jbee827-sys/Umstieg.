@@ -212,8 +212,13 @@ describe('App: Standortwahl am Ankunftsgleis', () => {
 
     routeMock.mockClear()
     await userEvent.click(screen.getByRole('button', { name: /Barrierefrei/ }))
-    await waitFor(() => expect(abrufe().some((p) => p.variante === 'barrierefrei')).toBe(true))
-    expect(abrufe().find((p) => p.variante === 'barrierefrei')!.abschnitt).toBe('anfang')
+    // Seit dem Routenspeicher (04.12.2026) liegt „Barrierefrei ab Anfang“
+    // schon vor - geprueft wird deshalb das Ergebnis, nicht die Anfrage:
+    // 343 + 120 = 463 s -> 8 min, durch die Unterfuehrung wie ab Anfang.
+    expect(await screen.findByText('Gehzeit 8 min')).toBeDefined()
+    expect(screen.getByText('Durch die Unterführung')).toBeDefined()
+    expect(screen.getByRole('button', { name: /^Anfang/ }).getAttribute('aria-pressed')).toBe('true')
+    expect(abrufe().some((p) => p.variante === 'barrierefrei' && (p.abschnitt ?? 'mitte') === 'mitte')).toBe(false)
   })
 
   /**
@@ -243,6 +248,58 @@ describe('App: Standortwahl am Ankunftsgleis', () => {
     // Nur die Route fuer die Mitte selbst - Anfang und Ende liegen schon vor.
     expect(abrufe().filter((p) => p.abschnitt === 'anfang')).toHaveLength(0)
     expect(abrufe().filter((p) => p.abschnitt === 'ende')).toHaveLength(0)
+  })
+})
+
+/**
+ * Variantenwechsel (04.12.2026): Nach „Barrierefrei“ liess sich nicht mehr auf
+ * „Schnellste“ oder „Mit Stopp“ wechseln. Jeder Tipp holte die Route neu, und
+ * die Knoepfe blieben gesperrt, bis auch die Nebenzeiten der anderen
+ * Standorte da waren - nach wenigen Tipps lehnte das Backend mit 429 ab
+ * (Grenze 14 Routen je Minute).
+ */
+describe('App: Variantenwechsel', () => {
+  it('wechselt ohne neue Anfrage auf eine schon geladene Variante und zurueck', async () => {
+    await bisZumDashboard()
+    // Barrierefrei ab Mitte ist beim Start schon fuer die Minuten geholt worden.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Barrierefrei/ }).textContent).toMatch(/8 min/),
+    )
+
+    routeMock.mockClear()
+    await userEvent.click(screen.getByRole('button', { name: /Barrierefrei/ }))
+    // 354 + 120 = 474 s -> 8 min
+    expect(await screen.findByText('Gehzeit 8 min')).toBeDefined()
+    await userEvent.click(screen.getByRole('button', { name: /^Schnellste/ }))
+    expect(await screen.findByText('Gehzeit 6 min')).toBeDefined()
+
+    const mitte = abrufe().filter((p) => (p.abschnitt ?? 'mitte') === 'mitte')
+    expect(mitte).toHaveLength(0)
+  })
+
+  it('gibt die Knoepfe frei, sobald die Route da ist - auch wenn Nebenzeiten noch laden', async () => {
+    // „Mit Stopp“ ab Mitte scheitert beim Start, ist also nicht geladen; die
+    // Nebenzeit ab Anfang haengt danach.
+    let mitStoppErlaubt = false
+    routeMock.mockImplementation(async (p: RouteParameter) => {
+      if (p.variante === 'mit-stopp' && p.abschnitt === 'anfang') return new Promise<RouteErgebnis>(() => undefined)
+      if (p.variante === 'mit-stopp' && !mitStoppErlaubt) throw new Error('noch nicht')
+      return antwort(p)
+    })
+    await bisZumDashboard()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Ende/ }).textContent).toBe('Ende5 min'),
+    )
+
+    mitStoppErlaubt = true
+    await userEvent.click(screen.getByRole('button', { name: /Mit Stopp/ }))
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Mit Stopp/ }).getAttribute('aria-pressed')).toBe('true'),
+    )
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /^Schnellste/ }) as HTMLButtonElement).disabled).toBe(false),
+    )
+    expect(screen.getByRole('button', { name: /Mit Stopp/ }).textContent).not.toMatch(/lädt/)
   })
 })
 

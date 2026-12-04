@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import { holeRoute, RouteFehler } from './api/client'
+import { erzeugeRoutenSpeicher } from './api/routenSpeicher'
 import { ersteVariante, ladeVarianten, ladeWeitereVarianten } from './api/varianten'
 import { gehzeitSchluessel, ladeStandorte, STANDORT_VOREINSTELLUNG } from './api/standorte'
 import { verbindeHaltestelleLive, verbindeLive } from './api/sse'
@@ -517,9 +518,19 @@ function App() {
   // fuer jeden spaeteren: Danach liest sie wieder den abgeschickten Entwurf.
   useEffect(() => setzeFormularVorgabe(null), [])
 
+  /**
+   * Geholte Routen je Variante und Standort (04.12.2026): Ein Wechsel zurueck
+   * auf eine schon geladene Route kostet keine Anfrage mehr. Vorher lief, wer
+   * zwischen den Varianten wechselte, nach wenigen Tipps in die Grenze des
+   * Backends (14 Routen je Minute, HTTP 429).
+   */
+  const [routenSpeicher] = useState(() => erzeugeRoutenSpeicher(holeRoute))
+
   const berechne = useCallback(async (eingabe: EingabeWerte) => {
     setLaden(true)
     setFehler(null)
+    // Eine neue Reise: Die gemerkten Routen gehoeren zur vorigen.
+    routenSpeicher.leere()
     // Eine neue Rechnung raeumt den Variantenfehler mit weg - er gehoert zur
     // vorigen Reise und stuende sonst noch am neuen Dashboard.
     setVariantenFehler(null)
@@ -576,7 +587,7 @@ function App() {
       await ladeVarianten(
         basis,
         gewaehlt,
-        holeRoute,
+        routenSpeicher.hole,
         (haupt) => {
           setLaden(false)
           setWerte(eingabe)
@@ -592,7 +603,7 @@ function App() {
       // Erst die Varianten, dann die beiden anderen Standorte - in dieser
       // Reihenfolge, weil die Variantenknoepfe direkt unter der Ampel stehen
       // und zuerst gelesen werden.
-      await ladeStandorte(ohneStandort, gewaehlt, standortAmGleis, holeRoute, (a, sek) =>
+      await ladeStandorte(ohneStandort, gewaehlt, standortAmGleis, routenSpeicher.hole, (a, sek) =>
         merkeGehzeit(gewaehlt, a, sek),
       )
     } catch (e) {
@@ -604,7 +615,7 @@ function App() {
     // `setBildschirm` ist selbst ein useCallback ohne Abhaengigkeiten und
     // damit stabil - anders als der nackte Setter davor kann der Linter das
     // nicht sehen und will ihn genannt haben.
-  }, [setBildschirm, merkeGehzeit])
+  }, [setBildschirm, merkeGehzeit, routenSpeicher])
 
   /**
    * Variante wechseln.
@@ -651,7 +662,7 @@ function App() {
           .finally(() => setVariantenLaden(undefined))
         return
       }
-      void holeRoute({
+      const ohneStandort = {
         eva: werte.eva,
         gleisAn: werte.gleisAn,
         gleisAb: werte.gleisAb,
@@ -660,36 +671,38 @@ function App() {
         vonHalt: werte.vonHalt,
         nachHalt: werte.nachHalt,
         wagen: werte.wagenAn || undefined,
-        abschnitt: standortAmGleis,
-        variante: v,
-      })
-        .then(async (neu) => {
-          setRoute(neu)
-          setWerte({ ...werte, variante: v })
-          setGewaehlteVariante(v)
-          merkeGehzeit(v, standortAmGleis, neu.gehzeitSek)
-          setVersatz(0)
-          // Die Standortknoepfe zeigen Minuten der NEUEN Variante - die
-          // fehlenden nachholen. Was schon im Speicher liegt, wird nicht
-          // zweimal geholt.
-          await ladeStandorte(
-            {
-              eva: werte.eva,
-              gleisAn: werte.gleisAn,
-              gleisAb: werte.gleisAb,
-              profil: werte.profil,
-              zugAn: werte.zugAn,
-              vonHalt: werte.vonHalt,
-              nachHalt: werte.nachHalt,
-              wagen: werte.wagenAn || undefined,
-            },
-            v,
-            standortAmGleis,
-            holeRoute,
-            (a, sek) => merkeGehzeit(v, a, sek),
-            (a) => gehzeitenRef.current[gehzeitSchluessel(v, a)] !== undefined,
-          )
-        })
+      }
+      const parameter = { ...ohneStandort, abschnitt: standortAmGleis, variante: v }
+      const uebernimm = (neu: RouteErgebnis) => {
+        setRoute(neu)
+        setWerte({ ...werte, variante: v })
+        setGewaehlteVariante(v)
+        merkeGehzeit(v, standortAmGleis, neu.gehzeitSek)
+        setVersatz(0)
+        // Die Standortknoepfe zeigen Minuten der NEUEN Variante - die
+        // fehlenden nachholen, was schon im Speicher liegt, nicht zweimal.
+        // Im Hintergrund (04.12.2026): Bis dahin hielt das die Knoepfe
+        // gesperrt, obwohl die Route laengst auf dem Schirm stand.
+        void ladeStandorte(
+          ohneStandort,
+          v,
+          standortAmGleis,
+          routenSpeicher.hole,
+          (a, sek) => merkeGehzeit(v, a, sek),
+          (a) => gehzeitenRef.current[gehzeitSchluessel(v, a)] !== undefined,
+        )
+      }
+      // Schon geladen (beim Start fuer die Minuten oder bei einem frueheren
+      // Wechsel): ohne Anfrage und ohne Ladeanzeige.
+      const gemerkt = routenSpeicher.gemerkt(parameter)
+      if (gemerkt) {
+        setVariantenLaden(undefined)
+        uebernimm(gemerkt)
+        return
+      }
+      void routenSpeicher
+        .hole(parameter)
+        .then(uebernimm)
         .catch((e: unknown) => {
           // Der Fehlertext des Backends ist hier der bessere: Er nennt den
           // Grund ("kein nutzbarer Aufzug", "kein WC und kein Kiosk"),
@@ -700,7 +713,7 @@ function App() {
         })
         .finally(() => setVariantenLaden(undefined))
     },
-    [werte, gewaehlteVariante, variantenLaden, merkeGehzeit],
+    [werte, gewaehlteVariante, variantenLaden, merkeGehzeit, routenSpeicher],
   )
 
   /**
@@ -729,25 +742,34 @@ function App() {
         nachHalt: werte.nachHalt,
         wagen: werte.wagenAn || undefined,
       }
-      setStandortLaden(a)
+      const uebernimm = (neu: RouteErgebnis) => {
+        setRoute(neu)
+        setWerte({ ...werte, abschnitt: a })
+        setGewaehlterStandort(a)
+        merkeGehzeit(variante, a, neu.gehzeitSek)
+        // Der Fortschritt in der Schrittliste gehoert zum alten Weg.
+        setVersatz(0)
+        // Die Variantenknoepfe zeigen jetzt Minuten fuer den NEUEN Standort -
+        // im Hintergrund, die Knoepfe sind schon wieder frei (04.12.2026).
+        void ladeWeitereVarianten(
+          { ...ohneStandort, abschnitt: a },
+          variante,
+          routenSpeicher.hole,
+          (v, sek) => merkeGehzeit(v, a, sek),
+          (v) => gehzeitenRef.current[gehzeitSchluessel(v, a)] !== undefined,
+        )
+      }
       setVariantenFehler(null)
-      void holeRoute({ ...ohneStandort, abschnitt: a, variante })
-        .then(async (neu) => {
-          setRoute(neu)
-          setWerte({ ...werte, abschnitt: a })
-          setGewaehlterStandort(a)
-          merkeGehzeit(variante, a, neu.gehzeitSek)
-          // Der Fortschritt in der Schrittliste gehoert zum alten Weg.
-          setVersatz(0)
-          // Die Variantenknoepfe zeigen jetzt Minuten fuer den NEUEN Standort.
-          await ladeWeitereVarianten(
-            { ...ohneStandort, abschnitt: a },
-            variante,
-            holeRoute,
-            (v, sek) => merkeGehzeit(v, a, sek),
-            (v) => gehzeitenRef.current[gehzeitSchluessel(v, a)] !== undefined,
-          )
-        })
+      const parameter = { ...ohneStandort, abschnitt: a, variante }
+      const gemerkt = routenSpeicher.gemerkt(parameter)
+      if (gemerkt) {
+        uebernimm(gemerkt)
+        return
+      }
+      setStandortLaden(a)
+      void routenSpeicher
+        .hole(parameter)
+        .then(uebernimm)
         .catch((e: unknown) => {
           const detail = e instanceof RouteFehler ? e.message : undefined
           const code = e instanceof RouteFehler ? e.code : 'netz'
@@ -755,7 +777,7 @@ function App() {
         })
         .finally(() => setStandortLaden(undefined))
     },
-    [werte, gewaehlterStandort, gewaehlteVariante, standortLaden, merkeGehzeit],
+    [werte, gewaehlterStandort, gewaehlteVariante, standortLaden, merkeGehzeit, routenSpeicher],
   )
 
   // Live-Überwachung, solange eine Route offen ist.
