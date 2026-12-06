@@ -8,7 +8,8 @@
 // - /sitemap.xml (AP 2, 5c)
 // - dazu unter /assets/ mit Hash: die gemeinsame CSS-Datei (index.css +
 //   bahnhofsseiten.css, Schriften auf die von Vite gelegten Dateien
-//   umgeschrieben) und messung.js - die CSP erlaubt nichts Inline.
+//   umgeschrieben, dazu gluehbirne.css), messung.js, reiter.js und die
+//   Gluehbirne (apphinweis/gluehbirne.js) - die CSP erlaubt nichts Inline.
 //
 // Vercel liefert vorhandene Dateien vor der Umschreibung `/(.*) → /index.html`
 // aus. /impressum trifft damit dist/impressum/index.html.
@@ -67,10 +68,12 @@ function bauteile(): Bauteile {
     (_, datei: string) => `url('${schrift(datei)}')`,
   )
   const eigen = readFileSync(join(SRC, 'bahnhofsseiten', 'bahnhofsseiten.css'), 'utf8')
+  const birne = readFileSync(join(SRC, 'apphinweis', 'gluehbirne.css'), 'utf8')
   return {
-    css: alsAsset('bahnhofsseiten', 'css', `${basis}\n${eigen}`),
+    css: alsAsset('bahnhofsseiten', 'css', `${basis}\n${eigen}\n${birne}`),
     messung: alsAsset('messung', 'js', readFileSync(join(SRC, 'bahnhofsseiten', 'messung.js'))),
     reiter: alsAsset('reiter', 'js', readFileSync(join(SRC, 'bahnhofsseiten', 'reiter.js'))),
+    gluehbirne: alsAsset('gluehbirne', 'js', readFileSync(join(SRC, 'apphinweis', 'gluehbirne.js'))),
   }
 }
 
@@ -99,5 +102,5 @@ schreibeSeite('bahnhoefe', uebersichtHtml(alle, teile))
 writeFileSync(join(DIST, 'sitemap.xml'), sitemapXml(alle, new Date().toISOString().slice(0, 10)), 'utf8')
 
 console.log(
-  `statische Seiten: impressum, datenschutz, daten, bahnhoefe, ${alle.length} Bahnhofsseiten, sitemap.xml (${teile.css}, ${teile.messung}, ${teile.reiter})`,
+  `statische Seiten: impressum, datenschutz, daten, bahnhoefe, ${alle.length} Bahnhofsseiten, sitemap.xml (${teile.css}, ${teile.messung}, ${teile.reiter}, ${teile.gluehbirne})`,
 )

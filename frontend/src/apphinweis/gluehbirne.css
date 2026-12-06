@@ -1,0 +1,185 @@
+/* Hinweis auf die App: Glühbirne oben rechts, über jeder Seite
+   (gluehbirne.js, Entwurf vom 06.12.2026).
+
+   Die Birne liegt fest über der Seite und darf Inhalt überdecken. Sie steht
+   senkrecht unter dem „i“ der Einführung: dieselbe Spalte wie die Seite
+   (--gluehbirne-spalte), mittig auf das „i“ ausgerichtet. Das „i“ ist 34 px
+   breit und sitzt 20 px vom Spaltenrand - Mitte 37 px; die Tippfläche der
+   Birne ist 48 px, also 37 - 24 = 13 px vom Rand.
+
+   Unter der Störmeldung (50) und jedem Dialog (100), über der Leiste (10). */
+.gluehbirne {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.gluehbirne-spalte {
+  position: relative;
+  max-width: var(--gluehbirne-spalte, 430px);
+  margin: 0 auto;
+}
+
+/* Breite Eingabe (BREIT_ABFRAGE in aufbau/breite.ts): Die Spalte wächst auf
+   1280 px, das „i“ wandert mit. */
+@media (min-width: 700px) and (min-height: 600px) {
+  :root:has(.app-eingabe) {
+    --gluehbirne-spalte: 1280px;
+  }
+}
+
+/* Ab 900 px steht der Kopf in der Formularspalte links (App.css,
+   minmax(340px, 400px) - bei dieser Breite immer 400 px). Ihr rechter Rand
+   liegt 20 + 400 = 420 px vom Spaltenrand, das „i“ also bei 403 px, die
+   rechte Kante der Tippfläche bei 427 px. */
+@media (min-width: 900px) and (min-height: 600px) {
+  :root:has(.app-eingabe) {
+    --gluehbirne-rand: calc(100% - 427px);
+  }
+}
+
+/* Bahnhofsseiten: Spalte 720 px mit 16 px Rand (bahnhofsseiten.css). */
+:root:has(.bs-kopf) {
+  --gluehbirne-spalte: 720px;
+  --gluehbirne-rand: 9px;
+}
+
+.gluehbirne-knopf {
+  position: absolute;
+  top: calc(78px + env(safe-area-inset-top));
+  right: var(--gluehbirne-rand, 13px);
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gluehbirne-knopf:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-gross);
+}
+
+.gluehbirne-knopf svg {
+  width: 40px;
+  height: 40px;
+  transition:
+    width var(--dauer-normal) var(--verlauf-ein),
+    height var(--dauer-normal) var(--verlauf-ein);
+}
+
+/* Neu: Die Linien (schwarz im Hellen, weiß im Dunkeln) leuchten gelb. */
+.gluehbirne-knopf[data-zustand='neu'] svg {
+  animation: gluehbirne-glimmen 2.4s ease-in-out infinite;
+}
+
+/* Gesehen: 20 % kleiner, ohne Strahlen, ohne Leuchten. */
+.gluehbirne-knopf[data-zustand='gesehen'] svg {
+  width: 32px;
+  height: 32px;
+}
+
+.gluehbirne-knopf[data-zustand='gesehen'] .gluehbirne-strahlen {
+  display: none;
+}
+
+@keyframes gluehbirne-glimmen {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1.5px rgb(255 200 0 / 1)) drop-shadow(0 0 7px rgb(255 212 0 / 0.75));
+  }
+  50% {
+    filter: drop-shadow(0 0 2.5px rgb(255 200 0 / 1)) drop-shadow(0 0 15px rgb(255 212 0 / 0.9));
+  }
+}
+
+.gluehbirne-blase {
+  position: absolute;
+  top: calc(132px + env(safe-area-inset-top));
+  right: calc(var(--gluehbirne-rand, 13px) + 1px);
+  width: min(240px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-text);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  transform-origin: 90% 0;
+  animation: gluehbirne-auf var(--dauer-normal) var(--verlauf-ein);
+}
+
+.gluehbirne-blase[hidden] {
+  display: none;
+}
+
+/* Die Spitze zeigt auf die Birne: 24 px Birnenmitte - 1 px Versatz - 7 px. */
+.gluehbirne-blase::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: 16px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-left: 2px solid var(--color-text);
+  border-top: 2px solid var(--color-text);
+  transform: rotate(45deg);
+}
+
+.gluehbirne-blase p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/* Im Dunkeln hebt sich die Blase etwas vom Grund ab (Entwurf: #222120). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-darstellung='hell']) .gluehbirne-blase {
+    background: var(--color-surface);
+  }
+}
+
+:root[data-darstellung='dunkel'] .gluehbirne-blase {
+  background: var(--color-surface);
+}
+
+@keyframes gluehbirne-auf {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .gluehbirne {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gluehbirne-knopf[data-zustand='neu'] svg {
+    animation: none;
+    filter: drop-shadow(0 0 2px rgb(255 200 0 / 1)) drop-shadow(0 0 10px rgb(255 212 0 / 0.8));
+  }
+  .gluehbirne-blase {
+    animation: none;
+  }
+}

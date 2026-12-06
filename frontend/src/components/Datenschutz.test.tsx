@@ -62,6 +62,15 @@ describe('Datenschutzerklaerung sagt, was die App wirklich tut', () => {
     expect(text).toMatch(/Solange du nichts wählst/)
   })
 
+  // Seit 06.12.2026: Die Glühbirne (apphinweis/gluehbirne.js) merkt sich,
+  // dass der Hinweis auf die App gesehen wurde - erst nach dem Schließen.
+  it('benennt den Hinweis auf die App im localStorage', () => {
+    const text = zeige()
+    expect(text).toMatch(/Der Hinweis auf die App/)
+    expect(text).toMatch(/localStorage\s*das Wort „gesehen“/)
+    expect(text).toMatch(/Vorher legt die Webseite dort nichts ab/)
+  })
+
   it('behauptet nicht mehr, localStorage gar nicht zu verwenden', () => {
     expect(zeige()).not.toMatch(/localStorage\s+wird\s+nach\s+wie\s+vor\s+nicht\s+verwendet/)
   })
