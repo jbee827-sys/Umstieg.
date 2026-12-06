@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import './index.css'
-import './apphinweis/gluehbirne.css'
 import { AppRahmen } from './AppRahmen'
 import { zaehleInApp } from './analytik/einwilligung'
 import { ohneAbfrage } from './analytik/ereignis'
@@ -22,10 +21,6 @@ import { uebernimmBahnhofAusAdresse } from './sitzung/vorbelegung'
 // weissen Bildschirm sehen.
 wendeDarstellungAn(ladeDarstellung())
 markiereApp()
-// Hinweis auf die App (Glühbirne oben rechts) - erst nach markiereApp
-// geladen, denn in der App selbst erscheint sie nicht (`ist-app`). Dieselbe
-// Datei laeuft auf den Bahnhofsseiten (scripts/statische-seiten.tsx).
-void import('./apphinweis/gluehbirne.js')
 // Nur in der App: Statusleiste passend zur Palette, Textgroesse des Geraets,
 // fremde Links in Safari.
 folgeDarstellung()

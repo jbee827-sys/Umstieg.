@@ -25,6 +25,7 @@ import { Dashboard, type StandortStand, type VariantenStand } from './screens/Da
 import { Navigation } from './screens/Navigation'
 import { Meldungen } from './screens/Meldungen'
 import { Eingabe, type EingabeWerte, type HaltestellenWahl } from './components/Eingabe'
+import { Gluehbirne } from './apphinweis/Gluehbirne'
 import { Stoermeldung } from './components/Stoermeldung'
 import { StandortStreifen } from './components/StandortStreifen'
 import { QuelleWeg } from './components/QuelleWeg'
@@ -1385,6 +1386,9 @@ function App() {
               >
                 i
               </button>
+              {/* Hinweis auf die App: unter dem „i“, rollt mit dem Kopf
+                  (apphinweis/Gluehbirne.tsx). In der App selbst nicht. */}
+              <Gluehbirne />
             </header>
             {/* Nur in der App: erst der Satz, dann die Systemabfrage
                 (Plan App Store, Paket 5; standort/useStandort.ts). */}

@@ -24,8 +24,6 @@ export interface Bauteile {
   messung: string
   /** Umschalter der Reiter (reiter.js), mit Hash unter /assets/. */
   reiter: string
-  /** Hinweis auf die App (apphinweis/gluehbirne.js), mit Hash unter /assets/. */
-  gluehbirne: string
 }
 
 /** JSON in einem Skriptblock: `<` maskiert, damit kein `</script>` den Block beendet. */
@@ -68,7 +66,6 @@ function dokument(o: {
     `<link rel="stylesheet" href="${maskiere(o.bauteile.css)}" />`,
     `<script defer src="${maskiere(o.bauteile.messung)}"></script>`,
     `<script defer src="${maskiere(o.bauteile.reiter)}"></script>`,
-    `<script defer src="${maskiere(o.bauteile.gluehbirne)}"></script>`,
     ...(o.strukturiert ?? []).map((s) => `<script type="application/ld+json">${jsonLd(s)}</script>`),
     '</head>',
     `<body>${o.inhalt}</body>`,

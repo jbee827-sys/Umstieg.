@@ -1,59 +1,18 @@
-/* Hinweis auf die App: Glühbirne oben rechts, über jeder Seite
-   (gluehbirne.js, Entwurf vom 06.12.2026).
+/* Hinweis auf die App: Glühbirne unter dem „i“ im Kopf der Eingabe
+   (Gluehbirne.tsx, Entwurf vom 06.12.2026).
 
-   Die Birne liegt über der Seite und darf Inhalt überdecken. Sie hängt am
-   Anfang des Dokuments und rollt mit der Seite (Julian, 06.12.2026: nicht
-   am Bildschirm verankert) - `absolute` ohne positionierten Vorfahren, also
-   am Dokument statt am Sichtfenster. Sie steht
-   senkrecht unter dem „i“ der Einführung: dieselbe Spalte wie die Seite
-   (--gluehbirne-spalte), mittig auf das „i“ ausgerichtet. Das „i“ ist 34 px
-   breit und sitzt 20 px vom Spaltenrand - Mitte 37 px; die Tippfläche der
-   Birne ist 48 px, also 37 - 24 = 13 px vom Rand.
-
-   Unter der Störmeldung (50) und jedem Dialog (100), über der Leiste (10). */
-.gluehbirne {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  pointer-events: none;
-}
-
-.gluehbirne-spalte {
-  position: relative;
-  max-width: var(--gluehbirne-spalte, 430px);
-  margin: 0 auto;
-}
-
-/* Breite Eingabe (BREIT_ABFRAGE in aufbau/breite.ts): Die Spalte wächst auf
-   1280 px, das „i“ wandert mit. */
-@media (min-width: 700px) and (min-height: 600px) {
-  :root:has(.app-eingabe) {
-    --gluehbirne-spalte: 1280px;
-  }
-}
-
-/* Ab 900 px steht der Kopf in der Formularspalte links (App.css,
-   minmax(340px, 400px) - bei dieser Breite immer 400 px). Ihr rechter Rand
-   liegt 20 + 400 = 420 px vom Spaltenrand, das „i“ also bei 403 px, die
-   rechte Kante der Tippfläche bei 427 px. */
-@media (min-width: 900px) and (min-height: 600px) {
-  :root:has(.app-eingabe) {
-    --gluehbirne-rand: calc(100% - 427px);
-  }
-}
-
-/* Bahnhofsseiten: Spalte 720 px mit 16 px Rand (bahnhofsseiten.css). */
-:root:has(.bs-kopf) {
-  --gluehbirne-spalte: 720px;
-  --gluehbirne-rand: 9px;
-}
-
+   Sie hängt im Kopf (`.kopf`, position: relative) und rollt mit ihm und dem
+   „i“ (Julian, 06.12.2026: nicht fest am Bildschirm). Das „i“ ist 34 px
+   breit und steht oben rechts im Kopf, seine Mitte 17 px vom rechten Rand.
+   Die Tippfläche der Birne ist 48 px; mittig darunter heißt 17 - 24 = -7 px,
+   also 7 px über den Kopf hinaus - der Rollbereich hat dort 20 px Polster
+   (App.css, .eingabe-rollbereich). Oben 53 px: wie im Entwurf ein Stück
+   unter dem „i“. Sie darf Inhalt überdecken. */
 .gluehbirne-knopf {
   position: absolute;
-  top: calc(78px + env(safe-area-inset-top));
-  right: var(--gluehbirne-rand, 13px);
+  top: 53px;
+  right: -7px;
+  z-index: 30;
   width: 48px;
   height: 48px;
   padding: 0;
@@ -63,7 +22,6 @@
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
-  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -106,10 +64,12 @@
   }
 }
 
+/* Unter der Birne, rechtsbündig mit ihr: 53 + 48 + 6 px. */
 .gluehbirne-blase {
   position: absolute;
-  top: calc(132px + env(safe-area-inset-top));
-  right: calc(var(--gluehbirne-rand, 13px) + 1px);
+  top: 107px;
+  right: -6px;
+  z-index: 30;
   width: min(240px, calc(100vw - 32px));
   box-sizing: border-box;
   padding: 14px 16px;
@@ -118,7 +78,6 @@
   border: 2px solid var(--color-text);
   border-radius: 16px;
   box-shadow: var(--shadow-lg);
-  pointer-events: auto;
   transform-origin: 90% 0;
   animation: gluehbirne-auf var(--dauer-normal) var(--verlauf-ein);
 }
@@ -172,7 +131,8 @@
 }
 
 @media print {
-  .gluehbirne {
+  .gluehbirne-knopf,
+  .gluehbirne-blase {
     display: none;
   }
 }

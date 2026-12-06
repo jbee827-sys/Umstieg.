@@ -88,4 +88,12 @@ describe('Kopf der Startseite', () => {
     tourFertig()
     await waitFor(() => expect(knopf).toHaveProperty('disabled', false))
   })
+
+  // Hinweis auf die App (06.12.2026): im Kopf, damit sie mit dem „i“ rollt -
+  // und nur hier, nicht auf den anderen Bildschirmen.
+  it('trägt unter dem „i“ die Glühbirne mit dem Hinweis auf die App', () => {
+    render(<App />)
+    const birne = screen.getByRole('button', { name: 'Neu: Umstieg als App' })
+    expect(birne.closest('header.kopf')).not.toBeNull()
+  })
 })

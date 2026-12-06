@@ -21,8 +21,8 @@ import { BETREIBER } from '../rechtliches/betreiber'
 //   einstellungen/darstellung.test.ts ("schreibt nichts, solange niemand
 //   waehlt", "loescht den Eintrag, wenn wieder System gewaehlt wird")
 // - Hinweis auf die App (Gluehbirne) im localStorage `umstieg.appHinweis`,
-//   seit 06.12.2026: apphinweis/gluehbirne.js, abgesichert in
-//   apphinweis/gluehbirne.test.ts ("merkt sich erst das Schliessen")
+//   seit 06.12.2026: apphinweis/Gluehbirne.tsx, abgesichert in
+//   apphinweis/Gluehbirne.test.tsx ("merkt sich erst das Schliessen")
 // - Kartenkacheln: components/Karte.tsx (OpenFreeMap seit 24.10.2026)
 // - Schriften: index.css (lokale @font-face, KEIN Google Fonts)
 // - App (iOS), seit 24.10.2026: plattform/ (istApp, geraet, mitteilungen),
@@ -351,8 +351,8 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
 
         <h2>Der Hinweis auf die App</h2>
         <p>
-          Oben rechts zeigt die Webseite eine leuchtende Glühbirne mit dem
-          Hinweis auf unsere App. Hast du ihn geöffnet und wieder geschlossen,
+          In der Eingabe zeigt die Webseite unter dem „i“ eine leuchtende
+          Glühbirne mit dem Hinweis auf unsere App. Hast du ihn geöffnet und wieder geschlossen,
           legt dein Browser dafür im <code>localStorage</code> das Wort
           „gesehen“ ab, damit die Glühbirne danach nicht mehr leuchtet. Vorher legt
           die Webseite dort nichts ab. Auch diese Angabe verlässt dein Gerät
