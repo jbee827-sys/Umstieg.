@@ -7,11 +7,15 @@
    Die Tippfläche der Birne ist 48 px; mittig darunter heißt 17 - 24 = -7 px,
    also 7 px über den Kopf hinaus - der Rollbereich hat dort 20 px Polster
    (App.css, .eingabe-rollbereich). Oben 53 px: wie im Entwurf ein Stück
-   unter dem „i“. Sie darf Inhalt überdecken. */
+   unter dem „i“. Sie darf Inhalt überdecken.
+
+   Auf den Bahnhofsseiten steht dieselbe Birne schräg rechts über der
+   Überschrift (bahnhofsseiten.css): Die Lage kommt aus --gluehbirne-oben und
+   --gluehbirne-rechts, die Blase richtet sich danach. */
 .gluehbirne-knopf {
   position: absolute;
-  top: 53px;
-  right: -7px;
+  top: var(--gluehbirne-oben, 53px);
+  right: var(--gluehbirne-rechts, -7px);
   z-index: 30;
   width: 48px;
   height: 48px;
@@ -64,11 +68,11 @@
   }
 }
 
-/* Unter der Birne, rechtsbündig mit ihr: 53 + 48 + 6 px. */
+/* Unter der Birne, rechtsbündig mit ihr: oben + 48 + 6 px, rechts + 1 px. */
 .gluehbirne-blase {
   position: absolute;
-  top: 107px;
-  right: -6px;
+  top: calc(var(--gluehbirne-oben, 53px) + 54px);
+  right: calc(var(--gluehbirne-rechts, -7px) + 1px);
   z-index: 30;
   width: min(240px, calc(100vw - 32px));
   box-sizing: border-box;

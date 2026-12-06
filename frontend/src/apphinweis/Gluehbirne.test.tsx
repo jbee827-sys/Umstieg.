@@ -129,6 +129,14 @@ describe('gluehbirne.css', () => {
     expect(block).toMatch(/animation:\s*none/)
   })
 
+  // Eingabe und Bahnhofsseiten nutzen dieselbe Birne an anderer Stelle: Die
+  // Lage kommt aus zwei Werten, die Blase richtet sich danach.
+  it('liest die Lage aus --gluehbirne-oben und --gluehbirne-rechts', () => {
+    expect(css).toMatch(/\.gluehbirne-knopf\s*\{[^}]*top:\s*var\(--gluehbirne-oben,\s*53px\)/)
+    expect(css).toMatch(/\.gluehbirne-knopf\s*\{[^}]*right:\s*var\(--gluehbirne-rechts,\s*-7px\)/)
+    expect(css).toMatch(/\.gluehbirne-blase\s*\{[^}]*top:\s*calc\(var\(--gluehbirne-oben,\s*53px\) \+ 54px\)/)
+  })
+
   it('wird im gesehenen Zustand 20 % kleiner', () => {
     expect(css).toMatch(/\.gluehbirne-knopf svg\s*\{[^}]*width:\s*40px/)
     expect(css).toMatch(/\[data-zustand='gesehen'\] svg\s*\{[^}]*width:\s*32px/)

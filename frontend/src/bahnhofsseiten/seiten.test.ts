@@ -26,7 +26,12 @@ const HANNOVER: Bahnhofsdaten = {
   ],
 }
 
-const BAUTEILE: Bauteile = { css: '/assets/bahnhofsseiten-abc12345.css', messung: '/assets/messung-def67890.js', reiter: '/assets/reiter-0a1b2c3d.js' }
+const BAUTEILE: Bauteile = {
+  css: '/assets/bahnhofsseiten-abc12345.css',
+  messung: '/assets/messung-def67890.js',
+  reiter: '/assets/reiter-0a1b2c3d.js',
+  gluehbirne: '/assets/gluehbirne-9f8e7d6c.js',
+}
 
 const html = bahnhofsseiteHtml(HANNOVER, BAUTEILE)
 const doc = new DOMParser().parseFromString(html, 'text/html')
@@ -77,9 +82,7 @@ describe('bahnhofsseiteHtml: Kopf', () => {
     expect(html).not.toMatch(/<style/)
     expect(doc.querySelector('link[rel="stylesheet"]')?.getAttribute('href')).toBe(BAUTEILE.css)
     const skripte = [...doc.querySelectorAll('script')].filter((s) => s.getAttribute('type') !== 'application/ld+json')
-    expect(skripte.map((s) => s.getAttribute('src'))).toEqual([BAUTEILE.messung, BAUTEILE.reiter])
-    // Die Glühbirne (Hinweis auf die App) steht seit 06.12.2026 nur in der Eingabe.
-    expect(html).not.toContain('gluehbirne')
+    expect(skripte.map((s) => s.getAttribute('src'))).toEqual([BAUTEILE.messung, BAUTEILE.reiter, BAUTEILE.gluehbirne])
     expect(skripte.every((s) => (s.textContent ?? '').trim() === '')).toBe(true)
   })
 })
@@ -192,6 +195,22 @@ describe('bahnhofsseiteHtml: Inhalt', () => {
     expect(doc.querySelector('.bs-naehe')).toBeNull()
   })
 
+  // Hinweis auf die App (Julian, 06.12.2026): schräg rechts über dem
+  // Bahnhofsnamen, im Inhalt verankert (rollt mit). Das Markup steht im HTML,
+  // gluehbirne-seiten.js macht es antippbar.
+  it('trägt über der Überschrift die Glühbirne mit dem Hinweis auf die App', () => {
+    const main = doc.querySelector('main.bahnhofsseite')!
+    const knopf = main.querySelector('button.gluehbirne-knopf')!
+    expect(knopf.getAttribute('aria-label')).toBe('Neu: Umstieg als App')
+    expect(knopf.getAttribute('data-zustand')).toBe('neu')
+    expect(knopf.getAttribute('aria-expanded')).toBe('false')
+    // Vor der h1 im Dokument, damit sie im Lesefluss nicht mitten im Text steht.
+    expect(main.firstElementChild).toBe(knopf)
+    const blase = doc.getElementById(knopf.getAttribute('aria-controls')!)!
+    expect(blase.hasAttribute('hidden')).toBe(true)
+    expect(blase.textContent).toBe('Umstieg gibt es jetzt auch als App im AppStore')
+  })
+
   it('maskiert Namen mit Sonderzeichen', () => {
     const seltsam = bahnhofsseiteHtml({ ...HANNOVER, name: 'A & B <C>' }, BAUTEILE)
     expect(seltsam).not.toContain('<C>')
@@ -225,6 +244,13 @@ describe('uebersichtHtml (/bahnhoefe)', () => {
 
   it('fuehrt mit demselben Knopf in die App', () => {
     expect(ueb.querySelector('a.bs-knopf')?.textContent).toBe('Weg anzeigen')
+  })
+
+  // Julian, 06.12.2026: schräg rechts über „Umsteigezeiten für … Bahnhöfe“.
+  it('trägt über der Überschrift die Glühbirne', () => {
+    const main = ueb.querySelector('main.bahnhofsseite')!
+    expect(main.firstElementChild?.matches('button.gluehbirne-knopf')).toBe(true)
+    expect(main.querySelector('h1')?.textContent).toBe('Umsteigezeiten für 2 Bahnhöfe')
   })
 })
 

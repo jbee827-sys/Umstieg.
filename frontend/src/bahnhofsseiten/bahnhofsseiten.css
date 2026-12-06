@@ -43,6 +43,16 @@
 
 .bahnhofsseite {
   padding-bottom: 32px;
+  /* Glühbirne mit dem Hinweis auf die App (Julian, 06.12.2026): schräg
+     rechts über der Überschrift, im Inhalt verankert - sie rollt mit der
+     Seite. `flow-root`, damit der obere Rand der h1 im Inhalt bleibt und
+     „oben“ unten genau an der Oberkante des Inhalts misst; das Bild ändert
+     sich dadurch nicht. Die Birne (48 px Tippfläche) endet 4 px über der
+     Überschrift (h1: 20 px Abstand nach oben) und ragt dafür in den Kopf. */
+  position: relative;
+  display: flow-root;
+  --gluehbirne-oben: -32px;
+  --gluehbirne-rechts: 8px;
 }
 
 .bahnhofsseite h1 {

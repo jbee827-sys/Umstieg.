@@ -67,7 +67,7 @@ describe('Datenschutzerklaerung sagt, was die App wirklich tut', () => {
   it('benennt den Hinweis auf die App im localStorage', () => {
     const text = zeige()
     expect(text).toMatch(/Der Hinweis auf die App/)
-    expect(text).toMatch(/In der Eingabe zeigt die Webseite unter dem „i“/)
+    expect(text).toMatch(/In der Eingabe unter dem „i“ und auf den Bahnhofsseiten über der Überschrift/)
     expect(text).toMatch(/localStorage\s*das Wort „gesehen“/)
     expect(text).toMatch(/Vorher legt die Webseite dort nichts ab/)
   })

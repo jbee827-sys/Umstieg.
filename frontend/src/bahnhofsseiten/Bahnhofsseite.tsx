@@ -1,3 +1,4 @@
+import { GluehbirneStatisch } from '../apphinweis/GluehbirneStatisch'
 import { Fusszeile } from '../components/Fusszeile'
 import { BAHNHOF_PFAD, eingabeLink } from './adressen'
 import {
@@ -175,6 +176,7 @@ export function Bahnhofsseite({ d, nachbarn }: { d: Bahnhofsdaten; nachbarn: Nac
     <>
       <Seitenkopf />
       <main className="bahnhofsseite">
+        <GluehbirneStatisch />
         <h1>Umsteigen in {d.name}</h1>
         <p className="bs-einleitung">
           Gehzeiten zwischen {d.gleise.length} Gleisen, berechnet aus dem Bahnhofsplan, bei
@@ -226,6 +228,7 @@ export function Uebersicht({ alle }: { alle: Bahnhofsdaten[] }) {
     <>
       <Seitenkopf />
       <main className="bahnhofsseite">
+        <GluehbirneStatisch />
         <h1>Umsteigezeiten für {alle.length} Bahnhöfe</h1>
         <p className="bs-einleitung">
           Gehzeiten von Gleis zu Gleis für große und mittlere Bahnhöfe in Deutschland, mit Treppen,

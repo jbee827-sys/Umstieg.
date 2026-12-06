@@ -67,10 +67,15 @@ function bauteile(): Bauteile {
     (_, datei: string) => `url('${schrift(datei)}')`,
   )
   const eigen = readFileSync(join(SRC, 'bahnhofsseiten', 'bahnhofsseiten.css'), 'utf8')
+  // Glühbirne mit dem Hinweis auf die App (06.12.2026): dasselbe Aussehen wie
+  // in der Eingabe, die Lage setzt bahnhofsseiten.css. Nach den
+  // Seitenregeln, damit `.gluehbirne-blase p` über `.bahnhofsseite p` siegt.
+  const birne = readFileSync(join(SRC, 'apphinweis', 'gluehbirne.css'), 'utf8')
   return {
-    css: alsAsset('bahnhofsseiten', 'css', `${basis}\n${eigen}`),
+    css: alsAsset('bahnhofsseiten', 'css', `${basis}\n${eigen}\n${birne}`),
     messung: alsAsset('messung', 'js', readFileSync(join(SRC, 'bahnhofsseiten', 'messung.js'))),
     reiter: alsAsset('reiter', 'js', readFileSync(join(SRC, 'bahnhofsseiten', 'reiter.js'))),
+    gluehbirne: alsAsset('gluehbirne', 'js', readFileSync(join(SRC, 'apphinweis', 'gluehbirne-seiten.js'))),
   }
 }
 
@@ -99,5 +104,5 @@ schreibeSeite('bahnhoefe', uebersichtHtml(alle, teile))
 writeFileSync(join(DIST, 'sitemap.xml'), sitemapXml(alle, new Date().toISOString().slice(0, 10)), 'utf8')
 
 console.log(
-  `statische Seiten: impressum, datenschutz, daten, bahnhoefe, ${alle.length} Bahnhofsseiten, sitemap.xml (${teile.css}, ${teile.messung}, ${teile.reiter})`,
+  `statische Seiten: impressum, datenschutz, daten, bahnhoefe, ${alle.length} Bahnhofsseiten, sitemap.xml (${teile.css}, ${teile.messung}, ${teile.reiter}, ${teile.gluehbirne})`,
 )
