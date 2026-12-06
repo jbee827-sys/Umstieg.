@@ -155,6 +155,13 @@ describe('gluehbirne.css', () => {
     expect(breit).toMatch(/:root:has\(\.app-eingabe\)\s*\{[^}]*--gluehbirne-rand:\s*calc\(100% - 427px\)/)
   })
 
+  // Julian, 06.12.2026: nicht am Bildschirm verankert, sondern mit der
+  // Seite rollen.
+  it('rollt mit der Seite, statt am Bildschirm festzustehen', () => {
+    expect(css).toMatch(/\.gluehbirne\s*\{[^}]*position:\s*absolute/)
+    expect(css).not.toMatch(/position:\s*fixed/)
+  })
+
   it('wird im gesehenen Zustand 20 % kleiner', () => {
     expect(css).toMatch(/\.gluehbirne-knopf svg\s*\{[^}]*width:\s*40px/)
     expect(css).toMatch(/\[data-zustand='gesehen'\] svg\s*\{[^}]*width:\s*32px/)

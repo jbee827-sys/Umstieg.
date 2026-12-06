@@ -1,7 +1,10 @@
 /* Hinweis auf die App: Glühbirne oben rechts, über jeder Seite
    (gluehbirne.js, Entwurf vom 06.12.2026).
 
-   Die Birne liegt fest über der Seite und darf Inhalt überdecken. Sie steht
+   Die Birne liegt über der Seite und darf Inhalt überdecken. Sie hängt am
+   Anfang des Dokuments und rollt mit der Seite (Julian, 06.12.2026: nicht
+   am Bildschirm verankert) - `absolute` ohne positionierten Vorfahren, also
+   am Dokument statt am Sichtfenster. Sie steht
    senkrecht unter dem „i“ der Einführung: dieselbe Spalte wie die Seite
    (--gluehbirne-spalte), mittig auf das „i“ ausgerichtet. Das „i“ ist 34 px
    breit und sitzt 20 px vom Spaltenrand - Mitte 37 px; die Tippfläche der
@@ -9,7 +12,7 @@
 
    Unter der Störmeldung (50) und jedem Dialog (100), über der Leiste (10). */
 .gluehbirne {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
