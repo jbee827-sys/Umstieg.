@@ -240,6 +240,9 @@ die Verschlüsselung des Systems (HTTPS). Die Frage erscheint dann nicht.
 > - Location via Core Location ("while using"), requested only after the user
 >   taps "Weiter" below the explanation shown first. Used to detect
 >   the station and the arrival at the platform; rounded on device, not stored.
+>   Info.plist also contains NSLocationAlwaysAndWhenInUseUsageDescription only
+>   because the location plugin's code includes an "always" request (ITMS-90683);
+>   the app never asks for "always" access.
 > - Haptic feedback on step changes and arrival; screen stays awake during
 >   navigation.
 > - Optional anonymous usage counting, asked once with equal "Ja"/"Nein"
@@ -253,6 +256,10 @@ die Verschlüsselung des Systems (HTTPS). Die Frage erscheint dann nicht.
 > - "Etwas melden" (report a problem, below the settings on the first screen): sends a message,
 >   and optionally an email address for a reply, by email to the developer.
 >   There is no exchange between users.
+>
+> Live notifications need a real train journey in Germany. The attached screen
+> recording shows them on a locked iPhone during a real journey, including the
+> long-press view, and the share extension with DB Navigator.
 >
 > The app is open source under the AGPL with an additional permission for app
 > store distribution. The repository name ends with a dot, so the link is:

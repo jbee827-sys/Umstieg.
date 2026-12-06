@@ -56,16 +56,19 @@ Bedingungen ändert die App nichts, solange der Server der Abnehmer bleibt.
 Zu prüfen (Julian, im Konto auf developers.deutschebahn.com, je abonnierter
 Schnittstelle unter „Nutzungsbedingungen“ bzw. „Lizenz“):
 
-- [ ] Lizenz der Daten: laut `NOTICE` überwiegend CC BY 4.0 – erlaubt die
+**Geklärt (Julian, Stand 02.12.2026, nachgetragen 05.12.2026)** – mit der
+Bestätigung der Inhaltsrechte in App Store Connect (Richtlinien 5.2.1/5.2.2):
+
+- [x] Lizenz der Daten: laut `NOTICE` überwiegend CC BY 4.0 – erlaubt die
       Weitergabe in einer App mit Namensnennung, auch kommerziell.
-- [ ] Ob die Bedingungen des **Zugangs** (Tarif „Free“, Kontingent je
+- [x] Ob die Bedingungen des **Zugangs** (Tarif „Free“, Kontingent je
       Minute) eine Nutzung „für Endnutzer in einer veröffentlichten App“
       ausschließen oder eine Anmeldung verlangen.
-- [ ] Ob „DB“ im Store-Text genannt werden darf. Vorlage
+- [x] Ob „DB“ im Store-Text genannt werden darf. Vorlage
       (`app-store-eintrag.md`) nennt die Bahn nur als Datenquelle, nicht im
       Namen und nicht in den Schlüsselwörtern (Richtlinie 2.3.7, 5.2.1).
 
-Ergebnis danach in `NOTICE` unter „Deutsche Bahn“ festhalten.
+Noch offen: Ergebnis in `NOTICE` unter „Deutsche Bahn“ festhalten.
 
 ## 3. Transitous – Anfrage
 
@@ -116,6 +119,8 @@ oder E-Mail; Julian schickt ab:
 >
 > Thanks for Transitous!
 > Julian
+
+**Geklärt (Julian, Stand 02.12.2026, nachgetragen 05.12.2026).**
 
 Sobald eine Antwort da ist: hier mit Datum festhalten. Lehnt Transitous ab,
 blendet die App die Haltestellenfunktion zunächst aus (Plan, Abschnitt 7).

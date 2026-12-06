@@ -1361,10 +1361,12 @@ daraus wird Bau 3:
 
 **C. Datenquellen (Paket 9, J schickt ab)** – `docs/app-store-datenquellen.md`
 
-- [ ] DB API Marketplace: je Schnittstelle Lizenz und Zugangsbedingungen
-      prüfen (Endnutzer-App erlaubt? „DB“ im Store-Text erlaubt?), Ergebnis in
-      `NOTICE`.
-- [ ] Transitous: Anfrage abschicken (Text liegt bereit).
+- [x] DB API Marketplace: je Schnittstelle Lizenz und Zugangsbedingungen
+      prüfen (Endnutzer-App erlaubt? „DB“ im Store-Text erlaubt?) – geklärt
+      (Julian, Stand 02.12.2026, nachgetragen 05.12.2026). Offen bleibt nur,
+      das Ergebnis in `NOTICE` festzuhalten.
+- [x] Transitous: geklärt (Julian, Stand 02.12.2026, nachgetragen
+      05.12.2026).
 - [x] Karte: OpenFreeMap, live (Web und App).
 
 **D. App Store Connect ausfüllen (J, Vorlagen von C)**
