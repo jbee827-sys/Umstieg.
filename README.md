@@ -20,7 +20,110 @@ Web-App, die für einen Umstiegsbahnhof den konkreten Weg vom Ankunftsgleis zum 
 - **Frontend:** React + Vite + TypeScript. Design siehe unten. Mobil zuerst.
 - **Betrieb:** Frontend statisch auf **Vercel**, Backend als dauerhaft laufender **Container** (Fly.io). Bewusst getrennt – SSE, EVA-Poller und Graph-Cache brauchen einen Prozess mit Gedächtnis, den Serverless nicht garantiert. Siehe [`docs/deployment.md`](./docs/deployment.md).
 
-## Hier weitermachen (Stand 03.12.2026)
+## Hier weitermachen (Stand 06.12.2026): Version 2.0.0 – Community
+
+**Umstieg ist live im App Store.** Auf der Website weist seit 06.12.2026 eine
+Glühbirne auf die App hin (`frontend/src/apphinweis/`, Entwurf auf der
+Design-Leinwand „Umstieg – App-Store-Glühbirne“): in der Eingabe unter dem
+„i“, auf den Bahnhofsseiten schräg rechts über der Überschrift; rollt mit der
+Seite, nicht in der App selbst; nach dem Schließen der Sprechblase 20 %
+kleiner ohne Leuchten (`localStorage` `umstieg.appHinweis` = „gesehen“).
+
+Jetzt beginnt **V2.0.0, Community-Routen**. Das Konzept liegt außerhalb des
+Repos in `Umstieg_Konzepte/V2.0.0/` (`00-uebersicht.md` bis
+`05-design-und-app-struktur.md`, Stand 05.12.2026). Am 06.12.2026 hat Julian
+Änderungen beschlossen; das Brainstorming dazu läuft, **noch kein Code, die
+Konzeptdateien sind noch nicht angepasst.**
+
+### Beschlossen am 06.12.2026 (Julian)
+
+| Nr. | Thema | Entscheidung |
+|---|---|---|
+| 1 | Bewertung | **Likes statt 5 Sterne.** Beiträge können Likes bekommen. |
+| 2 | Veraltete Beiträge | Beiträge können als „nicht mehr aktiv“ bzw. „veraltet“ gemeldet werden. Der Ablauf eines Hinweises nach 14 Tagen ohne Bestätigung wird ersetzt (siehe Überlegungen). Ziel: Eine einzelne Meldung darf nicht sperren oder sabotieren, aber auch bei wenigen Nutzern soll es von Anfang an Bezugspunkte und sichtbare Reaktionen geben. |
+| 3 | Name | **„Benutzername“ statt „Spitzname“** in allen Dokumenten und Oberflächen. |
+| 4 | Melden und Sperren | Gemeldeter Beitrag wird **nach 24 h gesperrt**, ein Moderator kann die Sperre verhindern. Auslöser: **Variante C – erst ab 2 Meldungen verschiedener Konten** (Startwert, in der Datenbank einstellbar, später ggf. 3). |
+| 5 | Moderatoren | Moderatoren werden über ihre **E-Mail-Adresse** festgelegt (für später); **feste Funktionen** eines Moderators sind einzeln vergebbar. |
+| 6 | Machbarkeit | Community-erstellte Routen werden auf Machbarkeit analysiert (Wegpunkt-Zuordnung, Routensucher, Datenqualität). |
+| 7 | Sicherheit | Umfangreiches Sicherheitskonzept, z. B. gegen Aufrufe wie `/admin` oder die Suche nach `.env`. |
+| 8 | **Nur in der App** | **Anmeldung, neue Oberfläche (Karussell, Aufklappmenü, Community-Bildschirm), Interaktionen und Erstellen von Beiträgen gibt es nur in der App.** Web-Nutzer können Community-Routen und Hinweise nur lesen. |
+| 9 | Test-Umgebung | V2.0.0 ist groß: Es braucht eine Test-Umgebung, in der Commits und Funktionen geprüft werden, bis das ganze Konzept steht und auf App und Website ausgerollt wird. |
+
+### Überlegungen (Vorschläge von Claude, noch nicht bestätigt)
+
+**Melden (zu 4).** Melden kann jede Person, auch ohne Konto (DSA Art. 16).
+Für die 2-Konten-Schwelle zählen nur Konten ab 3 Tagen Alter; Meldungen von
+Gästen und neuen Konten gehen nur in die Moderationsliste – so sperrt niemand
+mit Wegwerfkonten. Während der 24 h bleibt der Beitrag sichtbar; der
+Moderator wählt „Behalten“ (Meldungen abgewiesen) oder sperrt sofort; ohne
+Entscheidung ist er danach gesperrt, die Person sieht den Grund und kann
+widersprechen. Ausnahmen: Fotos mit erkennbaren Personen bei 2 Meldungen
+sofort ausblenden; Grund „rechtswidrig“ sofort per E-Mail an Julian.
+„Veraltet“ ist keine Meldung, sondern eine Reaktion und sperrt nie.
+
+**Hinweise (zu 2), nach dem Vorbild von Waze.** Zwei Reaktionen „Noch da“ und
+„Nicht mehr da“ (eine Stimme je Konto, die letzte zählt). Sichtbar ab dem
+ersten Beitrag, mit Zahlen statt Urteil („gemeldet vor 3 Tagen · 2× noch da ·
+1× nicht mehr da“). Ende bei Enddatum, „erledigt“ durch die eintragende
+Person oder mindestens 2 Konten „Nicht mehr da“ seit dem letzten „Noch da“;
+ein einzelnes „Nicht mehr da“ zeigt nur „möglicherweise behoben“. Statt 14
+Tagen eine Lebensdauer je Kategorie ab dem letzten „Noch da“ (z. B. Aufzug 7,
+Treppe gesperrt 14 Tage, Baustelle bis Enddatum); danach grau „lange nicht
+bestätigt“ ohne Wirkung auf den Weg, nach doppelter Lebensdauer ins Archiv.
+
+**Routen (zu 1 und 2).** Like = „hilfreich“, eines je Konto, nicht für eigene
+Routen, zählt zugleich als „stimmt noch“. „Veraltet“ von mindestens 2 Konten
+seit dem letzten Like: Vermerk „Mehrere Reisende melden: veraltet“, Route
+rutscht nach hinten, Autor bekommt Bescheid. Rangfolge nach Likes der letzten
+12 Monate, ältere zählen weniger.
+
+**Nur in der App (zu 8).** Entfällt: Apple- und Google-Anmeldung im Web
+(Services ID, Weiterleitung). Neu im Sicherheitskonzept: Schreibzugriffe nur
+aus der echten App (Apple App Attest). Pflicht bleibt: Melden rechtswidriger
+Inhalte auch auf der Website (DSA Art. 16) – Vorschlag „Beitrag melden“ an
+jeder Route, öffnet „Etwas melden“ mit vorausgefüllter Beitragsnummer, zählt
+nicht für die Schwelle.
+
+**Test-Umgebung (zu 9).** Heute gibt es nur das Produktions-Backend
+(`umstieg-backend` auf Fly); Vercel-Vorschauen laufen ohne Backend,
+Supabase ist noch nicht angelegt. Nötig wären ein zweites Supabase-Projekt
+(Test), eine Test-Maschine auf Fly, eine feste, geschützte Testadresse auf
+Vercel für den Zweig `feat/community` und TestFlight-Bauten gegen die
+Test-Umgebung. Vorschlag zur Reihenfolge: erst die Konzeptdateien anpassen,
+dann die Test-Umgebung bauen.
+
+**Recherche (06.12.2026).** Waze: „Nicht mehr da“ verkürzt, „Danke“ verlängert
+die Lebensdauer einer Meldung. Discourse: Meldungen zählen je nach
+Vertrauensstufe und Treffsicherheit der meldenden Person unterschiedlich
+stark. Stack Overflow: 5 Stimmen zum Schließen, offene Stimmen verfallen nach
+4 bzw. 14 Tagen. Community Notes (X): erst ab 5 Bewertungen eine Einstufung.
+Quellen: [Waze](https://support.google.com/waze/answer/13739290),
+[Discourse](https://meta.discourse.org/t/what-happens-when-you-flag-a-post/275?tl=en),
+[Stack Overflow](https://stackoverflowteams.com/help/review-close),
+[Community Notes](https://raw.githubusercontent.com/twitter/communitynotes/main/documentation/under-the-hood/ranking-notes.md).
+
+### Offene Punkte
+
+1. **Wo lesen Web-Nutzer die Community-Inhalte?** (Frage an Julian, offen)
+   - **A** nur auf den Bahnhofsseiten (`/bahnhof/…`) als Text – Google findet
+     sie, Besucher werden in die App geholt; Web-App unverändert.
+   - **B** zusätzlich in der Übersicht der Web-App: Block „Aus der Community“
+     nur zum Lesen mit „Liken und Eintragen in der App“, optional „Diesen Weg
+     gehen“.
+   - Empfehlung Claude: A und B, aber in B **ohne** Navigation entlang der
+     Community-Route (bleibt Grund für die App, kein neuer Weg-Modus im Web).
+2. Die Vorschläge oben zu Melden, Hinweisen und Routen bestätigen oder
+   ändern.
+3. Moderatorenrechte (5): welche festen Funktionen es gibt (Vorschlag folgt).
+4. Machbarkeitsanalyse der Community-Routen (6) und Sicherheitskonzept (7)
+   ausarbeiten.
+5. Danach: Konzeptdateien in `Umstieg_Konzepte/V2.0.0/` anpassen
+   (Sterne → Likes, Spitzname → Benutzername, Melden, Hinweise, nur App),
+   Design-Dokument schreiben, Plan, dann Test-Umgebung.
+6. Weiter offen aus `00-uebersicht.md`: Lage des roten Plus im Karussell,
+   Textbausteine für 2.0, Supabase Pro ab Start, rechtliche Prüfung (⚖).
+
+## Davor: Stand 03.12.2026
 
 **Mitteilungen über Firebase funktionieren** – am iPhone geprüft mit Build 26
 (`main` `f79b1e5`): Mitteilung auf dem Sperrbildschirm („ICE 852: 21:39
