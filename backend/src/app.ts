@@ -22,6 +22,8 @@ import { erzeugeTimetablesQuelle } from './clients/timetables.js';
 import { holeWagenposition } from './clients/wagenreihung.js';
 import { Ueberwachung } from './core/ueberwachung.js';
 import { Sicherheitsprotokoll } from './core/sicherheitsprotokoll.js';
+import { klasseUnbekannterPfad, SICHERHEITSKOEPFE } from './core/sicherheitskoepfe.js';
+import { Alarmwaechter, STANDARD_SCHWELLEN } from './core/sicherheitsalarm.js';
 import { erzeugeBestand } from './osm/bestand.js';
 import { erzeugeErneuerung } from './osm/erneuerung.js';
 import { erzeugeOsmQuelle } from './osm/quelle.js';
@@ -146,6 +148,11 @@ export interface AppOptionen {
    * erreichen koennen, ohne 140 Verbindungen zu oeffnen.
    */
   sseGrenzen?: SseGrenzen;
+  /**
+   * Schwellen des Sicherheitsalarms je Stunde (`core/sicherheitsalarm.ts`).
+   * Ohne Angabe die Startwerte; Tests setzen kleine Zahlen.
+   */
+  alarmSchwellen?: Partial<Record<string, number>>;
 }
 
 // App-Factory ohne listen(): per app.inject() testbar; Clients injizierbar
@@ -222,7 +229,24 @@ export function buildApp(
    * Meldet, DASS eine Grenze gegriffen hat - nie, wer sie ausgeloest hat.
    * Begruendung und Form stehen in `core/sicherheitsprotokoll.ts`.
    */
-  const sicherheit = new Sicherheitsprotokoll(app.log);
+  /*
+   * EIN Mailversand fuer „Etwas melden" und den Sicherheitsalarm - beide gehen
+   * an Julians Postfach (`MELDUNG_AN`). Ohne SMTP-Werte gibt es keinen
+   * Versand: „Etwas melden" antwortet dann 503, der Alarm schweigt.
+   */
+  const mailversand = clients.mailversand !== undefined ? clients.mailversand : erzeugeMailversand(process.env);
+  const alarm = mailversand ? new Alarmwaechter(mailversand, optionen.alarmSchwellen ?? STANDARD_SCHWELLEN) : undefined;
+  const sicherheit = new Sicherheitsprotokoll(app.log, undefined, undefined, alarm);
+
+  /**
+   * Sicherheitsköpfe auf jeder Antwort (Sicherheitskonzept V2.0.0, L2) - auch
+   * auf 404, 429 und Fehlern. Der Live-Strom setzt sie selbst, weil er nach
+   * `reply.hijack()` an diesem Haken vorbeischreibt (`routes/live.ts`).
+   */
+  app.addHook('onSend', async (_req, reply, nutzlast) => {
+    for (const [name, wert] of Object.entries(SICHERHEITSKOEPFE)) reply.header(name, wert);
+    return nutzlast;
+  });
 
   /**
    * Ratenbegrenzung je Aufrufer und Route.
@@ -329,7 +353,15 @@ export function buildApp(
    * GET:/api/gibtsnicht not found") war die einzige Fehlerantwort ohne
    * `fehler` - und wiederholte obendrein die aufgerufene URL samt Abfrage.
    */
-  app.setNotFoundHandler((_req, reply) => reply.code(404).send({ fehler: 'nicht-gefunden' }));
+  app.setNotFoundHandler((req, reply) => {
+    /*
+     * Wer `/.env` oder `/wp-login.php` aufruft, sucht etwas (Sicherheitskonzept
+     * V2.0.0). Gezählt wird nur die KLASSE des Pfads, nie der Pfad selbst und
+     * nie die Adresse - wie bei der Ratenbegrenzung.
+     */
+    sicherheit.melde('unbekannter-pfad', klasseUnbekannterPfad(req.url));
+    return reply.code(404).send({ fehler: 'nicht-gefunden' });
+  });
 
   /**
    * Die Tafel gibt es in ZWEI Ausfuehrungen derselben Quelle - und das ist
@@ -477,10 +509,7 @@ export function buildApp(
     registriereZaehlerRoute(instanz, appZaehler);
 
     // „Etwas melden" (Spec 2026-11-10): Meldung als Mail an Julians Postfach.
-    registriereMeldungRoute(
-      instanz,
-      clients.mailversand !== undefined ? clients.mailversand : erzeugeMailversand(process.env),
-    );
+    registriereMeldungRoute(instanz, mailversand);
 
     // Haltestellenpfad (Umstieg 2.0) – dieselbe Bahnhofssuche wie oben, damit
     // `/api/orte` ihren Zwischenspeicher teilt.

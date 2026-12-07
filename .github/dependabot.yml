@@ -1,0 +1,45 @@
+# Wöchentliche Updates für npm-Pakete und GitHub Actions (Sicherheitskonzept
+# V2.0.0, Lücke L3, 07.12.2026). Sicherheitsupdates öffnet Dependabot
+# zusätzlich sofort, sobald sie in den Repository-Einstellungen eingeschaltet
+# sind. Jeder Pull Request durchläuft .github/workflows/pruefung.yml.
+#
+# Gruppiert, damit nicht jedes Paket einen eigenen Pull Request bekommt:
+# ausgelieferte Pakete und Entwicklungswerkzeuge getrennt - erstere zuerst
+# ansehen.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps-frontend)
+    groups:
+      ausgeliefert:
+        dependency-type: production
+      entwicklung:
+        dependency-type: development
+
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps-backend)
+    groups:
+      ausgeliefert:
+        dependency-type: production
+      entwicklung:
+        dependency-type: development
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(actions)

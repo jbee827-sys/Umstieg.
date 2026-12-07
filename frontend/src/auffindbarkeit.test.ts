@@ -43,9 +43,12 @@ describe('vercel.json', () => {
     expect(vercel.trailingSlash).toBe(false)
   })
 
-  // Vorhandene Dateien gehen vor; alles andere - auch /bahnhof/<unbekannt> -
-  // faellt auf die App.
-  it('behaelt die Umschreibung auf die App fuer alles Uebrige', () => {
-    expect(vercel.rewrites).toEqual([{ source: '/(.*)', destination: '/index.html' }])
+  // Vorhandene Dateien gehen vor; /bahnhof/<unbekannt> faellt auf die App.
+  // Seit dem Sicherheitskonzept V2.0.0 (L1, 07.12.2026) nicht mehr ALLES
+  // Uebrige: Nur die Bildschirme der App und Bahnhofsadressen im Format der
+  // Slugs gehen auf die App, der Rest bekommt 404.html
+  // (`haertung/unbekannte-pfade.test.ts`).
+  it('leitet Bahnhofsadressen ohne eigene Seite auf die App um', () => {
+    expect(vercel.rewrites).toContainEqual({ source: '/bahnhof/([a-z0-9-]+)', destination: '/index.html' })
   })
 })

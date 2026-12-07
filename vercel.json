@@ -6,7 +6,8 @@
   "outputDirectory": "frontend/dist",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/(eingabe|uebersicht|weg|meldungen|angekommen)", "destination": "/index.html" },
+    { "source": "/bahnhof/([a-z0-9-]+)", "destination": "/index.html" }
   ],
   "headers": [
     {

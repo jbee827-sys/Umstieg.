@@ -1,0 +1,92 @@
+# Prüfung bei jedem Push und jedem Pull Request (Sicherheitskonzept V2.0.0,
+# Lücke L3, 07.12.2026).
+#
+# Bis dahin lief in GitHub nur der iOS-Bau (ios.yml, nur feat/app-ios und
+# Tags). Web und Backend wurden ausschließlich lokal getestet; bekannte Lücken
+# in npm-Paketen und versehentlich eingecheckte Schlüssel fielen niemandem auf.
+#
+# frontend / backend: Lint und Typprüfung, Tests, Build - in getrennten
+#   Aufträgen auf getrennten Maschinen (lokal nie gleichzeitig: dort erzeugt
+#   das falsche Zeitüberschreitungen).
+# abhaengigkeiten: `npm audit` - BLOCKIERT bei hohen Lücken in dem, was
+#   ausgeliefert wird (`--omit=dev`); Lücken in Entwicklungswerkzeugen werden
+#   nur gemeldet, Updates kommen über Dependabot (.github/dependabot.yml).
+# geheimnisse: gitleaks über die ganze Historie - kein Schlüssel im Repo.
+name: Prüfung
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (Lint, Tests, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    name: Backend (Lint, Tests, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  abhaengigkeiten:
+    name: Abhängigkeiten (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Ausgelieferte Pakete - hohe Lücken blockieren
+        run: |
+          (cd frontend && npm audit --omit=dev --audit-level=high)
+          (cd backend && npm audit --omit=dev --audit-level=high)
+      - name: Entwicklungswerkzeuge - nur melden
+        continue-on-error: true
+        run: |
+          (cd frontend && npm audit --audit-level=high)
+          (cd backend && npm audit --audit-level=high)
+
+  geheimnisse:
+    name: Geheimnisse (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

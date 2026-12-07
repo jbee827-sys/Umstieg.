@@ -1,7 +1,7 @@
 import type { Protokoll } from './ueberwachung.js';
 
 /** Was gemeldet werden kann. Bewusst eine kurze, feste Liste. */
-export type Sicherheitsereignis = 'ratelimit' | 'sse-verbindungen' | 'sse-bahnhoefe';
+export type Sicherheitsereignis = 'ratelimit' | 'sse-verbindungen' | 'sse-bahnhoefe' | 'unbekannter-pfad';
 
 interface Fenster {
   beginn: number;
@@ -39,9 +39,16 @@ export class Sicherheitsprotokoll {
     private readonly fensterMs = 60_000,
     /** Injizierbar, damit Tests die Zeit stellen koennen statt zu warten. */
     private readonly jetzt: () => number = () => Date.now(),
+    /**
+     * Alarm per E-Mail bei gehaeuften Ereignissen (Sicherheitskonzept V2.0.0,
+     * L4, `sicherheitsalarm.ts`). Bekommt JEDE Meldung, nicht nur die
+     * protokollierten - er zaehlt je Stunde, das Protokoll je Minute.
+     */
+    private readonly alarm?: { zaehle(ereignis: Sicherheitsereignis, wo: string): void },
   ) {}
 
   melde(ereignis: Sicherheitsereignis, route: string): void {
+    this.alarm?.zaehle(ereignis, route);
     const schluessel = `${ereignis}|${route}`;
     const nun = this.jetzt();
     const laufend = this.fenster.get(schluessel);

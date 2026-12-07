@@ -3,6 +3,7 @@ import { erzeugeCache } from '../cache/lru.js';
 import type { HaltestellenClient } from '../clients/haltestellen.js';
 import { Ueberwachung, type LiveEreignis, type Protokoll } from '../core/ueberwachung.js';
 import type { Sicherheitsprotokoll } from '../core/sicherheitsprotokoll.js';
+import { SICHERHEITSKOEPFE } from '../core/sicherheitskoepfe.js';
 import type { HaltestellenTafelEintrag, TafelEintrag } from '../core/typen.js';
 import { berlinUhrzeit } from '../core/zeit.js';
 import { leseKoordinaten } from './api.js';
@@ -228,6 +229,9 @@ export function registriereLiveRouten(
     }
 
     const kopf: Record<string, string> = {
+      // Von Hand, wie CORS unten: Der `onSend`-Haken in app.ts erreicht diese
+      // Antwort nach `reply.hijack()` nicht (Sicherheitskonzept V2.0.0, L2).
+      ...SICHERHEITSKOEPFE,
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
