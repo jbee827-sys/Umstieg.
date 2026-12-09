@@ -30,5 +30,13 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /* Tests haben eine eigene Einstellung mit Node-Typen (tsconfig.test.json). */
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/testhilfen",
+    "src/test-setup.ts",
+    "src/aufbau/testbreite.ts"
+  ]
 }

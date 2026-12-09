@@ -1,0 +1,45 @@
+{
+  /* Tests und Testhilfen laufen unter Node (vitest, jsdom) und lesen Dateien
+     über node:fs, node:path und node:url. Deshalb hier die Node-Typen –
+     ausdrücklich, und nur hier. Der App-Code (tsconfig.app.json) läuft im
+     Browser und kennt sie nicht.
+
+     Bis 09.12.2026 standen die Tests in tsconfig.app.json. Die Node-Typen
+     kamen dort nur zufällig mit: vitest 3 brachte eine eigene Vite-Fassung
+     mit `/// <reference types="node" />` mit. vitest 5 tut das nicht mehr,
+     und `tsc -b` brach mit „Cannot find name 'node:fs'“ ab. */
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client", "node"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Gleiche Strenge wie der App-Code. */
+    "strict": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/testhilfen",
+    "src/test-setup.ts",
+    "src/aufbau/testbreite.ts"
+  ]
+}
