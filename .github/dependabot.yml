@@ -6,6 +6,17 @@
 # Gruppiert, damit nicht jedes Paket einen eigenen Pull Request bekommt:
 # ausgelieferte Pakete und Entwicklungswerkzeuge getrennt - erstere zuerst
 # ansehen.
+#
+# Gruppen bündeln nur Minor- und Patch-Updates (seit 09.12.2026). Am ersten
+# Tag schob Dependabot TypeScript 6->7, vitest 3->5, jsdom 29->31 und
+# @capacitor/cli 8->9 in einen einzigen Pull Request, dessen Bau scheiterte.
+# Hauptversionen kommen jetzt einzeln und werden gezielt angegangen.
+#
+# Ignoriert werden Hauptversionen, die nur zusammen gehen:
+# - Capacitor: CLI, Kern und alle Plugins müssen dieselbe Hauptversion haben,
+#   sonst bricht der iOS-Bau. Umstieg auf eine neue Capacitor-Version von Hand.
+# - @types/node im Backend: folgt der Node-Version im Container (22), nicht
+#   der neuesten Node-Version.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -19,8 +30,17 @@ updates:
     groups:
       ausgeliefert:
         dependency-type: production
+        update-types: [minor, patch]
       entwicklung:
         dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@capacitor-community/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@capacitor-firebase/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /backend
@@ -33,8 +53,13 @@ updates:
     groups:
       ausgeliefert:
         dependency-type: production
+        update-types: [minor, patch]
       entwicklung:
         dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
