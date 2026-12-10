@@ -24,10 +24,10 @@
     "nodemailer": "^10.5.0"
   },
   "devDependencies": {
-    "@types/node": "^22.15.0",
+    "@types/node": "^22.20.7",
     "@types/nodemailer": "^8.0.2",
-    "oxlint": "^1.81.0",
-    "tsx": "^4.19.0",
+    "oxlint": "^1.97.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.0",
     "vitest": "^5.1.2"
   }
