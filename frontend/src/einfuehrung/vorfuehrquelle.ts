@@ -1,5 +1,6 @@
 import { setzeVorschalter } from '../api/basis'
 import type { BahnhofTreffer, Ort, RouteErgebnis, TafelEintrag } from '../api/typen'
+import { uhrzeit } from '../api/zeit'
 
 /**
  * Die Datenquelle der Einführungstour (Plan Einführungstour, Paket 2).
@@ -34,14 +35,12 @@ const BAHNHOF: BahnhofTreffer = { name: 'Berlin Hbf', eva: '8011160', lat: 52.52
 export const BEISPIEL_ORT: Ort = { ...BAHNHOF, verkehrsmittel: ['bahn'] }
 
 /**
- * „HH:MM“ in `minuten` ab jetzt - nach der LOKALEN Uhr. Die Tafelauswahl
- * (api/tafelauswahl.ts) und die Restzeit der Ampel (`heuteUm` in App.tsx)
- * lesen die Zeichenkette ebenfalls mit `getHours()`; mit einer anderen Zone
- * hier stünde der Anschluss neben der Ampel um Stunden verschoben.
+ * „HH:MM“ in `minuten` ab jetzt – in deutscher Ortszeit wie jede
+ * Fahrplanzeit. Tafelauswahl und Ampel rechnen sie über api/zeit.ts zurück;
+ * angezeigt wird sie in der Uhrzeit des Geräts.
  */
 function inMinuten(jetzt: Date, minuten: number): string {
-  const d = new Date(jetzt.getTime() + minuten * 60_000)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return uhrzeit(new Date(jetzt.getTime() + minuten * 60_000).toISOString())
 }
 
 /** Die beiden Züge der Beispielreise, mit Zeiten relativ zu `jetzt`. */

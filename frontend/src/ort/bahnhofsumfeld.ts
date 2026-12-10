@@ -1,5 +1,5 @@
 import type { HaltestellenTafelEintrag, Ort, TafelEintrag, Verkehrsmittel } from '../api/typen'
-import { uhrzeit } from '../api/zeit'
+import { fahrplanZeitpunkt, uhrzeit } from '../api/zeit'
 
 /*
  * Bus, Tram und U-Bahn am Bahnhof (Spec 2026-10-21-bus-am-bahnhof).
@@ -46,13 +46,13 @@ export function ordneZugZu(zug: TafelEintrag, kandidaten: HaltestellenTafelEintr
   return null
 }
 
-/** „14:32“ als heutiger Zeitpunkt; kurz nach Mitternacht zaehlt eine fruehe Zeit als morgen (wie `heuteUm` in App). */
+/**
+ * „14:32“ (deutsche Fahrplanzeit) als heutiger Zeitpunkt; kurz nach
+ * Mitternacht zaehlt eine fruehe Zeit als morgen (wie `heuteUm` in App) -
+ * ueber api/zeit.ts, unabhaengig von der Zeitzone des Geraets.
+ */
 function heuteUm(hhmm: string, jetzt: Date): Date {
-  const [h, m] = hhmm.split(':').map(Number)
-  const zeitpunkt = new Date(jetzt)
-  zeitpunkt.setHours(h, m, 0, 0)
-  if (zeitpunkt.getTime() < jetzt.getTime() - 6 * 3600 * 1000) zeitpunkt.setDate(zeitpunkt.getDate() + 1)
-  return zeitpunkt
+  return fahrplanZeitpunkt(hhmm, jetzt.getTime())
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { LiveEreignis } from '../api/typen'
+import { anzeigeWert } from '../navigation/meldung'
 
 interface LiveBannerProps {
   ereignis: LiveEreignis
@@ -24,7 +25,7 @@ export function LiveBanner({ ereignis, onSchliessen }: LiveBannerProps) {
           {(ereignis.anzeige ?? ereignis.zug) ? ` · ${ereignis.anzeige ?? ereignis.zug}` : ''}
         </strong>
         <span>
-          {ereignis.alt} → {ereignis.neu}
+          {anzeigeWert(ereignis, ereignis.alt)} → {anzeigeWert(ereignis, ereignis.neu)}
         </span>
         <span className="live-banner-stand">Stand: {uhrzeit(ereignis.zeitstempel)} Uhr</span>
       </div>

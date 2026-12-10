@@ -1,4 +1,5 @@
 import type { Ampelfarbe } from '../api/typen'
+import { fahrplanZeitpunkt, fahrplanZeitpunktNeben } from '../api/zeit'
 
 /**
  * Ampel relativ zur Gehzeit (Konzeptkorrektur 4) – identische Formel wie
@@ -35,17 +36,13 @@ export function restZeitText(restSek: number): string {
   return `${min}:${String(sek).padStart(2, '0')}`
 }
 
-const HALBER_TAG_MS = 12 * 3600 * 1000
-
-/** 'HH:MM' → heutiger Zeitpunkt; kurz nach Mitternacht zählt eine frühe Abfahrt als morgen. */
+/**
+ * 'HH:MM' (deutsche Fahrplanzeit) → heutiger Zeitpunkt; kurz nach Mitternacht
+ * zählt eine frühe Abfahrt als morgen. Über api/zeit.ts, damit die Ampel auch
+ * auf einem Handy mit anderer Zeitzone stimmt.
+ */
 export function abfahrtUm(hhmm: string, jetztMs: number): Date {
-  const [h, m] = hhmm.split(':').map(Number)
-  const zeitpunkt = new Date(jetztMs)
-  zeitpunkt.setHours(h, m, 0, 0)
-  if (zeitpunkt.getTime() < jetztMs - 6 * 3600 * 1000) {
-    zeitpunkt.setDate(zeitpunkt.getDate() + 1)
-  }
-  return zeitpunkt
+  return fahrplanZeitpunkt(hhmm, jetztMs)
 }
 
 /**
@@ -58,13 +55,7 @@ export function abfahrtUm(hhmm: string, jetztMs: number): Date {
  * Ankunft 18:21 sah um 06:00 entspannt aus.
  */
 export function ankunftUm(hhmm: string, abfahrt: Date): Date {
-  const [h, m] = hhmm.split(':').map(Number)
-  const ankunft = new Date(abfahrt)
-  ankunft.setHours(h, m, 0, 0)
-  const abstand = ankunft.getTime() - abfahrt.getTime()
-  if (abstand > HALBER_TAG_MS) ankunft.setDate(ankunft.getDate() - 1)
-  else if (abstand < -HALBER_TAG_MS) ankunft.setDate(ankunft.getDate() + 1)
-  return ankunft
+  return fahrplanZeitpunktNeben(hhmm, abfahrt)
 }
 
 /**

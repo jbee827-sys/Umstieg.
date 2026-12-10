@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { holeHaltestellenTafel } from '../api/haltestellen'
 import { bahnhofZumNamen } from '../api/bahnhofZumNamen'
 import { sucheOrte } from '../api/orte'
-import { uhrzeit } from '../api/zeit'
+import { uhrzeit, zeigeZeit } from '../api/zeit'
 import type {
   Bahnsteigabschnitt,
   Gehprofil,
@@ -134,7 +134,7 @@ interface EingabeProps {
 function zugzeile(e: TafelEintrag, richtung: 'an' | 'ab'): ReactNode {
   return (
     <>
-      {zugName(e)} · {richtung} {e.zeitIst ?? e.zeitSoll}
+      {zugName(e)} · {richtung} {zeigeZeit(e.zeitIst ?? e.zeitSoll)}
       {e.gleisIst && <strong className="gleiswechsel"> · Gleis {e.gleisIst} (geändert!)</strong>}
     </>
   )

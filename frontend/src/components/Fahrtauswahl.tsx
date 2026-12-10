@@ -7,7 +7,7 @@ import {
   type HaltestellenBlock,
 } from '../api/tafelauswahl'
 import type { HaltestellenTafelEintrag, Ort } from '../api/typen'
-import { uhrzeit } from '../api/zeit'
+import { uhrzeitAnzeige as uhrzeit } from '../api/zeit'
 import { anderHalt } from '../ort/bahnhofsumfeld'
 import { ortSchluessel } from '../ort/ortmodell'
 import { steigText } from '../ort/steig'

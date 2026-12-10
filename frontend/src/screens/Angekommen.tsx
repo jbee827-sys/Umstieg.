@@ -1,4 +1,5 @@
 import { istFernverkehr } from '../navigation/meldung'
+import { zeigeZeit } from '../api/zeit'
 
 interface AngekommenProps {
   gleis: string
@@ -70,7 +71,7 @@ export function Angekommen({
           {abfahrt && (
             <div className="angekommen-kachel">
               <div className="angekommen-kachel-label">Abfahrt</div>
-              <div className="angekommen-kachel-wert">{abfahrt}</div>
+              <div className="angekommen-kachel-wert">{zeigeZeit(abfahrt)}</div>
             </div>
           )}
         </div>
