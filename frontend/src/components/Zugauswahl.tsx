@@ -10,6 +10,7 @@ import {
 } from '../api/tafelauswahl'
 import type { HaltestellenTafelEintrag, Ort, TafelEintrag } from '../api/typen'
 import { zugName } from '../api/typen'
+import { zeigeZeit } from '../api/zeit'
 import { nahverkehrAmBahnhof } from '../ort/bahnhofsumfeld'
 import { ortSchluessel } from '../ort/ortmodell'
 import { FahrtBloecke, GewaehlteFahrt } from './Fahrtauswahl'
@@ -118,8 +119,8 @@ function TafelBloecke({ bloecke, typ, auswahl, markiere, onTipp, einzige, huelle
                   onClick={() => onTipp(eintrag)}
                 >
                   <span className="tafel-zeit">
-                    {eintrag.zeitIst ?? eintrag.zeitSoll}
-                    {eintrag.zeitIst && <s className="tafel-alt"> {eintrag.zeitSoll}</s>}
+                    {zeigeZeit(eintrag.zeitIst ?? eintrag.zeitSoll)}
+                    {eintrag.zeitIst && <s className="tafel-alt"> {zeigeZeit(eintrag.zeitSoll)}</s>}
                   </span>
                   <span className="tafel-zug">
                     <strong>{zugName(eintrag)}</strong> {typ === 'arr' ? 'aus' : 'nach'}{' '}
@@ -307,7 +308,7 @@ export function Zugauswahl({ eva, typ, label, auswahl, onAuswahl, immerOffen, na
           <strong>{zugName(auswahl)}</strong>
           <span>
             {typ === 'arr' ? 'aus' : 'nach'} {auswahl.ziel} ·{' '}
-            {auswahl.zeitIst ?? auswahl.zeitSoll}
+            {zeigeZeit(auswahl.zeitIst ?? auswahl.zeitSoll)}
             {auswahl.gleisIst ? (
               <strong className="gleiswechsel"> · Gleis {auswahl.gleisIst} (geändert!)</strong>
             ) : (

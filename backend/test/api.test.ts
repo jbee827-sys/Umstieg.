@@ -36,7 +36,10 @@ function macheClients({ overpassWirft = false, abschnitt = null as string | null
     }),
     stations: {
       holeStationsInfo: vi.fn(async () => ministadt),
-      sucheBahnhoefe: vi.fn(async () => [
+      // Mit Parameter: vitest 5 leitet den Typ des Mocks aus dieser
+      // Signatur ab, und `mitHalten` unten ersetzt ihn durch eine Suche,
+      // die den Text auswertet.
+      sucheBahnhoefe: vi.fn(async (_suchtext: string) => [
         { name: 'Ministadt', eva: '8000001', lat: 52.0, lon: 12.0 },
       ]),
       sucheBahnhoefeNahebei: vi.fn(async () => [

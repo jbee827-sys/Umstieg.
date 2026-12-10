@@ -3,6 +3,7 @@ import { Zugbild } from '../components/Zugbild'
 import type { EingabeWerte } from '../components/Eingabe'
 import type { Ampelfarbe, Bahnsteigabschnitt, RouteErgebnis, RoutenVariante } from '../api/typen'
 import { ampelFarbe } from '../navigation/ampel'
+import { zeigeZeit } from '../api/zeit'
 import {
   ankunftsAusstiegLinks,
   ankunftsRichtung,
@@ -167,7 +168,7 @@ export function Dashboard({
             {zugAn && <div className="dashboard-zug">{zugAn}</div>}
             <div className="dashboard-gleis">{ortAn}</div>
             {ebenen && <div className="dashboard-ebene">{`Ebene ${ebenenZahl(ebenen.an)}`}</div>}
-            {werte.ankunftZeit && <div className="dashboard-zeit">an {werte.ankunftZeit}</div>}
+            {werte.ankunftZeit && <div className="dashboard-zeit">an {zeigeZeit(werte.ankunftZeit)}</div>}
           </section>
           {/*
             * `ziel` faerbt die Gleisnummer rot. Das ist seit dem 20.09.2026 erlaubt:
@@ -180,7 +181,7 @@ export function Dashboard({
             {zugAb && <div className="dashboard-zug">{zugAb}</div>}
             <div className="dashboard-gleis">{ortAb}</div>
             {ebenen && <div className="dashboard-ebene">{`Ebene ${ebenenZahl(ebenen.ab)}`}</div>}
-            {werte.abfahrtZeit && <div className="dashboard-zeit">ab {werte.abfahrtZeit}</div>}
+            {werte.abfahrtZeit && <div className="dashboard-zeit">ab {zeigeZeit(werte.abfahrtZeit)}</div>}
           </section>
         </div>
 

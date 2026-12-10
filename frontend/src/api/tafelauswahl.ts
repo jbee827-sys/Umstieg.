@@ -1,4 +1,5 @@
 import type { HaltestellenTafelEintrag, TafelEintrag, Verkehrsmittel } from './typen'
+import { berlinMinuten } from './zeit'
 
 /**
  * Die Auswahlliste zeigte alles, was die Tafel hergab - in Berlin Hbf ueber
@@ -107,7 +108,9 @@ export function gruppiereTafel(
   /** Fensterende; ohne Angabe die 45 Minuten des Handys. */
   bis?: Date,
 ): Kategorieblock[] {
-  const jetztMinuten = jetzt.getHours() * 60 + jetzt.getMinutes()
+  // Die Tafelzeiten sind deutsche Ortszeit - also auch "jetzt" auf der
+  // deutschen Uhr lesen, nicht auf der des Geraets (api/zeit.ts).
+  const jetztMinuten = berlinMinuten(jetzt)
   const nachMin = bis ? Math.round((bis.getTime() - jetzt.getTime()) / 60_000) : FENSTER_NACH_MIN
 
   const imFenster: { eintrag: TafelEintrag; abstand: number }[] = []

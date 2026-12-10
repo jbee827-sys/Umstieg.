@@ -1,7 +1,8 @@
 import type { EingabeWerte } from '../components/Eingabe'
 import type { LiveEreignis, RouteErgebnis } from '../api/typen'
 import type { Meldung } from '../meldungen/modell'
-import { meldungsText, uhrzeit } from '../navigation/meldung'
+import { anzeigeWert, meldungsText, uhrzeit } from '../navigation/meldung'
+import { zeigeZeit } from '../api/zeit'
 
 interface MeldungenProps {
   /** Neueste zuerst. */
@@ -152,7 +153,7 @@ export function Meldungen({
               <>
                 <dt>Ankunft</dt>
                 <dd>
-                  {vorschlag.werte.ankunftZeit}
+                  {zeigeZeit(vorschlag.werte.ankunftZeit)}
                   {zeitversatz ? ` · ${zeitversatz}` : ''}
                 </dd>
               </>
@@ -161,7 +162,7 @@ export function Meldungen({
               <>
                 <dt>Abfahrt</dt>
                 <dd>
-                  {vorschlag.werte.abfahrtZeit}
+                  {zeigeZeit(vorschlag.werte.abfahrtZeit)}
                   {!ankunftVerschoben && zeitversatz ? ` · ${zeitversatz}` : ''}
                 </dd>
               </>
@@ -211,7 +212,8 @@ export function Meldungen({
                     'fällt aus'
                   ) : (
                     <>
-                      <s className="tafel-alt">{m.ereignis.alt}</s> → {m.ereignis.neu}
+                      <s className="tafel-alt">{anzeigeWert(m.ereignis, m.ereignis.alt)}</s> →{' '}
+                      {anzeigeWert(m.ereignis, m.ereignis.neu)}
                     </>
                   )}
                 </span>
