@@ -38,3 +38,28 @@ describe('Betrieb: OSM-Bestand im Image, Gelerntes auf dem Volume', () => {
     expect(zeilen).toContain('.test-ablage');
   });
 });
+
+/**
+ * Test-Umgebung fuer Version 2.0 (Konzept V2.0.0/10-test-umgebung.md): eine
+ * zweite Fly-App neben der Produktion. Sie darf weder den Namen noch das
+ * Volume der Produktion tragen - sonst landete ein Testbau im Betrieb.
+ */
+describe('Betrieb: Test-Backend (fly.test.toml)', () => {
+  const zeilenOhneKommentar = (t: string) =>
+    t.split(/\r?\n/).filter((z) => !z.trim().startsWith('#')).join('\n');
+  const test = zeilenOhneKommentar(lies('fly.test.toml'));
+  const produktion = zeilenOhneKommentar(lies('fly.toml'));
+
+  it('ist eine eigene App mit eigenem Volume', () => {
+    expect(test).toContain('app = "umstieg-backend-test"');
+    expect(test).not.toContain('app = "umstieg-backend"\n');
+    expect(test).toMatch(/\[mounts\]\s*\n\s*source = "osm_daten_test"\s*\n\s*destination = "\/data"/);
+  });
+
+  it('gleicht sonst der Produktion - eine Maschine, die nicht schlaeft', () => {
+    const ohneName = (t: string) =>
+      t.replace(/app = "[^"]+"/, '').replace(/source = "[^"]+"/, '').trim();
+    expect(ohneName(test)).toBe(ohneName(produktion));
+    expect(test).toContain('auto_stop_machines = "off"');
+  });
+});

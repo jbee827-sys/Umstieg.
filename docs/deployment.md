@@ -411,3 +411,35 @@ Frage: Sie liesse jede fremde Vercel-App an die API.
 - **`Caddyfile` / mkcert** (P1 Task 11) – Fly.io liefert HTTPS automatisch,
   Vercel ebenso. Der Task ist damit gegenstandslos, ausser für rein lokale
   Handy-Tests im WLAN.
+
+## Test-Umgebung für Version 2.0 (seit 10.12.2026)
+
+Konzept: `Umstieg_Konzepte/V2.0.0/10-test-umgebung.md` (außerhalb des Repos).
+Alles für 2.0 entsteht auf dem Zweig `feat/community` und läuft nur in der
+Test-Umgebung; die Produktion (`main`, `www.umstieg.online`,
+`umstieg-backend`, App Store) bleibt unberührt bis zum Ausrollen.
+
+| | Produktion | Test |
+|---|---|---|
+| Zweig | `main` | `feat/community` (Bauprojekte auf `community/<paket>`) |
+| Website | `www.umstieg.online` | `test.umstieg.online` (Vercel-Login, `noindex`) |
+| Backend | `fly.toml`, App `umstieg-backend` | `fly.test.toml`, App `umstieg-backend-test`, `api-test.umstieg.online` |
+| App-Bau | `npm run build:app` | `npm run build:app-test` (Test-Backend, Testband) |
+| TestFlight | *Run workflow* „iOS“, Umgebung `produktion` | *Run workflow* auf `feat/community`, Umgebung `test`, Version 2.0.0 |
+
+- **Köpfe der Testadresse** stehen in `vercel.json` als eigene Regel mit
+  `has: host = test.umstieg.online` (Test-CSP mit `api-test.umstieg.online`,
+  `X-Robots-Tag: noindex, nofollow`); die Produktionsregel trägt dafür
+  `missing`. Test: `frontend/src/haertung/testumgebung.test.ts`.
+- **Testband**: `frontend/src/plattform/Testband.tsx`, nur bei
+  `VITE_UMGEBUNG=test` (Vercel: Umgebungsvariable für den Zweig
+  `feat/community`; App: Modus `app-test` in `vite.config.ts`).
+- **Backend ausliefern** (nur aus `feat/community`):
+
+      flyctl deploy backend --config backend/fly.test.toml --ha=false
+
+  Einmalige Einrichtung (App, Volume, Zertifikat, Secrets) steht oben in
+  `backend/fly.test.toml`.
+- **iOS**: Der Workflow bricht ab, wenn Umgebung und Zweig nicht
+  zusammenpassen (Test nur aus `feat/community`, aus `feat/community` nur
+  Test).

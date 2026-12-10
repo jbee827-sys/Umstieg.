@@ -20,6 +20,15 @@ on:
       - '.github/workflows/ios.yml'
       - '.github/scripts/ios-bildschirmfotos.sh'
   workflow_dispatch:
+    inputs:
+      umgebung:
+        # Test-Umgebung fuer Version 2.0 (Konzept V2.0.0/10-test-umgebung.md):
+        # "test" baut aus feat/community mit Test-Backend und Testband
+        # (npm run build:app-test), Version 2.0.0, nur fuer interne Tester.
+        description: 'Umgebung des TestFlight-Baus'
+        type: choice
+        options: [produktion, test]
+        default: produktion
 
 permissions:
   contents: read
@@ -186,12 +195,32 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
           plutil -replace teamID -string "$APPLE_TEAM_ID" ios/ExportOptions.plist
 
+      - name: Umgebung und Zweig passen zusammen
+        # Ein Test-Bau nur aus feat/community, und aus feat/community nie ein
+        # Produktions-Bau - sonst landete Code von Version 2.0 im App Store
+        # oder ein 1.x-Bau spraeche mit dem Test-Backend.
+        env:
+          UMGEBUNG: ${{ inputs.umgebung || 'produktion' }}
+        run: |
+          echo "UMGEBUNG=$UMGEBUNG" >> "$GITHUB_ENV"
+          if [ "$UMGEBUNG" = test ] && [ "$GITHUB_REF" != refs/heads/feat/community ]; then
+            echo "::error::Test-Bau nur aus feat/community (hier: $GITHUB_REF)"
+            exit 1
+          fi
+          if [ "$UMGEBUNG" != test ] && [ "$GITHUB_REF" = refs/heads/feat/community ]; then
+            echo "::error::Aus feat/community nur Test-Bauten - Umgebung \"test\" waehlen"
+            exit 1
+          fi
+
       - name: Version und Buildnummer
         # Buildnummer: die Laufnummer dieses Ablaufs - steigt immer. Version:
-        # aus dem Tag (app-v1.2.0 -> 1.2.0), sonst die im Projekt.
+        # Test-Bau 2.0.0; sonst aus dem Tag (app-v1.2.0 -> 1.2.0), sonst die
+        # im Projekt.
         run: |
           echo "BUILDNUMMER=${{ github.run_number }}" >> "$GITHUB_ENV"
-          if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
+          if [ "$UMGEBUNG" = test ]; then
+            echo "VERSION_ANGABE=MARKETING_VERSION=2.0.0" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
             echo "VERSION_ANGABE=MARKETING_VERSION=${GITHUB_REF#refs/tags/app-v}" >> "$GITHUB_ENV"
           else
             echo "VERSION_ANGABE=" >> "$GITHUB_ENV"
@@ -201,7 +230,14 @@ jobs:
         run: npm ci
 
       - name: App-Bau (dist-app)
-        run: npm run build:app
+        run: |
+          if [ "$UMGEBUNG" = test ]; then
+            npm run build:app-test
+            grep -q 'api-test.umstieg.online' dist-app/index.html
+          else
+            npm run build:app
+            ! grep -q 'api-test.umstieg.online' dist-app/index.html
+          fi
 
       - name: Web-Bau ins iOS-Projekt
         run: npx cap sync ios

@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && tsx --tsconfig tsconfig.app.json scripts/statische-seiten.tsx",
     "build:app": "tsc -b && vite build --mode app",
+    "build:app-test": "tsc -b && vite build --mode app-test",
     "app:ios": "npm run build:app && cap sync ios",
     "test": "vitest run",
     "lint": "oxlint && tsc -b --noEmit",

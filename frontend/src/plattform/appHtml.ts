@@ -20,8 +20,10 @@ interface Kopfzeile {
   value: string
 }
 
+type Bedingung = { type: string; value: string }
+
 export interface VercelKonfiguration {
-  headers?: { source: string; headers: Kopfzeile[] }[]
+  headers?: { source: string; has?: Bedingung[]; missing?: Bedingung[]; headers: Kopfzeile[] }[]
 }
 
 /**
@@ -30,9 +32,18 @@ export interface VercelKonfiguration {
  */
 const NUR_KOPFZEILE = ['frame-ancestors', 'report-uri', 'sandbox']
 
-export function cspAusVercel(vercel: VercelKonfiguration): string {
+/**
+ * Die CSP der Website für die App. Ohne `host` die der Produktion (Regel ohne
+ * `has`), mit `host` die der Regel, die nur für diese Adresse gilt – der
+ * TestFlight-Testbau nimmt so die CSP der Testadresse mit dem Test-Backend
+ * (Konzept V2.0.0/10-test-umgebung.md).
+ */
+export function cspAusVercel(vercel: VercelKonfiguration, host?: string): string {
+  const passt = (regel: NonNullable<VercelKonfiguration['headers']>[number]) =>
+    host ? (regel.has ?? []).some((b) => b.type === 'host' && b.value === host) : !regel.has
   const csp = vercel.headers
-    ?.flatMap((regel) => regel.headers)
+    ?.filter(passt)
+    .flatMap((regel) => regel.headers)
     .find((kopf) => kopf.key === 'Content-Security-Policy')?.value
   if (!csp) throw new Error('vercel.json: keine Content-Security-Policy gefunden')
   return csp

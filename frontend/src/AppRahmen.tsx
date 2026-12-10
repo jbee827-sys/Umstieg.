@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import App from './App.tsx'
 import { meldeRahmenAn } from './einfuehrung/neuaufbau'
+import { Testband } from './plattform/Testband'
 
 /**
  * Hält die App unter einem Schlüssel. Erhöht die Einführungstour ihn, baut
@@ -10,5 +11,10 @@ import { meldeRahmenAn } from './einfuehrung/neuaufbau'
 export function AppRahmen() {
   const [durchlauf, setDurchlauf] = useState(0)
   useEffect(() => meldeRahmenAn(() => setDurchlauf((n) => n + 1)), [])
-  return <App key={durchlauf} />
+  return (
+    <>
+      <Testband />
+      <App key={durchlauf} />
+    </>
+  )
 }

@@ -8,6 +8,7 @@ Dockerfile text eol=lf
 .dockerignore text eol=lf
 *.sh text eol=lf
 fly.toml text eol=lf
+fly.test.toml text eol=lf
 
 # Binaerdateien nie anfassen.
 *.gz binary

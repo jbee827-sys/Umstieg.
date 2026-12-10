@@ -1,0 +1,26 @@
+/* Band der Test-Umgebung (Testband.tsx). Fest oben über allem, ohne Platz im
+   Layout und ohne Berührungen abzufangen – geprüft wird die Seite, wie sie
+   auch in der Produktion aussieht. Bernstein mit tintenschwarzer Schrift wie
+   jede Warnung (DESIGN.md, 6,2:1). */
+.testband {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 2px 8px;
+  background: #e08a00;
+  color: #201e1d;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media print {
+  .testband {
+    display: none;
+  }
+}

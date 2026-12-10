@@ -18,9 +18,17 @@ const zertifikat = existsSync('.cert/key.pem')
  */
 const APP_API_BASIS = 'https://umstieg-backend.fly.dev'
 
+/**
+ * TestFlight-Testbau (`npm run build:app-test`, Modus `app-test`, Konzept
+ * V2.0.0/10-test-umgebung.md): Test-Backend, Testband und die CSP der
+ * Testadresse aus vercel.json. Nur aus dem Zweig feat/community bauen.
+ */
+const APP_TEST_API_BASIS = 'https://api-test.umstieg.online'
+const TESTADRESSE = 'test.umstieg.online'
+
 /** CSP als <meta>, sichere Raender, kein Vortext - siehe src/plattform/appHtml.ts. */
-function appSeite(): Plugin {
-  const csp = cspAusVercel(JSON.parse(readFileSync('../vercel.json', 'utf8')))
+function appSeite(host?: string): Plugin {
+  const csp = cspAusVercel(JSON.parse(readFileSync('../vercel.json', 'utf8')), host)
   return {
     name: 'umstieg-app-seite',
     transformIndexHtml: { order: 'pre', handler: (html) => appHtml(html, csp) },
@@ -28,13 +36,17 @@ function appSeite(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const app = mode === 'app'
+  const test = mode === 'app-test'
+  const app = mode === 'app' || test
   return {
-    plugins: app ? [react(), appSeite()] : [react()],
+    plugins: app ? [react(), appSeite(test ? TESTADRESSE : undefined)] : [react()],
     // Eigenes Ausgabeverzeichnis: Ein Web-Build (`dist`, mit vorgerenderten
     // Seiten und Vercel-Messung) soll nie versehentlich ins App-Paket geraten.
     ...(app && {
-      define: { 'import.meta.env.VITE_API_BASE': JSON.stringify(APP_API_BASIS) },
+      define: {
+        'import.meta.env.VITE_API_BASE': JSON.stringify(test ? APP_TEST_API_BASIS : APP_API_BASIS),
+        'import.meta.env.VITE_UMGEBUNG': JSON.stringify(test ? 'test' : ''),
+      },
       build: { outDir: 'dist-app' },
     }),
     server: {
