@@ -209,6 +209,11 @@ describe('bahnhofsseiteHtml: Inhalt', () => {
     const blase = doc.getElementById(knopf.getAttribute('aria-controls')!)!
     expect(blase.hasAttribute('hidden')).toBe(true)
     expect(blase.textContent).toBe('Umstieg gibt es jetzt auch als App im AppStore')
+    // „Umstieg“ führt zum App Store (Julian, 10.12.2026).
+    const link = blase.querySelector('a')!
+    expect(link.textContent).toBe('Umstieg')
+    expect(link.getAttribute('href')).toBe('https://apps.apple.com/de/app/umstieg/id6829508658')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
   })
 
   it('maskiert Namen mit Sonderzeichen', () => {

@@ -23,6 +23,9 @@ vi.mock('../plattform/istApp', () => ({ istApp: vi.fn(() => false) }))
 const SCHLUESSEL = 'umstieg.appHinweis'
 const knopf = () => screen.getByRole('button', { name: 'Neu: Umstieg als App' })
 const HINWEIS = 'Umstieg gibt es jetzt auch als App im AppStore'
+// Der Satz ist durch den Link auf „Umstieg“ zweigeteilt (10.12.2026) -
+// getByText fände ihn nicht mehr als Ganzes.
+const satz = () => document.querySelector('.gluehbirne-blase p')
 
 afterEach(() => {
   localStorage.clear()
@@ -34,22 +37,32 @@ describe('Gluehbirne', () => {
     render(<Gluehbirne />)
     expect(knopf().dataset.zustand).toBe('neu')
     expect(knopf().getAttribute('aria-expanded')).toBe('false')
-    expect(screen.queryByText(HINWEIS)).toBeNull()
+    expect(satz()).toBeNull()
   })
 
   it('öffnet beim Tippen die Sprechblase mit dem Hinweis', async () => {
     render(<Gluehbirne />)
     await userEvent.click(knopf())
-    expect(screen.getByText(HINWEIS)).toBeTruthy()
+    expect(satz()?.textContent).toBe(HINWEIS)
     expect(knopf().getAttribute('aria-expanded')).toBe('true')
     expect(knopf().dataset.zustand).toBe('neu')
+  })
+
+  it('führt mit dem Wort „Umstieg“ zum Eintrag im App Store', async () => {
+    render(<Gluehbirne />)
+    await userEvent.click(knopf())
+    const link = screen.getByRole('link', { name: 'Umstieg' })
+    expect(link.getAttribute('href')).toBe('https://apps.apple.com/de/app/umstieg/id6829508658')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(link.closest('.gluehbirne-blase p')).toBe(satz())
   })
 
   it('schließt sie beim zweiten Tippen und leuchtet danach nicht mehr', async () => {
     render(<Gluehbirne />)
     await userEvent.click(knopf())
     await userEvent.click(knopf())
-    expect(screen.queryByText(HINWEIS)).toBeNull()
+    expect(satz()).toBeNull()
     expect(knopf().getAttribute('aria-expanded')).toBe('false')
     expect(knopf().dataset.zustand).toBe('gesehen')
   })
@@ -73,14 +86,14 @@ describe('Gluehbirne', () => {
     localStorage.setItem(SCHLUESSEL, 'gesehen')
     render(<Gluehbirne />)
     await userEvent.click(knopf())
-    expect(screen.getByText(HINWEIS)).toBeTruthy()
+    expect(satz()?.textContent).toBe(HINWEIS)
     expect(knopf().dataset.zustand).toBe('gesehen')
   })
 
   it('verknüpft Knopf und Blase für Screenreader', async () => {
     render(<Gluehbirne />)
     await userEvent.click(knopf())
-    const blase = screen.getByText(HINWEIS).closest('.gluehbirne-blase')
+    const blase = satz()?.closest('.gluehbirne-blase')
     expect(blase?.id).toBeTruthy()
     expect(knopf().getAttribute('aria-controls')).toBe(blase?.id)
   })
@@ -135,6 +148,11 @@ describe('gluehbirne.css', () => {
     expect(css).toMatch(/\.gluehbirne-knopf\s*\{[^}]*top:\s*var\(--gluehbirne-oben,\s*53px\)/)
     expect(css).toMatch(/\.gluehbirne-knopf\s*\{[^}]*right:\s*var\(--gluehbirne-rechts,\s*-7px\)/)
     expect(css).toMatch(/\.gluehbirne-blase\s*\{[^}]*top:\s*calc\(var\(--gluehbirne-oben,\s*53px\) \+ 54px\)/)
+  })
+
+  it('unterstreicht den Link in der Blase, in Schriftfarbe', () => {
+    expect(css).toMatch(/\.gluehbirne-blase a\s*\{[^}]*color:\s*inherit/)
+    expect(css).toMatch(/\.gluehbirne-blase a\s*\{[^}]*text-decoration:\s*underline/)
   })
 
   it('wird im gesehenen Zustand 20 % kleiner', () => {

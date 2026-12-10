@@ -1,7 +1,8 @@
 import { useId, useState } from 'react'
 import { istApp } from '../plattform/istApp'
 import { GluehbirneSymbol } from './GluehbirneSymbol'
-import { HINWEIS, KNOPF_NAME, SCHLUESSEL } from './texte'
+import { HinweisText } from './HinweisText'
+import { KNOPF_NAME, SCHLUESSEL } from './texte'
 import './gluehbirne.css'
 
 /**
@@ -66,7 +67,7 @@ export function Gluehbirne() {
         <GluehbirneSymbol />
       </button>
       <div className="gluehbirne-blase" id={blasenId} hidden={!offen}>
-        {offen && <p>{HINWEIS}</p>}
+        {offen && <HinweisText />}
       </div>
     </>
   )

@@ -1,5 +1,6 @@
 import { GluehbirneSymbol } from './GluehbirneSymbol'
-import { HINWEIS, KNOPF_NAME } from './texte'
+import { HinweisText } from './HinweisText'
+import { KNOPF_NAME } from './texte'
 
 /**
  * Die Glühbirne für die vorgerenderten Bahnhofsseiten (Julian, 06.12.2026):
@@ -21,7 +22,7 @@ export function GluehbirneStatisch() {
         <GluehbirneSymbol />
       </button>
       <div className="gluehbirne-blase" id="gluehbirne-blase" hidden>
-        <p>{HINWEIS}</p>
+        <HinweisText />
       </div>
     </>
   )

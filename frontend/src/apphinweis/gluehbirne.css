@@ -112,6 +112,22 @@
   font-weight: 600;
 }
 
+/* „Umstieg“ führt zum App Store (10.12.2026): unterstrichen, in Schriftfarbe -
+   auch auf den Bahnhofsseiten, wo `.bahnhofsseite a` sonst Rot setzt (diese
+   Datei steht dort nach den Seitenregeln). */
+.gluehbirne-blase a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.gluehbirne-blase a:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* Im Dunkeln hebt sich die Blase etwas vom Grund ab (Entwurf: #222120). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-darstellung='hell']) .gluehbirne-blase {
