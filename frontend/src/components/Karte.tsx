@@ -265,6 +265,10 @@ export function Karte({ karte, standort, aktiverSchritt, anfangsOffen = false }:
     const level = aktiverSchritt?.level
     if (level === undefined) return
     const schluessel = String(level)
+    // Bewusst im Effekt statt abgeleitet: Ein Schritt ohne bekannte Ebene
+    // behaelt die zuletzt gezeigte, und nach einer Handwahl gilt die Hand -
+    // beides ist ein Gedaechtnis, das sich aus den Props nicht ableiten laesst.
+    // eslint-disable-next-line react/set-state-in-effect
     if (ebenen.includes(schluessel)) setEbene(schluessel)
   }, [aktiverSchritt, ebenen])
 

@@ -53,6 +53,16 @@
     // Index mit Daten zusammen (`${i}-${schritt.text}`), und keine dieser
     // Listen sortiert um. Nachgeprüft am 02.09.2026, Fundstelle für
     // Fundstelle.
-    "react/no-array-index-key": "off"
+    "react/no-array-index-key": "off",
+
+    // Aus, weil doppelt – nicht, weil unbequem (10.12.2026, oxlint 1.96):
+    //
+    // exhaustive-effect-dependencies prüft dasselbe wie
+    // react-hooks/exhaustive-deps, das hier weiter gilt. Die bewusst
+    // ausgelassenen Abhängigkeiten (Karte, Tafeln, Reise-Import) tragen ihre
+    // Begründung als Ausnahme für exhaustive-deps; die neue Regel meldet
+    // dieselben Stellen an anderer Zeile noch einmal und verlangte eine
+    // zweite, gleichlautende Ausnahme. Neue Effekte prüft exhaustive-deps.
+    "react/exhaustive-effect-dependencies": "off"
   }
 }

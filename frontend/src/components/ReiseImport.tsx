@@ -41,6 +41,9 @@ export function ReiseImport({ onSchliessen, onUebernehmen, jetzt, vorgabe }: Rei
    * einem einzigen Umstieg ist die Karte nur vorgewählt.
    */
   const [gewaehlt, setGewaehlt] = useState<number | null>(null)
+  // Der Tag beim Öffnen des Dialogs - einmal gemerkt statt bei jedem Zeichnen
+  // neu gelesen (React: keine unreinen Aufrufe während des Renderns).
+  const [geoeffnetAm] = useState(() => new Date())
   const feldRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -93,7 +96,7 @@ export function ReiseImport({ onSchliessen, onUebernehmen, jetzt, vorgabe }: Rei
     if (gelesen.umstiege.length === 1) setGewaehlt(0)
   }
 
-  const nichtHeute = reise?.datum && !istReisetag(reise.datum, jetzt ?? new Date())
+  const nichtHeute = reise?.datum && !istReisetag(reise.datum, jetzt ?? geoeffnetAm)
 
   return (
     <div className="dialog-grund" onClick={onSchliessen}>
