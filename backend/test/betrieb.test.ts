@@ -56,9 +56,18 @@ describe('Betrieb: Test-Backend (fly.test.toml)', () => {
     expect(test).toMatch(/\[mounts\]\s*\n\s*source = "osm_daten_test"\s*\n\s*destination = "\/data"/);
   });
 
+  it('markiert seine Mails als Test - die Produktion nicht (clients/mailversand.ts)', () => {
+    expect(test).toMatch(/^\s*UMGEBUNG = "test"\s*$/m);
+    expect(produktion).not.toContain('UMGEBUNG');
+  });
+
   it('gleicht sonst der Produktion - eine Maschine, die nicht schlaeft', () => {
     const ohneName = (t: string) =>
-      t.replace(/app = "[^"]+"/, '').replace(/source = "[^"]+"/, '').trim();
+      t
+        .replace(/app = "[^"]+"/, '')
+        .replace(/source = "[^"]+"/, '')
+        .replace(/^\s*UMGEBUNG = "test"\s*\n/m, '')
+        .trim();
     expect(ohneName(test)).toBe(ohneName(produktion));
     expect(test).toContain('auto_stop_machines = "off"');
   });

@@ -41,6 +41,9 @@ primary_region = "fra"
 
 [env]
   PORT = "3001"
+  # Markiert alle Mails dieses Backends mit „[Test]" im Betreff
+  # (clients/mailversand.ts) - Test und Produktion teilen das Postfach.
+  UMGEBUNG = "test"
   OSM_VOLUME_PFAD = "/data/osm"
   # Haltestellenpfad (Umstieg 2.0): Basis der MOTIS-API. Leer = nicht eingerichtet.
   # Eigener MOTIS-Server spaeter: nur diese Zeile (Spec Abschnitt 10).

@@ -17,6 +17,19 @@ export type Mailversand = (inhalt: MailInhalt) => Promise<void>;
 
 const NOETIG = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'MELDUNG_AN'] as const;
 
+const TESTMARKE = '[Test]';
+
+/**
+ * Test- und Produktions-Backend schreiben in dasselbe Postfach (11.12.2026).
+ * Mit `UMGEBUNG=test` (gesetzt in `fly.test.toml`) traegt jede Mail - Alarm
+ * wie „Etwas melden" - „[Test]" vor dem Betreff; ohne den Wert bleibt alles
+ * wie bisher.
+ */
+export function betreffFuerUmgebung(betreff: string, env: NodeJS.ProcessEnv): string {
+  if (env.UMGEBUNG?.trim().toLowerCase() !== 'test') return betreff;
+  return betreff.startsWith(TESTMARKE) ? betreff : `${TESTMARKE} ${betreff}`;
+}
+
 export function erzeugeMailversand(env: NodeJS.ProcessEnv): Mailversand | null {
   const wert = Object.fromEntries(NOETIG.map((n) => [n, env[n]?.trim() ?? ''])) as Record<
     (typeof NOETIG)[number],
@@ -41,7 +54,7 @@ export function erzeugeMailversand(env: NodeJS.ProcessEnv): Mailversand | null {
       from: wert.SMTP_USER,
       to: wert.MELDUNG_AN,
       ...(inhalt.antwortAn ? { replyTo: inhalt.antwortAn } : {}),
-      subject: inhalt.betreff,
+      subject: betreffFuerUmgebung(inhalt.betreff, env),
       text: inhalt.text,
     });
   };
