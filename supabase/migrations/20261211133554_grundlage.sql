@@ -1,0 +1,3 @@
+-- Erste Migration (Phase B, Tor B): bewusst leer.
+-- Sie prüft nur den Weg Repo -> `supabase db push` -> Testprojekt.
+-- Tabellen folgen ab Paket D1 (Datenbank) mit eigener Spec.
