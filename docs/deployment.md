@@ -434,12 +434,13 @@ Test-Umgebung; die Produktion (`main`, `www.umstieg.online`,
 - **Testband**: `frontend/src/plattform/Testband.tsx`, nur bei
   `VITE_UMGEBUNG=test` (Vercel: Umgebungsvariable für den Zweig
   `feat/community`; App: Modus `app-test` in `vite.config.ts`).
-- **Backend ausliefern** (nur aus `feat/community`):
+- **Backend ausliefern** (nur aus `feat/community`, aus dem Ordner `backend/` –
+  `--config` gilt relativ zum Arbeitsordner):
 
-      flyctl deploy backend --config backend/fly.test.toml --ha=false
+      cd backend && flyctl deploy --config fly.test.toml --ha=false
 
-  Einmalige Einrichtung (App, Volume, Zertifikat, Secrets) steht oben in
-  `backend/fly.test.toml`.
+  Einmalige Einrichtung (App, Volume, IP-Adressen, Zertifikat, Secrets) steht
+  oben in `backend/fly.test.toml`.
 - **iOS**: Der Workflow bricht ab, wenn Umgebung und Zweig nicht
   zusammenpassen (Test nur aus `feat/community`, aus `feat/community` nur
   Test).
