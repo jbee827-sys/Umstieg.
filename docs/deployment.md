@@ -441,6 +441,12 @@ Test-Umgebung; die Produktion (`main`, `www.umstieg.online`,
 
   Einmalige Einrichtung (App, Volume, IP-Adressen, Zertifikat, Secrets) steht
   oben in `backend/fly.test.toml`.
+- **Mails des Test-Backends** („Etwas melden“, Sicherheitsalarm) gehen in
+  dasselbe Postfach wie die der Produktion; `UMGEBUNG = "test"` in
+  `fly.test.toml` setzt „[Test]“ vor den Betreff
+  (`backend/src/clients/mailversand.ts`). Kurz nach dem ersten Zertifikat
+  für eine neue Adresse klopfen Scanner sie ab (öffentliche
+  Zertifikatslisten) – ein Alarm „unbekannter-pfad“ ist dann erwartbar.
 - **iOS**: Der Workflow bricht ab, wenn Umgebung und Zweig nicht
   zusammenpassen (Test nur aus `feat/community`, aus `feat/community` nur
   Test).
