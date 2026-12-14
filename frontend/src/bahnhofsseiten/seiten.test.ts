@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Bahnhofsdaten } from './typen'
 import { bahnhofsseiteHtml, eingabeLink, sitemapXml, uebersichtHtml, type Bauteile } from './seiten'
+import { appStoreLink, bannerInhalt } from '../apphinweis/texte'
 
 /**
  * Die vorgerenderten Bahnhofsseiten (Konzept Nutzergewinnung AP 5b/5c):
@@ -74,6 +75,12 @@ describe('bahnhofsseiteHtml: Kopf', () => {
     expect(daten.name).toBe('Hannover Hbf')
     expect(daten.url).toBe('https://www.umstieg.online/bahnhof/hannover-hbf')
     expect(daten.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 52.376761, longitude: 9.741021 })
+  })
+
+  // Spec 2026-12-14: Apples Banner für die App in Safari auf iPhone und iPad -
+  // dieselbe Zeile wie in index.html.
+  it('traegt Apples App-Banner (apple-itunes-app)', () => {
+    expect(meta('meta[name="apple-itunes-app"]')).toBe(bannerInhalt())
   })
 
   // CSP: script-src 'self', style-src 'self'.
@@ -204,16 +211,19 @@ describe('bahnhofsseiteHtml: Inhalt', () => {
     expect(knopf.getAttribute('aria-label')).toBe('Neu: Umstieg als App')
     expect(knopf.getAttribute('data-zustand')).toBe('neu')
     expect(knopf.getAttribute('aria-expanded')).toBe('false')
+    // Versteckt, bis gluehbirne-seiten.js ein iOS-Gerät erkennt (Spec 2026-12-14).
+    expect(knopf.hasAttribute('hidden')).toBe(true)
     // Vor der h1 im Dokument, damit sie im Lesefluss nicht mitten im Text steht.
     expect(main.firstElementChild).toBe(knopf)
     const blase = doc.getElementById(knopf.getAttribute('aria-controls')!)!
     expect(blase.hasAttribute('hidden')).toBe(true)
-    expect(blase.textContent).toBe('Umstieg gibt es jetzt auch als App im AppStore')
-    // „Umstieg“ führt zum App Store (Julian, 10.12.2026).
-    const link = blase.querySelector('a')!
-    expect(link.textContent).toBe('Umstieg')
-    expect(link.getAttribute('href')).toBe('https://apps.apple.com/de/app/umstieg/id6829508658')
+    expect(blase.querySelector('.gluehbirne-satz')?.textContent).toBe('Umstieg gibt es jetzt auch als App im App Store.')
+    // Sichtbarer Link unter dem Satz (Julian, 14.12.2026).
+    const link = blase.querySelector('a.gluehbirne-link')!
+    expect(link.textContent).toBe('Im App Store ansehen')
+    expect(link.getAttribute('href')).toBe(appStoreLink('gluehbirne'))
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(blase.querySelector('button.gluehbirne-zu')?.getAttribute('aria-label')).toBe('Hinweis schließen')
   })
 
   it('maskiert Namen mit Sonderzeichen', () => {

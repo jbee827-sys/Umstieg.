@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
+import { UA } from './testhilfen/geraete'
 import { starteTour } from './einfuehrung/tour'
 
 /**
@@ -90,10 +91,26 @@ describe('Kopf der Startseite', () => {
   })
 
   // Hinweis auf die App (06.12.2026): im Kopf, damit sie mit dem „i“ rollt -
-  // und nur hier, nicht auf den anderen Bildschirmen.
+  // und nur hier, nicht auf den anderen Bildschirmen. Seit 14.12.2026 nur
+  // auf iPhone und iPad (Spec 2026-12-14).
   it('trägt unter dem „i“ die Glühbirne mit dem Hinweis auf die App', () => {
-    render(<App />)
-    const birne = screen.getByRole('button', { name: 'Neu: Umstieg als App' })
-    expect(birne.closest('header.kopf')).not.toBeNull()
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(UA.iphoneSafari)
+    try {
+      render(<App />)
+      const birne = screen.getByRole('button', { name: 'Neu: Umstieg als App' })
+      expect(birne.closest('header.kopf')).not.toBeNull()
+    } finally {
+      ua.mockRestore()
+    }
+  })
+
+  it('zeigt die Glühbirne nicht am Rechner und nicht auf Android', () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(UA.androidChrome)
+    try {
+      render(<App />)
+      expect(screen.queryByRole('button', { name: 'Neu: Umstieg als App' })).toBeNull()
+    } finally {
+      ua.mockRestore()
+    }
   })
 })

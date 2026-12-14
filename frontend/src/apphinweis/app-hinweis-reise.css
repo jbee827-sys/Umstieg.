@@ -1,0 +1,64 @@
+/* Hinweis auf die App in der Übersicht (AppHinweisReise.tsx, Spec 2026-12-14).
+   DESIGN.md: eine Tonfläche ohne Rahmen, Radius „mittel“ wie die übrigen
+   Hinweisflächen; Titel als Anweisung, Text als Fließtext. Das × kommt aus
+   gluehbirne.css (.gluehbirne-zu), der Link ist blau und unterstrichen wie
+   in der Glühbirne (Julian, 14.12.2026). */
+.app-hinweis-reise {
+  position: relative;
+  padding: 14px 48px 16px 16px;
+  border-radius: var(--radius-mittel);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.app-hinweis-reise p {
+  margin: 0;
+  font-family: var(--font-body);
+}
+
+.app-hinweis-reise-titel {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.app-hinweis-reise-text {
+  margin-top: 4px !important;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.app-hinweis-reise-linkzeile {
+  margin-top: 10px !important;
+  font-size: 1rem;
+}
+
+.app-hinweis-reise .gluehbirne-link {
+  color: #0b57d0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.app-hinweis-reise .gluehbirne-link:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-darstellung='hell']) .app-hinweis-reise .gluehbirne-link {
+    color: #8ab4f8;
+  }
+}
+
+:root[data-darstellung='dunkel'] .app-hinweis-reise .gluehbirne-link {
+  color: #8ab4f8;
+}
+
+@media print {
+  .app-hinweis-reise {
+    display: none;
+  }
+}

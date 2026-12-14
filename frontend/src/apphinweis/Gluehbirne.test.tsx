@@ -1,125 +1,179 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Gluehbirne } from './Gluehbirne'
 import { istApp } from '../plattform/istApp'
+import { diesesGeraet } from './zielgeraet'
+import { UA } from '../testhilfen/geraete'
+import { HINWEIS, appStoreLink } from './texte'
 
 /**
- * Hinweis auf die App (Entwurf vom 06.12.2026, Design-Leinwand
- * „Umstieg – App-Store-Glühbirne“): eine Glühbirne unter dem „i“ im Kopf der
- * Eingabe. Leuchtet, bis man die Sprechblase einmal geöffnet und wieder
- * geschlossen hat - danach 20 % kleiner und ohne Leuchten, auch beim
- * nächsten Besuch.
+ * Hinweis auf die App in der Eingabe: eine Glühbirne unter dem „i“
+ * (Entwurf vom 06.12.2026). Seit 14.12.2026 (Spec 2026-12-14, Weg C, Julian):
  *
- * Seit dem zweiten Tag (Julian, 06.12.2026) nur noch in der Eingabe und im
- * Kopf selbst: Vorher lag sie fest über jeder Seite und blieb stehen,
- * während der Rollbereich mit dem „i“ weiterrollte.
+ * - nur auf iPhone und iPad, nicht in der App selbst;
+ * - außerhalb von Safari klappt die Blase zu Beginn der Sitzung einmal von
+ *   selbst auf (in Safari steht Apples Banner);
+ * - der Link steht sichtbar unter dem Satz;
+ * - Schließen lässt Birne und Blase für die Sitzung verschwinden
+ *   (`sessionStorage`).
  */
 vi.mock('../plattform/istApp', () => ({ istApp: vi.fn(() => false) }))
+vi.mock('./zielgeraet', async (original) => ({
+  ...(await original<typeof import('./zielgeraet')>()),
+  diesesGeraet: vi.fn(),
+}))
 
 const SCHLUESSEL = 'umstieg.appHinweis'
-const knopf = () => screen.getByRole('button', { name: 'Neu: Umstieg als App' })
-const HINWEIS = 'Umstieg gibt es jetzt auch als App im AppStore'
-// Der Satz ist durch den Link auf „Umstieg“ zweigeteilt (10.12.2026) -
-// getByText fände ihn nicht mehr als Ganzes.
-const satz = () => document.querySelector('.gluehbirne-blase p')
+const knopf = () => screen.queryByRole('button', { name: 'Neu: Umstieg als App' })
+const satz = () => document.querySelector('.gluehbirne-blase .gluehbirne-satz')
+const zu = () => screen.getByRole('button', { name: 'Hinweis schließen' })
+
+function auf(ua: string): void {
+  vi.mocked(diesesGeraet).mockReturnValue({ userAgent: ua, maxTouchPoints: 5 })
+}
+
+beforeEach(() => auf(UA.iphoneChrome))
 
 afterEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   vi.mocked(istApp).mockReturnValue(false)
 })
 
-describe('Gluehbirne', () => {
-  it('leuchtet beim ersten Besuch, die Blase ist zu', () => {
+describe('Gluehbirne - wer sie sieht', () => {
+  it.each([
+    ['Android', UA.androidChrome],
+    ['Windows', UA.windowsChrome],
+  ])('erscheint nicht auf %s', (_name, ua) => {
+    vi.mocked(diesesGeraet).mockReturnValue({ userAgent: ua, maxTouchPoints: 0 })
     render(<Gluehbirne />)
-    expect(knopf().dataset.zustand).toBe('neu')
-    expect(knopf().getAttribute('aria-expanded')).toBe('false')
-    expect(satz()).toBeNull()
-  })
-
-  it('öffnet beim Tippen die Sprechblase mit dem Hinweis', async () => {
-    render(<Gluehbirne />)
-    await userEvent.click(knopf())
-    expect(satz()?.textContent).toBe(HINWEIS)
-    expect(knopf().getAttribute('aria-expanded')).toBe('true')
-    expect(knopf().dataset.zustand).toBe('neu')
-  })
-
-  it('führt mit dem Wort „Umstieg“ zum Eintrag im App Store', async () => {
-    render(<Gluehbirne />)
-    await userEvent.click(knopf())
-    const link = screen.getByRole('link', { name: 'Umstieg' })
-    expect(link.getAttribute('href')).toBe('https://apps.apple.com/de/app/umstieg/id6829508658')
-    expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
-    expect(link.closest('.gluehbirne-blase p')).toBe(satz())
-  })
-
-  it('schließt sie beim zweiten Tippen und leuchtet danach nicht mehr', async () => {
-    render(<Gluehbirne />)
-    await userEvent.click(knopf())
-    await userEvent.click(knopf())
-    expect(satz()).toBeNull()
-    expect(knopf().getAttribute('aria-expanded')).toBe('false')
-    expect(knopf().dataset.zustand).toBe('gesehen')
-  })
-
-  it('merkt sich erst das Schließen - vorher liegt nichts im Speicher', async () => {
-    render(<Gluehbirne />)
-    expect(localStorage.getItem(SCHLUESSEL)).toBeNull()
-    await userEvent.click(knopf())
-    expect(localStorage.getItem(SCHLUESSEL)).toBeNull()
-    await userEvent.click(knopf())
-    expect(localStorage.getItem(SCHLUESSEL)).toBe('gesehen')
-  })
-
-  it('beginnt beim nächsten Besuch klein und ohne Leuchten', () => {
-    localStorage.setItem(SCHLUESSEL, 'gesehen')
-    render(<Gluehbirne />)
-    expect(knopf().dataset.zustand).toBe('gesehen')
-  })
-
-  it('öffnet die Blase auch danach noch, bleibt dabei klein', async () => {
-    localStorage.setItem(SCHLUESSEL, 'gesehen')
-    render(<Gluehbirne />)
-    await userEvent.click(knopf())
-    expect(satz()?.textContent).toBe(HINWEIS)
-    expect(knopf().dataset.zustand).toBe('gesehen')
-  })
-
-  it('verknüpft Knopf und Blase für Screenreader', async () => {
-    render(<Gluehbirne />)
-    await userEvent.click(knopf())
-    const blase = satz()?.closest('.gluehbirne-blase')
-    expect(blase?.id).toBeTruthy()
-    expect(knopf().getAttribute('aria-controls')).toBe(blase?.id)
+    expect(knopf()).toBeNull()
   })
 
   it('erscheint nicht in der App selbst', () => {
     vi.mocked(istApp).mockReturnValue(true)
     render(<Gluehbirne />)
-    expect(screen.queryByRole('button', { name: 'Neu: Umstieg als App' })).toBeNull()
+    expect(knopf()).toBeNull()
+  })
+
+  it('erscheint auf dem iPad, das sich als Mac meldet', () => {
+    auf(UA.ipadAlsMac)
+    render(<Gluehbirne />)
+    expect(knopf()).not.toBeNull()
+  })
+})
+
+describe('Gluehbirne - außerhalb von Safari', () => {
+  it('klappt die Blase beim Laden von selbst auf', () => {
+    render(<Gluehbirne />)
+    expect(knopf()!.getAttribute('aria-expanded')).toBe('true')
+    expect(satz()?.textContent).toBe(HINWEIS)
+  })
+
+  it('zeigt den Link sichtbar unter dem Satz, nicht im Satz', () => {
+    render(<Gluehbirne />)
+    const link = screen.getByRole('link', { name: 'Im App Store ansehen' })
+    expect(link.getAttribute('href')).toBe(appStoreLink('gluehbirne'))
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(link.classList.contains('gluehbirne-link')).toBe(true)
+    expect(satz()!.contains(link)).toBe(false)
+  })
+
+  it('lässt mit dem × Birne und Blase verschwinden und merkt es sich für die Sitzung', async () => {
+    render(<Gluehbirne />)
+    await userEvent.click(zu())
+    expect(knopf()).toBeNull()
+    expect(satz()).toBeNull()
+    expect(sessionStorage.getItem(SCHLUESSEL)).toBe('geschlossen')
+  })
+
+  it('schließt genauso beim Tippen auf die Birne', async () => {
+    render(<Gluehbirne />)
+    await userEvent.click(knopf()!)
+    expect(knopf()).toBeNull()
+    expect(sessionStorage.getItem(SCHLUESSEL)).toBe('geschlossen')
+  })
+
+  it('schließt mit der Esc-Taste', async () => {
+    render(<Gluehbirne />)
+    await userEvent.keyboard('{Escape}')
+    expect(knopf()).toBeNull()
+  })
+
+  it('bleibt in derselben Sitzung weg', () => {
+    sessionStorage.setItem(SCHLUESSEL, 'geschlossen')
+    render(<Gluehbirne />)
+    expect(knopf()).toBeNull()
+  })
+
+  it('legt vor dem Schließen nichts ab und nie etwas im localStorage', async () => {
+    render(<Gluehbirne />)
+    expect(sessionStorage.getItem(SCHLUESSEL)).toBeNull()
+    await userEvent.click(zu())
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('verknüpft Knopf und Blase für Screenreader', () => {
+    render(<Gluehbirne />)
+    const blase = satz()!.closest('.gluehbirne-blase')!
+    expect(blase.id).toBeTruthy()
+    expect(knopf()!.getAttribute('aria-controls')).toBe(blase.id)
+  })
+})
+
+describe('Gluehbirne - in Safari', () => {
+  beforeEach(() => auf(UA.iphoneSafari))
+
+  it('steht still da, die Blase bleibt zu (dort zeigt iOS Apples Banner)', () => {
+    render(<Gluehbirne />)
+    expect(knopf()!.getAttribute('aria-expanded')).toBe('false')
+    expect(satz()).toBeNull()
+  })
+
+  it('öffnet beim Tippen und verschwindet beim zweiten Tippen ganz', async () => {
+    render(<Gluehbirne />)
+    await userEvent.click(knopf()!)
+    expect(satz()?.textContent).toBe(HINWEIS)
+    await userEvent.click(knopf()!)
+    expect(knopf()).toBeNull()
+    expect(sessionStorage.getItem(SCHLUESSEL)).toBe('geschlossen')
+  })
+})
+
+describe('Gluehbirne - Speicher', () => {
+  it('löscht den alten Eintrag „gesehen“ aus dem localStorage', () => {
+    localStorage.setItem(SCHLUESSEL, 'gesehen')
+    render(<Gluehbirne />)
+    expect(localStorage.getItem(SCHLUESSEL)).toBeNull()
+  })
+
+  it('löscht ihn auch dort, wo die Birne gar nicht erscheint', () => {
+    localStorage.setItem(SCHLUESSEL, 'gesehen')
+    vi.mocked(diesesGeraet).mockReturnValue({ userAgent: UA.androidChrome, maxTouchPoints: 5 })
+    render(<Gluehbirne />)
+    expect(localStorage.getItem(SCHLUESSEL)).toBeNull()
   })
 
   it('läuft weiter, wenn der Speicher gesperrt ist', async () => {
-    const lesen = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    const sperre = () => {
       throw new Error('gesperrt')
-    })
-    const schreiben = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('gesperrt')
-    })
+    }
+    const spione = [
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(sperre),
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(sperre),
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(sperre),
+    ]
     try {
       render(<Gluehbirne />)
-      expect(knopf().dataset.zustand).toBe('neu')
-      await userEvent.click(knopf())
-      await userEvent.click(knopf())
-      expect(knopf().dataset.zustand).toBe('gesehen')
+      await userEvent.click(zu())
+      expect(knopf()).toBeNull()
     } finally {
-      lesen.mockRestore()
-      schreiben.mockRestore()
+      for (const s of spione) s.mockRestore()
     }
   })
 })
@@ -142,21 +196,25 @@ describe('gluehbirne.css', () => {
     expect(block).toMatch(/animation:\s*none/)
   })
 
-  // Eingabe und Bahnhofsseiten nutzen dieselbe Birne an anderer Stelle: Die
-  // Lage kommt aus zwei Werten, die Blase richtet sich danach.
   it('liest die Lage aus --gluehbirne-oben und --gluehbirne-rechts', () => {
     expect(css).toMatch(/\.gluehbirne-knopf\s*\{[^}]*top:\s*var\(--gluehbirne-oben,\s*53px\)/)
     expect(css).toMatch(/\.gluehbirne-knopf\s*\{[^}]*right:\s*var\(--gluehbirne-rechts,\s*-7px\)/)
     expect(css).toMatch(/\.gluehbirne-blase\s*\{[^}]*top:\s*calc\(var\(--gluehbirne-oben,\s*53px\) \+ 54px\)/)
   })
 
-  it('unterstreicht den Link in der Blase, in Schriftfarbe', () => {
-    expect(css).toMatch(/\.gluehbirne-blase a\s*\{[^}]*color:\s*inherit/)
-    expect(css).toMatch(/\.gluehbirne-blase a\s*\{[^}]*text-decoration:\s*underline/)
+  // Die Bahnhofsseiten blenden die Birne per `hidden` aus, bis das Skript
+  // ein iOS-Gerät erkennt - `display: grid` darf das nicht überstimmen.
+  it('respektiert hidden an der Birne', () => {
+    expect(css).toMatch(/\.gluehbirne-knopf\[hidden\]\s*\{[^}]*display:\s*none/)
   })
 
-  it('wird im gesehenen Zustand 20 % kleiner', () => {
-    expect(css).toMatch(/\.gluehbirne-knopf svg\s*\{[^}]*width:\s*40px/)
-    expect(css).toMatch(/\[data-zustand='gesehen'\] svg\s*\{[^}]*width:\s*32px/)
+  it('zeigt den Link blau und unterstrichen (Julian, 14.12.2026)', () => {
+    expect(css).toMatch(/\.gluehbirne-link\s*\{[^}]*color:\s*#0b57d0/)
+    expect(css).toMatch(/\.gluehbirne-link\s*\{[^}]*text-decoration:\s*underline/)
+  })
+
+  it('gibt dem × mindestens 44 px Tippfläche', () => {
+    expect(css).toMatch(/\.gluehbirne-zu\s*\{[^}]*width:\s*44px/)
+    expect(css).toMatch(/\.gluehbirne-zu\s*\{[^}]*height:\s*44px/)
   })
 })

@@ -13,6 +13,7 @@ import {
 } from '../api/standorte'
 import { ebenenZahl, gleisEbenen } from '../schema/bandmodell'
 import { linienName, ortsangabe } from '../ort/anzeige'
+import { AppHinweisReise } from '../apphinweis/AppHinweisReise'
 
 /**
  * Gehzeit je Variante in Sekunden. `undefined` heisst: konnte nicht berechnet
@@ -333,6 +334,10 @@ export function Dashboard({
             Meldung ansehen
           </button>
         )}
+
+        {/* Hinweis auf die App nach der berechneten Reise - nur iPhone/iPad,
+            nicht in der App, einmal je Sitzung (Spec 2026-12-14). */}
+        <AppHinweisReise />
       </div>
 
       {/* Schwebt ueber dem Rollbereich, der Inhalt rollt darunter durch -

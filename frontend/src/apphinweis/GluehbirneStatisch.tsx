@@ -4,9 +4,10 @@ import { KNOPF_NAME } from './texte'
 
 /**
  * Die Glühbirne für die vorgerenderten Bahnhofsseiten (Julian, 06.12.2026):
- * nur Markup für renderToStaticMarkup, ohne Zustand. Antippbar macht sie
- * gluehbirne-seiten.js; ohne JavaScript bleibt die Blase zu. Die Lage setzt
- * bahnhofsseiten.css über --gluehbirne-oben und --gluehbirne-rechts.
+ * nur Markup für renderToStaticMarkup, ohne Zustand. Seit 14.12.2026 steht
+ * sie versteckt im HTML; gluehbirne-seiten.js zeigt sie nur auf iPhone und
+ * iPad und macht sie bedienbar. Ohne JavaScript bleibt alles verborgen. Die
+ * Lage setzt bahnhofsseiten.css über --gluehbirne-oben und --gluehbirne-rechts.
  */
 export function GluehbirneStatisch() {
   return (
@@ -18,6 +19,7 @@ export function GluehbirneStatisch() {
         aria-expanded="false"
         aria-controls="gluehbirne-blase"
         data-zustand="neu"
+        hidden
       >
         <GluehbirneSymbol />
       </button>
