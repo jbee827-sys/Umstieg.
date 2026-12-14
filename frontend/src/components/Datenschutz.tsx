@@ -354,10 +354,11 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
 
         <h2>Der Hinweis auf die App</h2>
         <p>
-          Auf iPhone und iPad zeigt die Webseite in der Eingabe unter dem „i“
-          und auf den Bahnhofsseiten über der Überschrift eine leuchtende
-          Glühbirne mit dem Hinweis auf unsere App, nach einer berechneten
-          Reise außerdem einen kurzen Hinweis in der Übersicht. Ob du ein
+          Auf iPhone und iPad zeigt die Webseite in anderen Browsern als
+          Safari in der Eingabe unter dem „i“ und auf den Bahnhofsseiten über
+          der Überschrift eine leuchtende Glühbirne mit dem Hinweis auf unsere
+          App, nach einer berechneten Reise – auch in Safari – außerdem einen
+          kurzen Hinweis in der Übersicht. Ob du ein
           iPhone oder iPad benutzt, liest die Webseite nur in deinem Browser
           aus der Kennung, die jeder Browser mitschickt; sie speichert und
           sendet das nicht. Schließt du einen Hinweis, legt dein Browser im{' '}

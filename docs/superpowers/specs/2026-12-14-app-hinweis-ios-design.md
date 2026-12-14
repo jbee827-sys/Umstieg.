@@ -24,9 +24,9 @@ machen. Messbar über App Store Connect, ohne eigenes Tracking.
      Blau mit mind. 4,5:1 auf beiden Paletten.
    - **iOS außer Safari** (Chrome, Firefox, In-App-Browser): Die Blase klappt
      beim ersten Laden **einer Sitzung** einmal von selbst auf.
-   - **Safari auf iOS**: keine automatische Blase, weil dort Apples Banner
-     (Punkt 3) erscheint – nie zwei Hinweise auf einmal. Die Glühbirne steht
-     still da und öffnet sich auf Tippen.
+   - **Safari auf iOS**: **keine Glühbirne**, weil dort Apples Banner
+     (Punkt 3) erscheint – nie zwei Hinweise auf einmal (Julian, 14.12.2026,
+     nach dem Test auf dem iPhone; zuerst stand sie dort still da).
    - **Schließen** (× in der Blase, 44 px; Esc; erneutes Tippen auf die
      Birne): Glühbirne **und** Blase verschwinden für den Rest der Sitzung,
      auf allen Seiten derselben Sitzung.

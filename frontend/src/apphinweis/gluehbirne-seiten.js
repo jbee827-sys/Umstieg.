@@ -2,10 +2,10 @@
 // seit 14.12.2026 Spec 2026-12-14, Weg C).
 //
 // Das Markup steht fertig und versteckt im HTML (GluehbirneStatisch.tsx);
-// dieses Skript zeigt es nur auf iPhone und iPad und macht es bedienbar -
-// dasselbe Verhalten wie Gluehbirne.tsx in der Eingabe:
-// - außerhalb von Safari klappt die Blase beim Laden auf (in Safari steht
-//   Apples eigenes Banner);
+// dieses Skript zeigt es nur auf iPhone und iPad außerhalb von Safari (dort
+// steht Apples eigenes Banner) und macht es bedienbar - dasselbe Verhalten
+// wie Gluehbirne.tsx in der Eingabe:
+// - die Blase klappt beim Laden auf;
 // - × , Esc oder Tippen auf die offene Birne lassen beides für die Sitzung
 //   verschwinden (sessionStorage `umstieg.appHinweis` = „geschlossen“,
 //   derselbe Eintrag wie in der Eingabe, siehe apphinweis/texte.ts);
@@ -33,8 +33,10 @@
   const ua = navigator.userAgent || ''
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1)
   if (!ios) return
+  // In Safari steht Apples Banner - dort keine Glühbirne (Julian, 14.12.2026).
   const safari =
     /Version\/[\d.]+.*Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua)
+  if (safari) return
 
   try {
     if (sessionStorage.getItem(SCHLUESSEL) === GESCHLOSSEN) return
@@ -67,5 +69,5 @@
   const zu = blase.querySelector('.gluehbirne-zu')
   if (zu) zu.addEventListener('click', schliesse)
   document.addEventListener('keydown', taste)
-  zeige(!safari)
+  zeige(true)
 })()

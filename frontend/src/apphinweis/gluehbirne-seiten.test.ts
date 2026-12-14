@@ -54,12 +54,13 @@ describe('gluehbirne-seiten.js', () => {
     expect(blase().querySelector('.gluehbirne-satz')?.textContent).toBe(HINWEIS)
   })
 
-  it('lässt die Blase in Safari zu und öffnet sie auf Tippen', () => {
+  // Julian, 14.12.2026: In Safari steht Apples Banner - keine Glühbirne dazu.
+  it('bleibt in Safari versteckt, auf iPhone und iPad', () => {
     seite(UA.iphoneSafari)
-    expect(knopf().hidden).toBe(false)
+    expect(knopf().hidden).toBe(true)
     expect(blase().hidden).toBe(true)
-    knopf().click()
-    expect(blase().hidden).toBe(false)
+    seite(UA.ipadAlsMac, 5)
+    expect(knopf().hidden).toBe(true)
   })
 
   it('lässt mit dem × Birne und Blase verschwinden und merkt es sich für die Sitzung', () => {
@@ -115,9 +116,10 @@ describe('gluehbirne-seiten.js', () => {
     for (const touch of [0, 5]) {
       sessionStorage.clear()
       seite(ua, touch)
-      const ios = istIosGeraet({ userAgent: ua, maxTouchPoints: touch })
-      expect(knopf().hidden).toBe(!ios)
-      if (ios) expect(blase().hidden).toBe(istSafariAufIos({ userAgent: ua, maxTouchPoints: touch }))
+      const g = { userAgent: ua, maxTouchPoints: touch }
+      const sichtbar = istIosGeraet(g) && !istSafariAufIos(g)
+      expect(knopf().hidden).toBe(!sichtbar)
+      expect(blase().hidden).toBe(!sichtbar)
     }
   })
 

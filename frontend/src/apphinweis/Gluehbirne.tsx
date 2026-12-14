@@ -11,10 +11,10 @@ import './gluehbirne.css'
  * (Entwurf vom 06.12.2026, Design-Leinwand „Umstieg – App-Store-Glühbirne“).
  *
  * Seit 14.12.2026 (Spec 2026-12-14, Weg C, Julian):
- * - Nur auf iPhone und iPad (zielgeraet.ts), nicht in der App selbst.
- * - Außerhalb von Safari klappt die Blase beim Laden einmal von selbst auf.
- *   In Safari nicht: Dort zeigt iOS Apples eigenes Banner (index.html,
- *   `apple-itunes-app`) - nie zwei Hinweise auf einmal.
+ * - Nur auf iPhone und iPad außerhalb von Safari (zielgeraet.ts), nicht in
+ *   der App selbst. In Safari zeigt iOS Apples eigenes Banner (index.html,
+ *   `apple-itunes-app`) - dort gar keine Glühbirne (Julian, 14.12.2026).
+ * - Die Blase klappt beim Laden einmal von selbst auf.
  * - Schließen (×, Esc oder erneutes Tippen auf die Birne) lässt Birne und
  *   Blase für den Rest der Sitzung verschwinden: `sessionStorage`
  *   „geschlossen“ (Datenschutzerklärung, „Der Hinweis auf die App“). Vorher
@@ -52,9 +52,9 @@ function loescheAltenEintrag(): void {
 export function Gluehbirne() {
   const [geraet] = useState(diesesGeraet)
   const [geschlossen, setGeschlossen] = useState(schonGeschlossen)
-  const [offen, setOffen] = useState(() => !istSafariAufIos(geraet))
+  const [offen, setOffen] = useState(true)
   const blasenId = useId()
-  const sichtbar = !istApp() && istIosGeraet(geraet) && !geschlossen
+  const sichtbar = !istApp() && istIosGeraet(geraet) && !istSafariAufIos(geraet) && !geschlossen
 
   useEffect(loescheAltenEintrag, [])
 

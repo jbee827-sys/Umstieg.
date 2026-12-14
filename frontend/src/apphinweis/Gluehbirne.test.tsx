@@ -14,9 +14,9 @@ import { HINWEIS, appStoreLink } from './texte'
  * Hinweis auf die App in der Eingabe: eine Glühbirne unter dem „i“
  * (Entwurf vom 06.12.2026). Seit 14.12.2026 (Spec 2026-12-14, Weg C, Julian):
  *
- * - nur auf iPhone und iPad, nicht in der App selbst;
- * - außerhalb von Safari klappt die Blase zu Beginn der Sitzung einmal von
- *   selbst auf (in Safari steht Apples Banner);
+ * - nur auf iPhone und iPad außerhalb von Safari (dort steht Apples Banner),
+ *   nicht in der App selbst;
+ * - die Blase klappt zu Beginn der Sitzung einmal von selbst auf;
  * - der Link steht sichtbar unter dem Satz;
  * - Schließen lässt Birne und Blase für die Sitzung verschwinden
  *   (`sessionStorage`).
@@ -60,8 +60,12 @@ describe('Gluehbirne - wer sie sieht', () => {
     expect(knopf()).toBeNull()
   })
 
-  it('erscheint auf dem iPad, das sich als Mac meldet', () => {
-    auf(UA.ipadAlsMac)
+  it.each([
+    ['Firefox', UA.iphoneFirefox],
+    ['der Google-App', UA.iphoneGoogleApp],
+    ['Instagram', UA.iphoneInstagram],
+  ])('erscheint auf dem iPhone in %s', (_name, ua) => {
+    auf(ua)
     render(<Gluehbirne />)
     expect(knopf()).not.toBeNull()
   })
@@ -126,22 +130,17 @@ describe('Gluehbirne - außerhalb von Safari', () => {
   })
 })
 
+// Julian, 14.12.2026: In Safari zeigt iOS Apples Banner - dann keine
+// Glühbirne zusätzlich.
 describe('Gluehbirne - in Safari', () => {
-  beforeEach(() => auf(UA.iphoneSafari))
-
-  it('steht still da, die Blase bleibt zu (dort zeigt iOS Apples Banner)', () => {
+  it.each([
+    ['auf dem iPhone', UA.iphoneSafari],
+    ['auf dem iPad', UA.ipadAlsMac],
+  ])('erscheint nicht %s (dort steht Apples Banner)', (_name, ua) => {
+    auf(ua)
     render(<Gluehbirne />)
-    expect(knopf()!.getAttribute('aria-expanded')).toBe('false')
-    expect(satz()).toBeNull()
-  })
-
-  it('öffnet beim Tippen und verschwindet beim zweiten Tippen ganz', async () => {
-    render(<Gluehbirne />)
-    await userEvent.click(knopf()!)
-    expect(satz()?.textContent).toBe(HINWEIS)
-    await userEvent.click(knopf()!)
     expect(knopf()).toBeNull()
-    expect(sessionStorage.getItem(SCHLUESSEL)).toBe('geschlossen')
+    expect(satz()).toBeNull()
   })
 })
 
