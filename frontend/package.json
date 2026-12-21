@@ -32,7 +32,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^8.7.1",
     "@resvg/resvg-js": "2.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -42,10 +42,10 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^29.1.1",
-    "oxlint": "^1.97.0",
-    "tsx": "^4.23.15",
+    "oxlint": "^1.98.0",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.2",
-    "vite": "^8.2.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
