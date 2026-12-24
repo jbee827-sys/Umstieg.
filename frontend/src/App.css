@@ -45,7 +45,15 @@
 .app-navigation {
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  /*
+   * Nur senkrecht kappen, und mit `clip` statt `hidden` (23.12.2026): Die
+   * Leiste reicht seitlich ueber die Spalte hinaus bis an den Bildrand
+   * (`.navileiste`). `hidden` schnitte sie auf die Spaltenbreite zurueck und
+   * liesse sich mit `visible` nicht kombinieren. Seitlich kappt `html`.
+   * Gilt ebenso fuer `.app-dashboard` und `.app-eingabe`.
+   */
+  overflow-x: visible;
+  overflow-y: clip;
 }
 
 /*
@@ -65,7 +73,8 @@
 .app-dashboard {
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
 }
 /* Rollbereich und schwebender Knopf - die Bezugsflaeche des Knopfs. */
 .dashboard-flaeche {
@@ -1449,10 +1458,31 @@
 /* Untere Navigationsleiste. sticky statt fixed: Der Inhalt darueber soll
    scrollen, die Leiste aber nie ueber dem letzten Element kleben. */
 .navileiste {
+  /* Breiteste Knopfgruppe - vier Knoepfe ueber 1400 px waeren keine Leiste mehr. */
+  --leiste-gruppe: 560px;
   position: sticky;
   bottom: 0;
   display: flex;
   gap: 4px;
+  /*
+   * Die Leiste gehoert dem Bildschirm, nicht der Seite (23.12.2026).
+   *
+   * Sie steht als letztes Kind in der Spalte jeder Seite, und die Spalten
+   * sind verschieden breit: die Eingabe ab 700 px bis 1280 px, alle anderen
+   * 430 px. Auf dem iPad sprang die Leiste deshalb bei jedem Seitenwechsel
+   * zwischen 1240 und 390 px - und weil sie als `view-transition-name`
+   * stillstehen soll, zog der Uebergang den Sprung als Groessenanimation
+   * sichtbar nach. Derselbe Fehlertyp wie am 03.09.2026 (die Leiste sass an
+   * drei Hoehen): Ihre Lage hing an der Seite, in der sie steckt.
+   *
+   * Jetzt reicht sie immer ueber das ganze Sichtfeld - `50% - 50vw` hebt
+   * die Mitte der Spalte gegen die Mitte des Bildschirms auf - und die
+   * Knopfgruppe steht mittig, hoechstens `--leiste-gruppe` breit. Breite und
+   * Lage haengen damit an keiner Seite mehr. Seitenregeln fuer `.navileiste`
+   * gibt es nicht; `leiste-css.test.ts` haelt das fest.
+   */
+  align-self: stretch;
+  margin-inline: calc(50% - 50vw);
   /*
    * `auto`, nicht `24px`. Die Leiste ist das letzte Kind der Spalte `.app`;
    * `sticky` haelt sie nur dann unten, wenn es ueberhaupt etwas zu rollen
@@ -1463,7 +1493,10 @@
    * beim Rollen langer Seiten weiter am unteren Rand.
    */
   margin-top: auto;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  /* Seitlich die Kamerakerbe eines Handys quer, unten der Home-Balken. */
+  padding: 8px max(calc(8px + env(safe-area-inset-right)), calc((100vw - var(--leiste-gruppe)) / 2))
+    calc(8px + env(safe-area-inset-bottom))
+    max(calc(8px + env(safe-area-inset-left)), calc((100vw - var(--leiste-gruppe)) / 2));
   background: var(--color-bg);
   border-top: 1px solid var(--color-neutral-300);
   /*
@@ -2831,7 +2864,8 @@
 .app-eingabe {
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
 }
 .eingabe-flaeche {
   position: relative;
@@ -3050,10 +3084,6 @@
     grid-area: knopf;
     position: static;
   }
-  /* Vier Knoepfe ueber 1400 px waeren keine Leiste mehr. */
-  .app-eingabe .navileiste {
-    padding-inline: max(8px, calc((100% - 560px) / 2));
-  }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
@@ -3087,6 +3117,21 @@
 }
 .quelle-weg {
   view-transition-name: quelle-weg;
+}
+/*
+ * Stillstehen kann nur, was auf jeder Seite gleich gross ist und gleich
+ * liegt - sonst zieht der Uebergang den Unterschied als Groessenanimation
+ * nach (die Leiste bis zum 23.12.2026). Leiste und Stoermeldung haengen am
+ * Sichtfeld. Das Echtzeit-Banner steht oben in der Spalte, und die ist im
+ * breiten Layout auf der Eingabe 1240 px breit, sonst 390 px: Dort gehoert
+ * es zur Seite und blendet mit ihr ueber. In der Telefonspalte ist es auf
+ * jeder Seite gleich breit und steht still. Dieselbe Abfrage wie
+ * `BREIT_ABFRAGE`.
+ */
+@media (min-width: 700px) and (min-height: 600px) {
+  .quelle-weg {
+    view-transition-name: none;
+  }
 }
 ::view-transition-old(root) {
   animation-duration: var(--dauer-normal);

@@ -387,6 +387,14 @@
 html {
   height: 100%;
   font-size: 112.5%;
+  /*
+   * Die Navileiste reicht mit `100vw` bis an den Bildrand. Wo der Browser
+   * eine feste Rollleiste zeigt (Windows), ist `100vw` um deren Breite
+   * groesser als die Seite - ohne Kappen liesse sich die Seite dann
+   * waagerecht rollen. `clip` statt `hidden`: Es entsteht kein
+   * Rollbehaelter, `position: sticky` der Leiste bleibt am Sichtfeld.
+   */
+  overflow-x: clip;
 }
 
 body {

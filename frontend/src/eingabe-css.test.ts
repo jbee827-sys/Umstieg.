@@ -14,7 +14,8 @@ describe('App.css: die Eingabe', () => {
   it('haelt die Spalte auf Sichtfeldhoehe', () => {
     const spalte = deklarationenVon(css, '.app-eingabe')
     expect(spalte).toContain('height: 100dvh')
-    expect(spalte).toContain('overflow: hidden')
+    // Senkrecht gekappt, seitlich offen fuer die Leiste (leiste-css.test.ts).
+    expect(spalte).toContain('overflow-y: clip')
   })
 
   it('laesst den Rollbereich rollen und schrumpfen', () => {

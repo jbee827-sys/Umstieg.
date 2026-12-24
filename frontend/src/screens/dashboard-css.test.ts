@@ -42,7 +42,8 @@ describe('App.css: die Übersicht rollt nur innen', () => {
   it('haelt die Spalte auf Sichtfeldhoehe', () => {
     const spalte = blockFuer('.app-dashboard')
     expect(spalte).toContain('height: 100dvh')
-    expect(spalte).toContain('overflow: hidden')
+    // Senkrecht gekappt, seitlich offen fuer die Leiste (leiste-css.test.ts).
+    expect(spalte).toContain('overflow-y: clip')
   })
 
   it('laesst allein den Rollbereich rollen und schrumpfen', () => {
