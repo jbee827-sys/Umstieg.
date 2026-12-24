@@ -106,7 +106,11 @@ describe('App.css: die Uebersicht im breiten Rahmen', () => {
   })
 
   it('laesst „Navigation starten“ ueber der rechten Spalte schweben', () => {
-    expect(deklarationenVon(breit, '.dashboard-flaeche > .knopf-schwebend')).toContain('left: calc(50% + 20px)')
+    const knopf = deklarationenVon(breit, '.dashboard-flaeche > .knopf-schwebend')
+    expect(knopf).toContain('left: calc(50% + 20px)')
+    // Messung 24.12.2026: Mit der `width: 100%` von `.knopf-primaer` war der
+    // Knopf 1240 px breit und ragte rechts 577 px aus der Seite.
+    expect(knopf).toContain('width: auto')
   })
 
   it('behaelt das Polster, damit der Knopf nichts verdeckt', () => {

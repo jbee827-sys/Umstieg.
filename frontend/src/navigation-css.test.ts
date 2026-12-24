@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { bloeckeAb, cssVon, deklarationenVon } from './testhilfen/css'
-import { BREIT_ABFRAGE } from './aufbau/breite'
 
 /**
  * Die Wegseite im Rahmen (Spec 2026-12-24). In der Telefonspalte ist die
@@ -10,7 +9,10 @@ import { BREIT_ABFRAGE } from './aufbau/breite'
  * Hoehe, statt sich mit der Schritt-Box zu teilen.
  */
 const css = cssVon('App.css')
-const breit = bloeckeAb(css, `@media ${BREIT_ABFRAGE}`).join(' ')
+// Nebeneinander erst ab 900 px wie die drei Spalten der Eingabe: Auf einem
+// iPad 11" hochkant (834 px) blieben dem Bild neben der Schritt-Box nur
+// 362 px - schmaler als am Handy (Messung 24.12.2026).
+const breit = bloeckeAb(css, '@media (min-width: 900px) and (min-height: 600px)').join(' ')
 
 describe('App.css: die Weg-Flaeche', () => {
   it('ist in der Telefonspalte eine dehnbare Spalte mit 18 px Abstand', () => {

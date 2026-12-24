@@ -74,6 +74,8 @@ describe('Rahmen: Angekommen', () => {
     const d = deklarationenVon(app, '.angekommen-flaeche')
     expect(d).toContain('margin-inline: calc(50% - 50vw)')
     const polster = d.find((z) => z.startsWith('padding:')) ?? ''
-    expect(polster).toContain('max(20px, calc((100vw - var(--inhalt-lesbar)) / 2))')
+    // `100%` ist die lesbare Spalte selbst - so steht der Text auch am Handy
+    // quer buendig mit ihr (dort 390 px, nicht 560).
+    expect(polster).toContain('max(20px, calc((100vw - 100%) / 2))')
   })
 })
