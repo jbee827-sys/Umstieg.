@@ -104,3 +104,26 @@ breiten Layout) entfällt, das Banner steht beim Wechsel wieder still.
   linken Spalte bekommt es mehr Höhe; das ist gewollt.
 - Tests, die Seiten über `main.app-…` finden, bleiben gültig (Klassen
   bleiben, `app-meldungen` und `app-angekommen` kommen dazu).
+
+## 8. Umgesetzt (24.12.2026) – Abweichungen nach Messung und Sichtprüfung
+
+- **Weg nebeneinander erst ab 900 px** (wie die drei Spalten der Eingabe):
+  Auf einem iPad 11" hochkant (834 px) blieben dem Bild neben der
+  Schritt-Box nur 362 px.
+- **Schritt oben, nicht unten bündig:** Unten stand er rechts unten, das
+  aktive Band links oben – der Blick sprang diagonal. Er rückt um
+  `ANKER_H` (56 px) ein und steht damit auf Höhe des aktiven Bandes; neben
+  der Karte des Haltestellenpfads nicht.
+- **Im festen Band schrumpft nur das Bild** (`.schema-bandkopf`,
+  `.schema-bandfuss` mit `flex: none`): Im breiteren Schema wurde die rote
+  Fußzeile sonst abgeschnitten.
+- **„Navigation starten“ breit `width: auto`:** Mit den 100 % von
+  `.knopf-primaer` war er 1240 px breit und ragte 577 px aus der Seite.
+- **Text der grünen Fläche** bündig mit der lesbaren Spalte über
+  `(100vw - 100%) / 2` statt über das Token – so stimmt er auch am Handy quer.
+
+Gemessen (Headless-Chrome, echtes CSS, sechs Größen): Rahmen und Leiste auf
+allen fünf Seiten je Größe gleich, Leiste 0 px zum Unterrand, kein
+waagerechtes Rollen. Sichtprüfung mit der Beispielreise Berlin Hbf 14 → 6 auf
+1366 × 1024, 1180 × 820, 1024 × 1366, 834 × 1194 und in der Telefonspalte.
+Am echten iPad noch nicht gesehen.

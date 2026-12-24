@@ -38,43 +38,43 @@
 **Interfaces:**
 - Produces: `export type Seite`, `export function Seitenrahmen(props: SeitenrahmenProps): JSX.Element` mit `seite`, `oben?`, `leiste`, `lesbar?`, `children`; Klasse `bildschirm-lesbar`.
 
-- [ ] **Step 1:** Tests schreiben – `Seitenrahmen.test.tsx`: `main` hat Klassen `app app-dashboard` und `data-seite="dashboard"`; Kinder in Reihenfolge oben, Inhalt, Leiste; mit `lesbar` steckt der Inhalt (nicht oben, nicht Leiste) in `.bildschirm-lesbar`. `rahmen-breite-css.test.ts`: die drei Tokens in `index.css`; `.app` enthält `max-width: var(--rahmen-schmal)`; im BREIT-Block `.app` mit `max-width: var(--rahmen-breit)`; kein `max-width` für `.app-eingabe`/`-dashboard`/`-navigation` irgendwo; `.navileiste` enthält `--leiste-gruppe: var(--inhalt-lesbar)`; keine `view-transition-name: none`. In `leiste-css.test.ts` die Erwartung `--leiste-gruppe: 560px` und den Banner-Block entsprechend ersetzen, in `eingabe-css.test.ts` die 1280-Erwartung auf `.app`/Token umstellen.
-- [ ] **Step 2:** `npx vitest run src/aufbau/Seitenrahmen.test.tsx src/rahmen-breite-css.test.ts src/leiste-css.test.ts src/eingabe-css.test.ts` → FAIL.
-- [ ] **Step 3:** Implementieren: Tokens, CSS-Änderungen, `Seitenrahmen`; in `App.tsx` `const leiste = <Navileiste … />` einmal, jede Seite `<Seitenrahmen seite=… oben={meldung} leiste={leiste} [lesbar]>`. `.bildschirm-lesbar { display:flex; flex-direction:column; gap:18px; width:100%; max-width:var(--inhalt-lesbar); margin-inline:auto }`.
-- [ ] **Step 4:** Gezielte Tests → PASS; danach `App.test.tsx`, `Kopf.test.tsx`, `Navileiste.test.tsx` → PASS.
-- [ ] **Step 5:** Commit `feat(frontend): ein Rahmen fuer alle Seiten (Bildschirm, Breiten-Tokens)`.
+- [x] **Step 1:** Tests schreiben – `Seitenrahmen.test.tsx`: `main` hat Klassen `app app-dashboard` und `data-seite="dashboard"`; Kinder in Reihenfolge oben, Inhalt, Leiste; mit `lesbar` steckt der Inhalt (nicht oben, nicht Leiste) in `.bildschirm-lesbar`. `rahmen-breite-css.test.ts`: die drei Tokens in `index.css`; `.app` enthält `max-width: var(--rahmen-schmal)`; im BREIT-Block `.app` mit `max-width: var(--rahmen-breit)`; kein `max-width` für `.app-eingabe`/`-dashboard`/`-navigation` irgendwo; `.navileiste` enthält `--leiste-gruppe: var(--inhalt-lesbar)`; keine `view-transition-name: none`. In `leiste-css.test.ts` die Erwartung `--leiste-gruppe: 560px` und den Banner-Block entsprechend ersetzen, in `eingabe-css.test.ts` die 1280-Erwartung auf `.app`/Token umstellen.
+- [x] **Step 2:** `npx vitest run src/aufbau/Seitenrahmen.test.tsx src/rahmen-breite-css.test.ts src/leiste-css.test.ts src/eingabe-css.test.ts` → FAIL.
+- [x] **Step 3:** Implementieren: Tokens, CSS-Änderungen, `Seitenrahmen`; in `App.tsx` `const leiste = <Navileiste … />` einmal, jede Seite `<Seitenrahmen seite=… oben={meldung} leiste={leiste} [lesbar]>`. `.bildschirm-lesbar { display:flex; flex-direction:column; gap:18px; width:100%; max-width:var(--inhalt-lesbar); margin-inline:auto }`.
+- [x] **Step 4:** Gezielte Tests → PASS; danach `App.test.tsx`, `Kopf.test.tsx`, `Navileiste.test.tsx` → PASS.
+- [x] **Step 5:** Commit `feat(frontend): ein Rahmen fuer alle Seiten (Bildschirm, Breiten-Tokens)`.
 
 ### Task 2: Übersicht zweispaltig
 
 **Files:** Modify `frontend/src/screens/Dashboard.tsx` (zwei Hüllen im Rollbereich), `frontend/src/App.css`; Test `frontend/src/screens/dashboard-css.test.ts`, `frontend/src/screens/Dashboard.test.tsx`
 
-- [ ] **Step 1:** Tests: `Dashboard.test.tsx` – `.dashboard-spalte.lage` enthält die Überschrift (Bahnhofsname) und die Ampel, `.dashboard-spalte.wahl` enthält die Gruppe „Routenvariante“. `dashboard-css.test.ts` – `.dashboard-spalte` ist `display: flex`, `flex-direction: column`, `gap: 18px`; im BREIT-Block `.dashboard-rollbereich` mit `display: grid`, `grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)`, `column-gap: 40px`, `align-items: start`, und `.dashboard-flaeche > .knopf-schwebend` mit `left: calc(50% + 20px)`; `padding-bottom` des Rollbereichs (76px) bleibt.
-- [ ] **Step 2:** Tests → FAIL.
-- [ ] **Step 3:** Hüllen `<div className="dashboard-spalte lage">` (routen-kopf, Ampel, dashboard-bloecke) und `<div className="dashboard-spalte wahl">` (Rest bis `AppHinweisReise`); CSS.
-- [ ] **Step 4:** Tests → PASS.
-- [ ] **Step 5:** Commit `feat(frontend): Uebersicht im breiten Layout zweispaltig`.
+- [x] **Step 1:** Tests: `Dashboard.test.tsx` – `.dashboard-spalte.lage` enthält die Überschrift (Bahnhofsname) und die Ampel, `.dashboard-spalte.wahl` enthält die Gruppe „Routenvariante“. `dashboard-css.test.ts` – `.dashboard-spalte` ist `display: flex`, `flex-direction: column`, `gap: 18px`; im BREIT-Block `.dashboard-rollbereich` mit `display: grid`, `grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)`, `column-gap: 40px`, `align-items: start`, und `.dashboard-flaeche > .knopf-schwebend` mit `left: calc(50% + 20px)`; `padding-bottom` des Rollbereichs (76px) bleibt.
+- [x] **Step 2:** Tests → FAIL.
+- [x] **Step 3:** Hüllen `<div className="dashboard-spalte lage">` (routen-kopf, Ampel, dashboard-bloecke) und `<div className="dashboard-spalte wahl">` (Rest bis `AppHinweisReise`); CSS.
+- [x] **Step 4:** Tests → PASS.
+- [x] **Step 5:** Commit `feat(frontend): Uebersicht im breiten Layout zweispaltig`.
 
 ### Task 3: Weg zweispaltig
 
 **Files:** Modify `frontend/src/screens/Navigation.tsx` (Hülle `weg-flaeche` statt Fragment), `frontend/src/App.css`; Test `frontend/src/navigation-css.test.ts` (neu), `frontend/src/screens/Navigation.test.tsx`
 
-- [ ] **Step 1:** Tests: `Navigation.test.tsx` – `.weg-flaeche` enthält Schema-Bereich und `section.schrittsheet`. `navigation-css.test.ts` – `.weg-flaeche` `display: flex`, `flex-direction: column`, `flex: 1 1 auto`, `min-height: 0`, `gap: 18px`; BREIT: `.weg-flaeche` `display: grid`, `grid-template-columns: minmax(0, 1fr) minmax(340px, 400px)`, `grid-template-rows: minmax(0, 1fr)`, `column-gap: 32px`; `.weg-flaeche > .schrittsheet` `align-self: end`, `max-height: 100%`, `overflow-y: auto`.
-- [ ] **Step 2:** Tests → FAIL.
-- [ ] **Step 3:** Umsetzen.
-- [ ] **Step 4:** Tests → PASS, `Ebenenschema.test.tsx` → PASS.
-- [ ] **Step 5:** Commit `feat(frontend): Weg im breiten Layout mit Bild und Schritt nebeneinander`.
+- [x] **Step 1:** Tests: `Navigation.test.tsx` – `.weg-flaeche` enthält Schema-Bereich und `section.schrittsheet`. `navigation-css.test.ts` – `.weg-flaeche` `display: flex`, `flex-direction: column`, `flex: 1 1 auto`, `min-height: 0`, `gap: 18px`; BREIT: `.weg-flaeche` `display: grid`, `grid-template-columns: minmax(0, 1fr) minmax(340px, 400px)`, `grid-template-rows: minmax(0, 1fr)`, `column-gap: 32px`; `.weg-flaeche > .schrittsheet` `align-self: end`, `max-height: 100%`, `overflow-y: auto`.
+- [x] **Step 2:** Tests → FAIL.
+- [x] **Step 3:** Umsetzen.
+- [x] **Step 4:** Tests → PASS, `Ebenenschema.test.tsx` → PASS.
+- [x] **Step 5:** Commit `feat(frontend): Weg im breiten Layout mit Bild und Schritt nebeneinander`.
 
 ### Task 4: Meldungen und Angekommen in der lesbaren Spalte
 
 **Files:** Modify `frontend/src/App.tsx` (`lesbar` an beiden), `frontend/src/App.css` (`.angekommen-flaeche`); Test `frontend/src/rahmen-breite-css.test.ts`
 
-- [ ] **Step 1:** Test: `.angekommen-flaeche` enthält `margin-inline: calc(50% - 50vw)` und ein `padding`, das `calc((100vw - var(--inhalt-lesbar)) / 2)` enthält; App-Test: auf „angekommen“ liegt `.angekommen-flaeche` in `.bildschirm-lesbar`.
-- [ ] **Step 2:** → FAIL. **Step 3:** umsetzen. **Step 4:** → PASS.
-- [ ] **Step 5:** Commit `feat(frontend): kurze Seiten in der lesbaren Spalte, Angekommen bis an den Rand`.
+- [x] **Step 1:** Test: `.angekommen-flaeche` enthält `margin-inline: calc(50% - 50vw)` und ein `padding`, das `calc((100vw - var(--inhalt-lesbar)) / 2)` enthält; App-Test: auf „angekommen“ liegt `.angekommen-flaeche` in `.bildschirm-lesbar`.
+- [x] **Step 2:** → FAIL. **Step 3:** umsetzen. **Step 4:** → PASS.
+- [x] **Step 5:** Commit `feat(frontend): kurze Seiten in der lesbaren Spalte, Angekommen bis an den Rand`.
 
 ### Task 5: Messen, Suite, Doku
 
-- [ ] **Step 1:** Messseite `frontend/.entwurf/leiste/messen.html` um alle fünf Seitenklassen und die Hüllen erweitern; Größen aus Spec §6; Ergebnis: `main`-Lage/-Breite je Größe auf allen Seiten gleich, Leiste gleich, `waagerecht` 0, zwei Spalten nur ab breit, Leiste 0 px zum Unterrand auf kurzer Seite.
-- [ ] **Step 2:** `npm test`, `npm run lint`, `npm run build` in `frontend/` → grün.
-- [ ] **Step 3:** `design/DESIGN.md` Abschnitt Layout um Rahmen und Tokens ergänzen; Stand in `E:\Claude-code\Readme-intern.md`.
-- [ ] **Step 4:** Commit `docs: einheitlicher Rahmen in DESIGN.md`.
+- [x] **Step 1:** Messseite `frontend/.entwurf/leiste/messen.html` um alle fünf Seitenklassen und die Hüllen erweitern; Größen aus Spec §6; Ergebnis: `main`-Lage/-Breite je Größe auf allen Seiten gleich, Leiste gleich, `waagerecht` 0, zwei Spalten nur ab breit, Leiste 0 px zum Unterrand auf kurzer Seite.
+- [x] **Step 2:** `npm test`, `npm run lint`, `npm run build` in `frontend/` → grün.
+- [x] **Step 3:** `design/DESIGN.md` Abschnitt Layout um Rahmen und Tokens ergänzen; Stand in `E:\Claude-code\Readme-intern.md`.
+- [x] **Step 4:** Commit `docs: einheitlicher Rahmen in DESIGN.md`.

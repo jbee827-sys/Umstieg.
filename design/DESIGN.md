@@ -251,6 +251,25 @@ auch seine Bahnsteige und Wegstücke mit runden Enden (`stroke-linecap: round`).
 Mobil zuerst, eine Spalte, Inhalt auf 430 px begrenzt, dazu ein eigenes
 iPad-Layout (eine gestreckte Telefonspalte auf großem Schirm ist zu wenig).
 
+**Ein Rahmen für alle Seiten** (seit 24.12.2026, Spec
+`docs/superpowers/specs/2026-12-24-einheitlicher-rahmen-design.md`): Jede
+Seite steht im selben Rahmen (`Seitenrahmen` in `frontend/src/aufbau/`) –
+in der Telefonspalte `--rahmen-schmal` (430 px), ab „breit“ (mindestens
+700 × 600 px) `--rahmen-breit` (1280 px). Keine Seite setzt eine eigene
+Breite. Was über Seiten hinweg stehen bleibt, hängt am Rahmen oder am
+Sichtfeld, nie an einer Seite: Die Leiste reicht über das ganze Sichtfeld,
+ihre Knopfgruppe ist höchstens `--inhalt-lesbar` (560 px) breit und steht
+mittig.
+
+Im Rahmen ordnet sich der Inhalt je Seite an, gedehnt wird er nicht:
+
+| Seite | ab „breit“ |
+|---|---|
+| Eingabe | Formular über den Tafeln, ab 900 px drei Spalten |
+| Übersicht | zwei Spalten: links Lage (Bahnhof, Ampel, Gleise), rechts Wahl (Standort, Route, Hinweise); „Navigation starten“ über der rechten |
+| Weg | ab 900 px Bild links über die volle Höhe, Schritt rechts (340–400 px) auf Höhe des aktiven Bandes |
+| Meldungen, Angekommen | eine lesbare Spalte (`--inhalt-lesbar`), mittig; die grüne Fläche von „Angekommen“ bis an den Bildschirmrand |
+
 Kein Element überlappt ein anderes. Volle Höhe über `100dvh`, nie `100vh`.
 Kein waagerechtes Scrollen, unter keinen Umständen.
 
