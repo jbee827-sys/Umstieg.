@@ -1633,6 +1633,8 @@
   background: var(--color-neutral-100);
 }
 .schema-bandkopf {
+  /* Schrumpfen darf im festen Band nur das Bild (24.12.2026). */
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -1683,6 +1685,9 @@
 }
 /* accent-700 statt accent: dunkel genug für 12 px auf hellem Grund. */
 .schema-bandfuss {
+  /* Nicht schrumpfen: Im breiten Schema wollte das Bild hoeher werden, und
+     die Fusszeile wurde unten abgeschnitten (Sichtpruefung 24.12.2026). */
+  flex: none;
   margin: 6px 0 0;
   font-size: 0.667rem;
   font-weight: 700;
@@ -3160,7 +3165,8 @@
    * Der Weg im breiten Rahmen: das Bild links ueber die volle Hoehe, der
    * Schritt rechts. In der Telefonspalte teilen sich beide die Hoehe, und
    * das Bild nimmt nur, was die Schritt-Box uebrig laesst. Die Schritt-Box
-   * steht unten - dort, wo sie auch am Handy steht und wo der Daumen ist.
+   * steht oben, auf Hoehe des aktiven Bandes: unten buendig sprang der Blick
+   * diagonal von links oben nach rechts unten (Sichtpruefung 24.12.2026).
    * Klappt sie die Karte auf, rollt sie in sich, statt die Seite zu
    * verlaengern (die Seite rollt nicht). Erst ab 900 px wie die drei
    * Spalten der Eingabe: Auf einem iPad 11" hochkant (834 px) blieben dem
@@ -3173,9 +3179,14 @@
     column-gap: 32px;
   }
   .weg-flaeche > .schrittsheet {
-    align-self: end;
+    align-self: start;
     max-height: 100%;
     overflow-y: auto;
+  }
+  /* Buendig mit dem aktiven Band: Das Ebenenschema haelt oben ANKER_H frei
+     (schema/masse.ts, 56 px), die Karte des Haltestellenpfads nicht. */
+  .weg-flaeche > .schema-bereich:not(.haltestellen-bild) + .schrittsheet {
+    margin-top: 56px;
   }
   /* Rechts nur in den Spaltenabstand: Mit den -20 px des Handys ragte die
      Rollleiste 2 px in die Ankunftstafel (Sichtpruefung 11.10.2026). */
