@@ -76,7 +76,9 @@ export function Navigation({
     </Suspense>
   )
   return (
-    <>
+    // Bild und Schritt in einer Flaeche (Spec 2026-12-24): in der
+    // Telefonspalte untereinander, im breiten Rahmen nebeneinander.
+    <div className="weg-flaeche">
       {halt ? (
         <section className="schema-bereich haltestellen-bild">
           {mitKarte ? (
@@ -118,6 +120,6 @@ export function Navigation({
           </>
         }
       />
-    </>
+    </div>
   )
 }

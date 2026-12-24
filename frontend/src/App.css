@@ -1458,6 +1458,16 @@
   min-height: 0;
   margin: 0;
 }
+/* Bild und Schritt-Box zusammen (Spec 2026-12-24) - der dehnbare Teil der
+   Seite. Darin dehnt sich das Bild, die Schritt-Box bleibt fest; der
+   Abstand ist der, den vorher `.app` zwischen beiden setzte. */
+.weg-flaeche {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 18px;
+}
 
 .schema-flaeche {
   width: 100%;
@@ -3131,6 +3141,25 @@
      ihrer Kante (halbe Breite plus halber Spaltenabstand). */
   .dashboard-flaeche > .knopf-schwebend {
     left: calc(50% + 20px);
+  }
+  /*
+   * Der Weg im breiten Rahmen: das Bild links ueber die volle Hoehe, der
+   * Schritt rechts. In der Telefonspalte teilen sich beide die Hoehe, und
+   * das Bild nimmt nur, was die Schritt-Box uebrig laesst. Die Schritt-Box
+   * steht unten - dort, wo sie auch am Handy steht und wo der Daumen ist.
+   * Klappt sie die Karte auf, rollt sie in sich, statt die Seite zu
+   * verlaengern (die Seite rollt nicht).
+   */
+  .weg-flaeche {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  .weg-flaeche > .schrittsheet {
+    align-self: end;
+    max-height: 100%;
+    overflow-y: auto;
   }
 }
 
