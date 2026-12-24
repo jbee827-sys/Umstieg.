@@ -1,7 +1,10 @@
 /* Mobil zuerst: eine Spalte, max. 430 px, große Touch-Ziele (min. 44 px). */
 
 .app {
-  max-width: 430px;
+  /* Der Rahmen - auf jeder Seite derselbe; im breiten Layout unten
+     `--rahmen-breit`. Keine Seite setzt eine eigene Breite
+     (rahmen-breite-css.test.ts). */
+  max-width: var(--rahmen-schmal);
   margin: 0 auto;
   /*
    * `dvh` nach `vh`: Auf dem Handy zaehlt `100vh` die Adressleiste mit, die
@@ -1458,8 +1461,9 @@
 /* Untere Navigationsleiste. sticky statt fixed: Der Inhalt darueber soll
    scrollen, die Leiste aber nie ueber dem letzten Element kleben. */
 .navileiste {
-  /* Breiteste Knopfgruppe - vier Knoepfe ueber 1400 px waeren keine Leiste mehr. */
-  --leiste-gruppe: 560px;
+  /* Breiteste Knopfgruppe - vier Knoepfe ueber 1400 px waeren keine Leiste
+     mehr. Dieselbe Breite wie die lesbare Spalte, auf derselben Achse. */
+  --leiste-gruppe: var(--inhalt-lesbar);
   position: sticky;
   bottom: 0;
   display: flex;
@@ -2070,7 +2074,7 @@
 }
 .stoermeldung-inhalt {
   width: 100%;
-  max-width: 430px;
+  max-width: var(--rahmen-schmal);
   margin: 0 auto;
   padding: 20px 20px 22px;
 }
@@ -2875,6 +2879,22 @@
   flex-direction: column;
   gap: 18px;
 }
+/*
+ * Die lesbare Spalte kurzer Seiten (Meldungen, Angekommen; `Seitenrahmen` mit
+ * `lesbar`). In der Telefonspalte wirkungslos - sie ist schmaler als 560 px,
+ * und die Huelle setzt denselben Abstand wie `.app`. Im breiten Rahmen
+ * steht der Inhalt mittig, auf einer Achse mit der Knopfgruppe der Leiste,
+ * statt ueber 1240 px auseinanderzulaufen.
+ */
+.bildschirm-lesbar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: var(--inhalt-lesbar);
+  margin-inline: auto;
+}
+
 /* Unten so viel Polster wie Knopf und sein Abstand hoch sind, plus Luft:
    Sonst bliebe die Fusszeile am Ende des Rollens unter dem Knopf. */
 .eingabe-rollbereich {
@@ -3054,8 +3074,10 @@
 /* Dieselbe Abfrage wie `BREIT_ABFRAGE` in `aufbau/breite.ts`: Breite UND
    Hoehe - ein Handy quer bleibt bei der Telefonspalte. */
 @media (min-width: 700px) and (min-height: 600px) {
-  .app-eingabe {
-    max-width: 1280px;
+  /* Der breite Rahmen - fuer JEDE Seite, nicht nur die Eingabe (Spec
+     2026-12-24). Wie die Seiten ihn fuellen, steht bei ihnen. */
+  .app {
+    max-width: var(--rahmen-breit);
   }
   .eingabe-flaeche {
     display: grid;
@@ -3122,17 +3144,10 @@
  * Stillstehen kann nur, was auf jeder Seite gleich gross ist und gleich
  * liegt - sonst zieht der Uebergang den Unterschied als Groessenanimation
  * nach (die Leiste bis zum 23.12.2026). Leiste und Stoermeldung haengen am
- * Sichtfeld. Das Echtzeit-Banner steht oben in der Spalte, und die ist im
- * breiten Layout auf der Eingabe 1240 px breit, sonst 390 px: Dort gehoert
- * es zur Seite und blendet mit ihr ueber. In der Telefonspalte ist es auf
- * jeder Seite gleich breit und steht still. Dieselbe Abfrage wie
- * `BREIT_ABFRAGE`.
+ * Sichtfeld, das Echtzeit-Banner am Rahmen, und der ist seit dem 24.12.2026
+ * auf jeder Seite gleich breit. Vom 23. bis 24.12. blendete das Banner im
+ * breiten Layout mit der Seite ueber, weil die Eingabe dort breiter war.
  */
-@media (min-width: 700px) and (min-height: 600px) {
-  .quelle-weg {
-    view-transition-name: none;
-  }
-}
 ::view-transition-old(root) {
   animation-duration: var(--dauer-normal);
 }

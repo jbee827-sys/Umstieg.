@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { bloeckeAb, cssVon, deklarationenVon } from './testhilfen/css'
-import { BREIT_ABFRAGE } from './aufbau/breite'
 
 /**
  * Die Leiste gehoert dem Bildschirm, nicht der Seite (23.12.2026).
@@ -49,7 +48,8 @@ describe('Navileiste: auf jeder Seite dieselbe', () => {
 
   it('stellt die Knopfgruppe mittig und hoechstens 560 px breit', () => {
     const leiste = deklarationenVon(app, '.navileiste')
-    expect(leiste).toContain('--leiste-gruppe: 560px')
+    // 560 px, aus dem Token der lesbaren Spalte (rahmen-breite-css.test.ts).
+    expect(leiste).toContain('--leiste-gruppe: var(--inhalt-lesbar)')
     const polster = leiste.find((d) => d.startsWith('padding:')) ?? ''
     expect(polster).toContain('calc((100vw - var(--leiste-gruppe)) / 2)')
     expect(polster).toContain('env(safe-area-inset-left)')
@@ -68,21 +68,5 @@ describe('Navileiste: auf jeder Seite dieselbe', () => {
 
   it('erzeugt kein waagerechtes Rollen, wo 100vw die Rollleiste mitzaehlt', () => {
     expect(deklarationenVon(index, 'html')).toContain('overflow-x: clip')
-  })
-})
-
-describe('Seitenwechsel: stillstehen kann nur, was auf jeder Seite gleich gross ist', () => {
-  it('laesst das Echtzeit-Banner im breiten Layout mit der Seite ueberblenden', () => {
-    // Die Spalte der Eingabe ist dort breiter als alle anderen.
-    expect(app).toContain(`@media ${BREIT_ABFRAGE} {`)
-    const breit = bloeckeAb(app, `@media ${BREIT_ABFRAGE}`).join(' ')
-    expect(deklarationenVon(breit, '.quelle-weg')).toContain('view-transition-name: none')
-  })
-
-  it('setzt diese Ausnahme NACH dem Namen, sonst gewaenne der Name', () => {
-    const name = app.indexOf('view-transition-name: quelle-weg')
-    const ausnahme = app.indexOf('view-transition-name: none')
-    expect(name).toBeGreaterThan(-1)
-    expect(ausnahme).toBeGreaterThan(name)
   })
 })

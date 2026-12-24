@@ -70,8 +70,10 @@ describe('App.css: breites Layout der Eingabe', () => {
     )
   })
 
-  it('wird ab 700 px breiter als die Telefonspalte', () => {
-    expect(deklarationenVon(ab700, '.app-eingabe')).toContain('max-width: 1280px')
+  it('wird ab 700 px breiter als die Telefonspalte - im Rahmen aller Seiten', () => {
+    // Seit dem 24.12.2026 keine eigene Breite der Eingabe mehr: Der Rahmen ist
+    // auf jeder Seite gleich (rahmen-breite-css.test.ts).
+    expect(deklarationenVon(ab700, '.app')).toContain('max-width: var(--rahmen-breit)')
   })
 
   it('stellt ab 900 px Formular, Ankunft und Abfahrt nebeneinander', () => {

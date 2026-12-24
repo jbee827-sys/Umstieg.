@@ -28,13 +28,13 @@ Menü ☰ auf jede Seite – er würde genauso springen.
 Nicht Teil dieses Pakets: Kopf mit Menü ☰, Leiste mit rotem Plus, Beiträge
 (D3/E-Pakete). Der Rahmen bereitet sie vor.
 
-## 3. Bauteil `Bildschirm`
+## 3. Bauteil `Seitenrahmen` (nicht `Bildschirm` – so heißt schon der Seitentyp in `navigation/bildschirme.ts`)
 
-`frontend/src/aufbau/Bildschirm.tsx`
+`frontend/src/aufbau/Seitenrahmen.tsx`
 
 ```tsx
 export type Seite = 'eingabe' | 'dashboard' | 'navigation' | 'meldungen' | 'angekommen'
-interface BildschirmProps {
+interface SeitenrahmenProps {
   seite: Seite
   oben?: ReactNode      // Echtzeit-Banner und Störmeldung (heute `meldung`)
   leiste: ReactNode     // die Navileiste, in App EINMAL gebaut
@@ -87,7 +87,7 @@ breiten Layout) entfällt, das Banner steht beim Wechsel wieder still.
 
 ## 6. Prüfung
 
-- Komponententest `Bildschirm`: Klasse, `data-seite`, Reihenfolge
+- Komponententest `Seitenrahmen`: Klasse, `data-seite`, Reihenfolge
   oben → Inhalt → Leiste, `lesbar`-Hülle.
 - CSS-Tests: Tokens; `.app` nutzt nur Tokens als Breite; in „breit“ eine
   Rahmenbreite für alle Seiten und keine seitenbezogene `max-width`; Raster

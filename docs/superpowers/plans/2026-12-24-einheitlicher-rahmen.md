@@ -4,7 +4,7 @@
 
 **Goal:** Alle fünf Seiten stehen in einem Rahmen gleicher Breite; Übersicht und Weg nutzen die Breite zweispaltig, kurze Seiten eine lesbare Spalte.
 
-**Architecture:** Ein Bauteil `Bildschirm` ersetzt die fünf `<main>` in `App.tsx`. Breiten kommen aus drei Tokens in `index.css`. Die breiten Aufbauten sind reine CSS-Raster in der bestehenden `BREIT_ABFRAGE`, getragen von drei neuen Hüllen, die in der Telefonspalte nichts verändern.
+**Architecture:** Ein Bauteil `Seitenrahmen` (nicht `Bildschirm` – so heißt schon der Seitentyp in `navigation/bildschirme.ts`) ersetzt die fünf `<main>` in `App.tsx`. Breiten kommen aus drei Tokens in `index.css`. Die breiten Aufbauten sind reine CSS-Raster in der bestehenden `BREIT_ABFRAGE`, getragen von drei neuen Hüllen, die in der Telefonspalte nichts verändern.
 
 **Tech Stack:** React 19, TypeScript, Vite 8, plain CSS, vitest + Testing Library.
 
@@ -29,18 +29,18 @@
 
 ---
 
-### Task 1: Rahmen – Tokens, Bauteil `Bildschirm`, eine Breite für alle Seiten
+### Task 1: Rahmen – Tokens, Bauteil `Seitenrahmen` (nicht `Bildschirm` – so heißt schon der Seitentyp in `navigation/bildschirme.ts`), eine Breite für alle Seiten
 
 **Files:**
-- Create: `frontend/src/aufbau/Bildschirm.tsx`, `frontend/src/aufbau/Bildschirm.test.tsx`, `frontend/src/rahmen-breite-css.test.ts`
+- Create: `frontend/src/aufbau/Seitenrahmen.tsx`, `frontend/src/aufbau/Seitenrahmen.test.tsx`, `frontend/src/rahmen-breite-css.test.ts`
 - Modify: `frontend/src/index.css` (`:root`), `frontend/src/App.css` (`.app`, BREIT-Block der Eingabe, `.navileiste`, `.stoermeldung-inhalt`, Banner-Ausnahme), `frontend/src/App.tsx` (fünf `<main>`), `frontend/src/eingabe-css.test.ts`, `frontend/src/leiste-css.test.ts`
 
 **Interfaces:**
-- Produces: `export type Seite`, `export function Bildschirm(props: BildschirmProps): JSX.Element` mit `seite`, `oben?`, `leiste`, `lesbar?`, `children`; Klasse `bildschirm-lesbar`.
+- Produces: `export type Seite`, `export function Seitenrahmen(props: SeitenrahmenProps): JSX.Element` mit `seite`, `oben?`, `leiste`, `lesbar?`, `children`; Klasse `bildschirm-lesbar`.
 
-- [ ] **Step 1:** Tests schreiben – `Bildschirm.test.tsx`: `main` hat Klassen `app app-dashboard` und `data-seite="dashboard"`; Kinder in Reihenfolge oben, Inhalt, Leiste; mit `lesbar` steckt der Inhalt (nicht oben, nicht Leiste) in `.bildschirm-lesbar`. `rahmen-breite-css.test.ts`: die drei Tokens in `index.css`; `.app` enthält `max-width: var(--rahmen-schmal)`; im BREIT-Block `.app` mit `max-width: var(--rahmen-breit)`; kein `max-width` für `.app-eingabe`/`-dashboard`/`-navigation` irgendwo; `.navileiste` enthält `--leiste-gruppe: var(--inhalt-lesbar)`; keine `view-transition-name: none`. In `leiste-css.test.ts` die Erwartung `--leiste-gruppe: 560px` und den Banner-Block entsprechend ersetzen, in `eingabe-css.test.ts` die 1280-Erwartung auf `.app`/Token umstellen.
-- [ ] **Step 2:** `npx vitest run src/aufbau/Bildschirm.test.tsx src/rahmen-breite-css.test.ts src/leiste-css.test.ts src/eingabe-css.test.ts` → FAIL.
-- [ ] **Step 3:** Implementieren: Tokens, CSS-Änderungen, `Bildschirm`; in `App.tsx` `const leiste = <Navileiste … />` einmal, jede Seite `<Bildschirm seite=… oben={meldung} leiste={leiste} [lesbar]>`. `.bildschirm-lesbar { display:flex; flex-direction:column; gap:18px; width:100%; max-width:var(--inhalt-lesbar); margin-inline:auto }`.
+- [ ] **Step 1:** Tests schreiben – `Seitenrahmen.test.tsx`: `main` hat Klassen `app app-dashboard` und `data-seite="dashboard"`; Kinder in Reihenfolge oben, Inhalt, Leiste; mit `lesbar` steckt der Inhalt (nicht oben, nicht Leiste) in `.bildschirm-lesbar`. `rahmen-breite-css.test.ts`: die drei Tokens in `index.css`; `.app` enthält `max-width: var(--rahmen-schmal)`; im BREIT-Block `.app` mit `max-width: var(--rahmen-breit)`; kein `max-width` für `.app-eingabe`/`-dashboard`/`-navigation` irgendwo; `.navileiste` enthält `--leiste-gruppe: var(--inhalt-lesbar)`; keine `view-transition-name: none`. In `leiste-css.test.ts` die Erwartung `--leiste-gruppe: 560px` und den Banner-Block entsprechend ersetzen, in `eingabe-css.test.ts` die 1280-Erwartung auf `.app`/Token umstellen.
+- [ ] **Step 2:** `npx vitest run src/aufbau/Seitenrahmen.test.tsx src/rahmen-breite-css.test.ts src/leiste-css.test.ts src/eingabe-css.test.ts` → FAIL.
+- [ ] **Step 3:** Implementieren: Tokens, CSS-Änderungen, `Seitenrahmen`; in `App.tsx` `const leiste = <Navileiste … />` einmal, jede Seite `<Seitenrahmen seite=… oben={meldung} leiste={leiste} [lesbar]>`. `.bildschirm-lesbar { display:flex; flex-direction:column; gap:18px; width:100%; max-width:var(--inhalt-lesbar); margin-inline:auto }`.
 - [ ] **Step 4:** Gezielte Tests → PASS; danach `App.test.tsx`, `Kopf.test.tsx`, `Navileiste.test.tsx` → PASS.
 - [ ] **Step 5:** Commit `feat(frontend): ein Rahmen fuer alle Seiten (Bildschirm, Breiten-Tokens)`.
 
