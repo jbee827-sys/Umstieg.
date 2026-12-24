@@ -539,3 +539,38 @@ describe('Dashboard: Linie statt Zugnummer', () => {
     cleanup()
   })
 })
+
+/**
+ * Im breiten Layout zwei Spalten (Spec 2026-12-24 einheitlicher Rahmen):
+ * links, wie die Lage ist, rechts, was man waehlt. jsdom rechnet kein
+ * Layout - festgehalten wird, was in welcher Spalte steht.
+ */
+describe('Dashboard: zwei Spalten', () => {
+  it('stellt Bahnhof, Ampel und Gleise in die Spalte Lage', () => {
+    zeige()
+    const container = document
+    const lage = container.querySelector('.dashboard-spalte.lage')!
+    expect(lage.querySelector('h2')?.textContent).toBe('Berlin Hbf')
+    expect(lage.querySelector('.ampel-leiste')).not.toBeNull()
+    expect(lage.querySelector('.dashboard-bloecke')).not.toBeNull()
+    cleanup()
+  })
+
+  it('stellt Standort- und Routenwahl in die Spalte Wahl', () => {
+    zeige()
+    const container = document
+    const wahl = container.querySelector('.dashboard-spalte.wahl')!
+    expect(wahl.querySelector('[aria-label="Routenvariante"]')).not.toBeNull()
+    expect(wahl.querySelector('[data-tour="standort"]')).not.toBeNull()
+    expect(container.querySelector('.dashboard-spalte.lage [aria-label="Routenvariante"]')).toBeNull()
+    cleanup()
+  })
+
+  it('laesst „Navigation starten“ ausserhalb der Spalten schweben', () => {
+    zeige()
+    const container = document
+    const knopf = container.querySelector('.knopf-schwebend')!
+    expect(knopf.parentElement?.className).toBe('dashboard-flaeche')
+    cleanup()
+  })
+})

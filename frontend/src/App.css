@@ -103,6 +103,14 @@
   margin: 0 -20px;
   padding: 0 20px 76px;
 }
+/* Die zwei Spalten des breiten Rahmens (Lage, Wahl). In der Telefonspalte
+   stehen sie untereinander und setzen den Abstand, den vorher der
+   Rollbereich zwischen seinen Kindern setzte. */
+.dashboard-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 
 /*
  * Was oben steht, nimmt dem Bild den Platz. Am 05.10.2026 im Browser
@@ -3105,6 +3113,24 @@
   .eingabe-flaeche > .knopf-primaer {
     grid-area: knopf;
     position: static;
+  }
+  /*
+   * Die Uebersicht im breiten Rahmen (Spec 2026-12-24): links die Lage
+   * (Bahnhof, Ampel, Gleise), rechts die Wahl (Standort, Route, Hinweise).
+   * Gedehnt auf 1240 px liefe eine Spalte zu weit auseinander. Das Polster
+   * unten bleibt fuer beide - der Knopf schwebt nur ueber der rechten, und
+   * deren Letztes darf nicht unter ihm enden.
+   */
+  .dashboard-rollbereich {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  /* „Navigation starten" gehoert zur Wahl: ueber der rechten Spalte, ab
+     ihrer Kante (halbe Breite plus halber Spaltenabstand). */
+  .dashboard-flaeche > .knopf-schwebend {
+    left: calc(50% + 20px);
   }
 }
 
