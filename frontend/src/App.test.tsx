@@ -464,6 +464,8 @@ describe('App: Adressen, Zurueck-Taste und Neuladen', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Angekommen/ }))
     expect(await screen.findByText(/Du bist da/)).toBeDefined()
     expect(window.sessionStorage.getItem(REISE_SCHLUESSEL)).toBeNull()
+    // Kurze Seite: im Rahmen in der lesbaren Spalte (Spec 2026-12-24).
+    expect(document.querySelector('main.app-angekommen > .bildschirm-lesbar .angekommen-flaeche')).not.toBeNull()
   })
 })
 

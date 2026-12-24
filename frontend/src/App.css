@@ -2032,9 +2032,15 @@
   min-height: 33dvh;
   background: var(--color-gruen);
   color: var(--color-bg);
-  /* Bis an den Rand statt als Karte: hebt das Polster von `.app` auf. */
-  margin: calc(-24px - env(safe-area-inset-top)) -20px 0;
-  padding: calc(26px + env(safe-area-inset-top)) 20px 26px;
+  /*
+   * Bis an den Rand statt als Karte: oben hebt sie das Polster von `.app`
+   * auf, seitlich reicht sie bis an den Bildschirmrand (24.12.2026, vorher
+   * bis an den Spaltenrand mit -20 px - am Handy dasselbe). Der Text steht in
+   * der lesbaren Spalte, auf einer Achse mit der Knopfgruppe der Leiste.
+   */
+  margin: calc(-24px - env(safe-area-inset-top)) 0 0;
+  margin-inline: calc(50% - 50vw);
+  padding: calc(26px + env(safe-area-inset-top)) max(20px, calc((100vw - var(--inhalt-lesbar)) / 2)) 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;

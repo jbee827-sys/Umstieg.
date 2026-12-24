@@ -64,3 +64,16 @@ describe('Rahmen: was stillsteht, ist auf jeder Seite gleich gross', () => {
     expect(app).not.toContain('view-transition-name: none')
   })
 })
+
+describe('Rahmen: Angekommen', () => {
+  // Die gruene Flaeche reichte bis an den Rand der Spalte (-20 px). Im
+  // breiten Rahmen waere das ein gruener Kasten von 600 px - jetzt reicht sie
+  // bis an den Bildschirmrand, ihr Text steht in der lesbaren Spalte. Am
+  // Handy ist `50% - 50vw` genau der bisherige Rand von -20 px.
+  it('reicht bis an den Bildschirmrand, der Text in der lesbaren Spalte', () => {
+    const d = deklarationenVon(app, '.angekommen-flaeche')
+    expect(d).toContain('margin-inline: calc(50% - 50vw)')
+    const polster = d.find((z) => z.startsWith('padding:')) ?? ''
+    expect(polster).toContain('max(20px, calc((100vw - var(--inhalt-lesbar)) / 2))')
+  })
+})
