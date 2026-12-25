@@ -13,6 +13,7 @@ import {
 } from '../api/standorte'
 import { ebenenZahl, gleisEbenen } from '../schema/bandmodell'
 import { linienName, ortsangabe } from '../ort/anzeige'
+import { AppHinweisReise } from '../apphinweis/AppHinweisReise'
 
 /**
  * Gehzeit je Variante in Sekunden. `undefined` heisst: konnte nicht berechnet
@@ -147,192 +148,203 @@ export function Dashboard({
   return (
     <div className="dashboard-flaeche">
       <div className="dashboard-rollbereich">
-        <div className="routen-kopf">
-          <div>
-            <h2>{werte.bahnhofName || 'diesem Bahnhof'}</h2>
+        {/* Zwei Spalten im breiten Rahmen (Spec 2026-12-24): links die Lage,
+            rechts die Wahl. In der Telefonspalte stehen beide untereinander
+            wie bisher - die Huellen setzen denselben Abstand. */}
+        <div className="dashboard-spalte lage">
+          <div className="routen-kopf">
+            <div>
+              <h2>{werte.bahnhofName || 'diesem Bahnhof'}</h2>
+            </div>
+          </div>
+
+          <Ampel
+            farbe={farbe}
+            gehzeitSek={route.gehzeitSek}
+            restSek={restSek}
+            startPufferSek={startPufferSek}
+            abgefahren={abgefahren}
+            unerreichbar={unerreichbar}
+          />
+
+          <div className="dashboard-bloecke" data-tour="zuege">
+            <section className="dashboard-block">
+              <div className="kicker">Du kommst an</div>
+              {zugAn && <div className="dashboard-zug">{zugAn}</div>}
+              <div className="dashboard-gleis">{ortAn}</div>
+              {ebenen && <div className="dashboard-ebene">{`Ebene ${ebenenZahl(ebenen.an)}`}</div>}
+              {werte.ankunftZeit && <div className="dashboard-zeit">an {zeigeZeit(werte.ankunftZeit)}</div>}
+            </section>
+            {/*
+              * `ziel` faerbt die Gleisnummer rot. Das ist seit dem 20.09.2026 erlaubt:
+              * Rot ist Sekundaerfarbe der App, nicht mehr allein die Alarmfarbe.
+              * Unterscheidbar bleibt der Alarm ueber den gelb-roten Saum an der
+              * Ampel, nicht ueber die Farbe allein.
+              */}
+            <section className="dashboard-block ziel">
+              <div className="kicker">Dein Anschluss</div>
+              {zugAb && <div className="dashboard-zug">{zugAb}</div>}
+              <div className="dashboard-gleis">{ortAb}</div>
+              {ebenen && <div className="dashboard-ebene">{`Ebene ${ebenenZahl(ebenen.ab)}`}</div>}
+              {werte.abfahrtZeit && <div className="dashboard-zeit">ab {zeigeZeit(werte.abfahrtZeit)}</div>}
+            </section>
           </div>
         </div>
 
-        <Ampel
-          farbe={farbe}
-          gehzeitSek={route.gehzeitSek}
-          restSek={restSek}
-          startPufferSek={startPufferSek}
-          abgefahren={abgefahren}
-          unerreichbar={unerreichbar}
-        />
-
-        <div className="dashboard-bloecke" data-tour="zuege">
-          <section className="dashboard-block">
-            <div className="kicker">Du kommst an</div>
-            {zugAn && <div className="dashboard-zug">{zugAn}</div>}
-            <div className="dashboard-gleis">{ortAn}</div>
-            {ebenen && <div className="dashboard-ebene">{`Ebene ${ebenenZahl(ebenen.an)}`}</div>}
-            {werte.ankunftZeit && <div className="dashboard-zeit">an {zeigeZeit(werte.ankunftZeit)}</div>}
-          </section>
+        <div className="dashboard-spalte wahl">
           {/*
-            * `ziel` faerbt die Gleisnummer rot. Das ist seit dem 20.09.2026 erlaubt:
-            * Rot ist Sekundaerfarbe der App, nicht mehr allein die Alarmfarbe.
-            * Unterscheidbar bleibt der Alarm ueber den gelb-roten Saum an der
-            * Ampel, nicht ueber die Farbe allein.
+            * Die Standortwahl steht UEBER der Routenwahl, weil sie die Voraussetzung
+            * ist: Sie aendert die Gehzeit ALLER drei Varianten. Umgekehrt gilt das
+            * auch, deshalb liegen beide Minutenreihen in `App.tsx` in EINEM Speicher,
+            * der nach Variante UND Standort schluesselt.
+            *
+            * Seit dem 07.10.2026 ein Bahnsteigstreifen statt drei Knoepfen
+            * (`BRIEF.md`, Dashboard a): Vorher sahen Standort- und Routenwahl
+            * gleich aus - drei Knoepfe, Minuten rechts, die Wahl schwarz gefuellt -
+            * und meinten doch Verschiedenes. Jetzt ist die Flaeche der Bahnsteig,
+            * und die Wahl zeigt EIN Standortpunkt, derselbe wie im Ebenenschema.
+            * Fuer Screenreader bleiben es drei Knoepfe mit `aria-pressed`; der
+            * Streifen und der Punkt sind nur Bild.
             */}
-          <section className="dashboard-block ziel">
-            <div className="kicker">Dein Anschluss</div>
-            {zugAb && <div className="dashboard-zug">{zugAb}</div>}
-            <div className="dashboard-gleis">{ortAb}</div>
-            {ebenen && <div className="dashboard-ebene">{`Ebene ${ebenenZahl(ebenen.ab)}`}</div>}
-            {werte.abfahrtZeit && <div className="dashboard-zeit">ab {zeigeZeit(werte.abfahrtZeit)}</div>}
-          </section>
-        </div>
+          {/*
+            * Nur im Bahnhofspfad. Im Haltestellenpfad gibt es keine Stelle am
+            * Bahnsteig: Kommt man mit Bus oder Tram an, waere ein Zugbild
+            * verwirrend, und auch nach einem Zug rechnet MOTIS den Weg vom
+            * Steig, nicht von einer Stelle darauf.
+            */}
+          {!halt && (
+            <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld" data-tour="standort">
+              {/*
+                * Seit dem 25.10.2026 nach der Stelle im ZUG gefragt, nicht am
+                * Gleis - das Gleis steht schon in der Karte darueber, und wo man
+                * im Zug sitzt, weiss jeder.
+                */}
+              <label id="standortwahl-label">Wo befindest du dich im Zug?</label>
+              {/*
+                * Seit dem 25.10.2026 steht ein Zug ueber dem Streifen. Er ist nur
+                * Bild: Gewaehlt wird am Streifen, der Zug hebt den passenden
+                * Zugteil hervor und blendet die anderen ab.
+                */}
+              <Zugbild gewaehlt={standorte.gewaehlt} zugspitze={zugspitze} reihenfolge={reihenfolge} />
+              <div
+                className="standortwahl bahnsteigstreifen"
+                role="group"
+                aria-labelledby="standortwahl-label"
+              >
+                {reihenfolge.map((a) => {
+                  const gewaehlt = standorte.gewaehlt === a
+                  const laedtDieser = standortLaedt === a
+                  return (
+                    <button
+                      key={a}
+                      type="button"
+                      className={`standortwahl-knopf${gewaehlt ? ' gewaehlt' : ''}${
+                        laedtDieser ? ' laedt' : ''
+                      }`}
+                      aria-pressed={gewaehlt}
+                      aria-busy={laedtDieser || undefined}
+                      // Wie bei der Routenwahl: waehrend ein Wechsel laeuft, nimmt
+                      // kein Knopf einen zweiten entgegen.
+                      disabled={standortLaedt !== undefined || laedt !== undefined}
+                      onClick={() => onStandort(a)}
+                    >
+                      {/* Das Stueck Bahnsteig unter dieser Stelle, mit ihrem Ring. */}
+                      <span className="bahnsteigstreifen-stueck" aria-hidden="true">
+                        <span className="bahnsteigstreifen-ring" />
+                      </span>
+                      <span className="standortwahl-name">{standortNamenJetzt[a]}</span>
+                      <span className="standortwahl-min">
+                        {laedtDieser ? 'lädt …' : minuten(standorte[a])}
+                      </span>
+                    </button>
+                  )
+                })}
+                {/*
+                  * EIN Punkt fuer alle drei Stellen, nicht einer je Knopf: So wandert
+                  * er beim Wechsel an die neue Stelle, statt an der alten zu
+                  * verschwinden und an der neuen aufzutauchen (DESIGN.md 6,
+                  * „Auswahl").
+                  */}
+                <span
+                  className="standortpunkt"
+                  data-stelle={standorte.gewaehlt}
+                  data-platz={reihenfolge.indexOf(standorte.gewaehlt)}
+                  aria-hidden="true"
+                />
+              </div>
+              {/*
+                * Nach dem Zugteil fragen kann nur, wer die Fahrtrichtung kennt -
+                * sonst hiesse „Zugteil" unter „Nordende" nichts.
+                */}
+              <p className="standortwahl-hinweis">
+                {zugspitze
+                  ? 'Wähle den Zugteil, in dem du sitzt. Ohne Wagenreihung weiß die App sonst nicht, wo du aussteigst.'
+                  : ausstiegLinks
+                    ? 'Links und rechts gelten mit dem Zug im Rücken. Der Punkt am Bahnsteig entscheidet den Weg.'
+                    : 'Der Punkt am Bahnsteig entscheidet den Weg – ohne Wagenreihung weiß die App sonst nicht, wo du aussteigst.'}
+              </p>
+            </fieldset>
+          )}
 
-        {/*
-          * Die Standortwahl steht UEBER der Routenwahl, weil sie die Voraussetzung
-          * ist: Sie aendert die Gehzeit ALLER drei Varianten. Umgekehrt gilt das
-          * auch, deshalb liegen beide Minutenreihen in `App.tsx` in EINEM Speicher,
-          * der nach Variante UND Standort schluesselt.
-          *
-          * Seit dem 07.10.2026 ein Bahnsteigstreifen statt drei Knoepfen
-          * (`BRIEF.md`, Dashboard a): Vorher sahen Standort- und Routenwahl
-          * gleich aus - drei Knoepfe, Minuten rechts, die Wahl schwarz gefuellt -
-          * und meinten doch Verschiedenes. Jetzt ist die Flaeche der Bahnsteig,
-          * und die Wahl zeigt EIN Standortpunkt, derselbe wie im Ebenenschema.
-          * Fuer Screenreader bleiben es drei Knoepfe mit `aria-pressed`; der
-          * Streifen und der Punkt sind nur Bild.
-          */}
-        {/*
-          * Nur im Bahnhofspfad. Im Haltestellenpfad gibt es keine Stelle am
-          * Bahnsteig: Kommt man mit Bus oder Tram an, waere ein Zugbild
-          * verwirrend, und auch nach einem Zug rechnet MOTIS den Weg vom
-          * Steig, nicht von einer Stelle darauf.
-          */}
-        {!halt && (
-          <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld" data-tour="standort">
-            {/*
-              * Seit dem 25.10.2026 nach der Stelle im ZUG gefragt, nicht am
-              * Gleis - das Gleis steht schon in der Karte darueber, und wo man
-              * im Zug sitzt, weiss jeder.
-              */}
-            <label id="standortwahl-label">Wo befindest du dich im Zug?</label>
-            {/*
-              * Seit dem 25.10.2026 steht ein Zug ueber dem Streifen. Er ist nur
-              * Bild: Gewaehlt wird am Streifen, der Zug hebt den passenden
-              * Zugteil hervor und blendet die anderen ab.
-              */}
-            <Zugbild gewaehlt={standorte.gewaehlt} zugspitze={zugspitze} reihenfolge={reihenfolge} />
-            <div
-              className="standortwahl bahnsteigstreifen"
-              role="group"
-              aria-labelledby="standortwahl-label"
-            >
-              {reihenfolge.map((a) => {
-                const gewaehlt = standorte.gewaehlt === a
-                const laedtDieser = standortLaedt === a
+          <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld" data-tour="route">
+            <label>Route</label>
+            <div className="routenwahl" role="group" aria-label="Routenvariante">
+              {knoepfe.map((k) => {
+                const gewaehlt = varianten.gewaehlt === k.wert
+                const laedtDiese = laedt === k.wert
                 return (
                   <button
-                    key={a}
+                    key={k.wert}
                     type="button"
-                    className={`standortwahl-knopf${gewaehlt ? ' gewaehlt' : ''}${
-                      laedtDieser ? ' laedt' : ''
+                    className={`routenwahl-zeile${gewaehlt ? ' gewaehlt' : ''}${
+                      laedtDiese ? ' laedt' : ''
                     }`}
                     aria-pressed={gewaehlt}
-                    aria-busy={laedtDieser || undefined}
-                    // Wie bei der Routenwahl: waehrend ein Wechsel laeuft, nimmt
-                    // kein Knopf einen zweiten entgegen.
-                    disabled={standortLaedt !== undefined || laedt !== undefined}
-                    onClick={() => onStandort(a)}
+                    aria-busy={laedtDiese || undefined}
+                    // Waehrend ein Wechsel laeuft, nimmt keine Zeile einen
+                    // zweiten entgegen. Sonst stapeln sich auf dem Handy drei
+                    // Anfragen, von denen die zuletzt beantwortete gewinnt - und
+                    // das muss nicht die zuletzt getippte sein. Ein laufender
+                    // STANDORTwechsel sperrt genauso: Er holt dieselbe Route.
+                    disabled={laedt !== undefined || standortLaedt !== undefined}
+                    onClick={() => onVariante(k.wert)}
                   >
-                    {/* Das Stueck Bahnsteig unter dieser Stelle, mit ihrem Ring. */}
-                    <span className="bahnsteigstreifen-stueck" aria-hidden="true">
-                      <span className="bahnsteigstreifen-ring" />
+                    <span className="routenwahl-punkt" aria-hidden="true">
+                      <span className={gewaehlt ? 'gefuellt' : ''} />
                     </span>
-                    <span className="standortwahl-name">{standortNamenJetzt[a]}</span>
-                    <span className="standortwahl-min">
-                      {laedtDieser ? 'lädt …' : minuten(standorte[a])}
+                    <span className="routenwahl-label">{k.label}</span>
+                    <span className="routenwahl-min">
+                      {laedtDiese ? 'lädt …' : minuten(varianten[k.feld] as number | undefined)}
                     </span>
                   </button>
                 )
               })}
-              {/*
-                * EIN Punkt fuer alle drei Stellen, nicht einer je Knopf: So wandert
-                * er beim Wechsel an die neue Stelle, statt an der alten zu
-                * verschwinden und an der neuen aufzutauchen (DESIGN.md 6,
-                * „Auswahl").
-                */}
-              <span
-                className="standortpunkt"
-                data-stelle={standorte.gewaehlt}
-                data-platz={reihenfolge.indexOf(standorte.gewaehlt)}
-                aria-hidden="true"
-              />
             </div>
-            {/*
-              * Nach dem Zugteil fragen kann nur, wer die Fahrtrichtung kennt -
-              * sonst hiesse „Zugteil" unter „Nordende" nichts.
-              */}
-            <p className="standortwahl-hinweis">
-              {zugspitze
-                ? 'Wähle den Zugteil, in dem du sitzt. Ohne Wagenreihung weiß die App sonst nicht, wo du aussteigst.'
-                : ausstiegLinks
-                  ? 'Links und rechts gelten mit dem Zug im Rücken. Der Punkt am Bahnsteig entscheidet den Weg.'
-                  : 'Der Punkt am Bahnsteig entscheidet den Weg – ohne Wagenreihung weiß die App sonst nicht, wo du aussteigst.'}
-            </p>
+            {variantenFehler && (
+              <p className="routenwahl-fehler" role="alert">
+                {variantenFehler}
+              </p>
+            )}
           </fieldset>
-        )}
 
-        <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld" data-tour="route">
-          <label>Route</label>
-          <div className="routenwahl" role="group" aria-label="Routenvariante">
-            {knoepfe.map((k) => {
-              const gewaehlt = varianten.gewaehlt === k.wert
-              const laedtDiese = laedt === k.wert
-              return (
-                <button
-                  key={k.wert}
-                  type="button"
-                  className={`routenwahl-zeile${gewaehlt ? ' gewaehlt' : ''}${
-                    laedtDiese ? ' laedt' : ''
-                  }`}
-                  aria-pressed={gewaehlt}
-                  aria-busy={laedtDiese || undefined}
-                  // Waehrend ein Wechsel laeuft, nimmt keine Zeile einen
-                  // zweiten entgegen. Sonst stapeln sich auf dem Handy drei
-                  // Anfragen, von denen die zuletzt beantwortete gewinnt - und
-                  // das muss nicht die zuletzt getippte sein. Ein laufender
-                  // STANDORTwechsel sperrt genauso: Er holt dieselbe Route.
-                  disabled={laedt !== undefined || standortLaedt !== undefined}
-                  onClick={() => onVariante(k.wert)}
-                >
-                  <span className="routenwahl-punkt" aria-hidden="true">
-                    <span className={gewaehlt ? 'gefuellt' : ''} />
-                  </span>
-                  <span className="routenwahl-label">{k.label}</span>
-                  <span className="routenwahl-min">
-                    {laedtDiese ? 'lädt …' : minuten(varianten[k.feld] as number | undefined)}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          {variantenFehler && (
-            <p className="routenwahl-fehler" role="alert">
-              {variantenFehler}
-            </p>
+          {route.hinweise.length > 0 && (
+            <ul className="hinweisliste">
+              {route.hinweise.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
           )}
-        </fieldset>
 
-        {route.hinweise.length > 0 && (
-          <ul className="hinweisliste">
-            {route.hinweise.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-        )}
+          {hinweis && (
+            <button type="button" className="knopf-sekundaer" onClick={onMeldungen}>
+              Meldung ansehen
+            </button>
+          )}
 
-        {hinweis && (
-          <button type="button" className="knopf-sekundaer" onClick={onMeldungen}>
-            Meldung ansehen
-          </button>
-        )}
+          {/* Hinweis auf die App nach der berechneten Reise - nur iPhone/iPad,
+              nicht in der App, einmal je Sitzung (Spec 2026-12-14). */}
+          <AppHinweisReise />
+        </div>
       </div>
 
       {/* Schwebt ueber dem Rollbereich, der Inhalt rollt darunter durch -

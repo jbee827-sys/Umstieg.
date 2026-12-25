@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { BASIS_URL, maskiere } from '../statisch/kopf'
 import { BAHNHOF_PFAD } from './adressen'
+import { bannerInhalt } from '../apphinweis/texte'
 import { Bahnhofsseite, Uebersicht } from './Bahnhofsseite'
 import { beschreibungFuer, titelFuer } from './texte'
 import type { Bahnhofsdaten } from './typen'
@@ -50,6 +51,8 @@ function dokument(o: {
     '<head>',
     '<meta charset="UTF-8" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    // Apples Banner für die App, nur in Safari auf iPhone und iPad (Spec 2026-12-14).
+    `<meta name="apple-itunes-app" content="${maskiere(bannerInhalt())}" />`,
     `<title>${t}</title>`,
     `<meta name="description" content="${b}" />`,
     `<link rel="canonical" href="${url}" />`,

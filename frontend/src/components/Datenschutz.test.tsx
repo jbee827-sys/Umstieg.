@@ -62,14 +62,17 @@ describe('Datenschutzerklaerung sagt, was die App wirklich tut', () => {
     expect(text).toMatch(/Solange du nichts wählst/)
   })
 
-  // Seit 06.12.2026: Die Glühbirne (apphinweis/gluehbirne.js) merkt sich,
-  // dass der Hinweis auf die App gesehen wurde - erst nach dem Schließen.
-  it('benennt den Hinweis auf die App im localStorage', () => {
+  // Seit 14.12.2026 (Spec 2026-12-14): nur iPhone/iPad, das Schließen gilt
+  // für die Sitzung (sessionStorage), der alte localStorage-Eintrag wird gelöscht.
+  it('benennt den Hinweis auf die App im sessionStorage', () => {
     const text = zeige()
     expect(text).toMatch(/Der Hinweis auf die App/)
-    expect(text).toMatch(/In der Eingabe unter dem „i“ und auf den Bahnhofsseiten über der Überschrift/)
-    expect(text).toMatch(/localStorage\s*das Wort „gesehen“/)
+    expect(text).toMatch(/Auf iPhone und iPad zeigt die Webseite/)
+    expect(text).toMatch(/sessionStorage\s*das Wort „geschlossen“/)
+    expect(text).toMatch(/Mit dem Ende der Sitzung/)
     expect(text).toMatch(/Vorher legt die Webseite dort nichts ab/)
+    expect(text).toMatch(/Einen früheren Eintrag „gesehen“ im\s*localStorage\s*löscht die Webseite/)
+    expect(text).toMatch(/Apples eigenes Banner/)
   })
 
   it('behauptet nicht mehr, localStorage gar nicht zu verwenden', () => {

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { bloeckeAb, cssVon, deklarationenVon } from '../testhilfen/css'
+import { BREIT_ABFRAGE } from '../aufbau/breite'
 
 /**
  * Die Übersicht hat seit dem 07.10.2026 den Aufbau der Wegseite: Die Spalte
@@ -42,7 +44,8 @@ describe('App.css: die Übersicht rollt nur innen', () => {
   it('haelt die Spalte auf Sichtfeldhoehe', () => {
     const spalte = blockFuer('.app-dashboard')
     expect(spalte).toContain('height: 100dvh')
-    expect(spalte).toContain('overflow: hidden')
+    // Senkrecht gekappt, seitlich offen fuer die Leiste (leiste-css.test.ts).
+    expect(spalte).toContain('overflow-y: clip')
   })
 
   it('laesst allein den Rollbereich rollen und schrumpfen', () => {
@@ -75,5 +78,44 @@ describe('App.css: der Bahnsteigstreifen', () => {
 describe('App.css: die Zustandsklasse gewaehlt', () => {
   it('hat keine eigene Regel, die in Routen- und Standortwahl durchschlaegt', () => {
     expect(bloeckeFuer('.gewaehlt')).toEqual([])
+  })
+})
+
+/**
+ * Im breiten Rahmen (Spec 2026-12-24) teilt die Uebersicht den Platz: links
+ * die Lage, rechts die Wahl. In der Telefonspalte sind die beiden Huellen
+ * Spalten mit dem Abstand, den vorher der Rollbereich setzte - dort aendert
+ * sich nichts.
+ */
+describe('App.css: die Uebersicht im breiten Rahmen', () => {
+  const breit = bloeckeAb(cssVon('App.css'), `@media ${BREIT_ABFRAGE}`).join(' ')
+
+  it('macht die Huellen in der Telefonspalte zu Spalten mit 18 px Abstand', () => {
+    const spalte = blockFuer('.dashboard-spalte')
+    expect(spalte).toContain('display: flex')
+    expect(spalte).toContain('flex-direction: column')
+    expect(spalte).toContain('gap: 18px')
+  })
+
+  it('stellt Lage und Wahl nebeneinander', () => {
+    const roll = deklarationenVon(breit, '.dashboard-rollbereich')
+    expect(roll).toContain('display: grid')
+    expect(roll).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)')
+    expect(roll).toContain('column-gap: 40px')
+    expect(roll).toContain('align-items: start')
+  })
+
+  it('laesst „Navigation starten“ ueber der rechten Spalte schweben', () => {
+    const knopf = deklarationenVon(breit, '.dashboard-flaeche > .knopf-schwebend')
+    expect(knopf).toContain('left: calc(50% + 20px)')
+    // Messung 24.12.2026: Mit der `width: 100%` von `.knopf-primaer` war der
+    // Knopf 1240 px breit und ragte rechts 577 px aus der Seite.
+    expect(knopf).toContain('width: auto')
+  })
+
+  it('behaelt das Polster, damit der Knopf nichts verdeckt', () => {
+    expect(blockFuer('.dashboard-rollbereich')).toContain('padding: 0 20px 76px')
+    const roll = deklarationenVon(breit, '.dashboard-rollbereich')
+    expect(roll.filter((d) => d.startsWith('padding'))).toEqual([])
   })
 })

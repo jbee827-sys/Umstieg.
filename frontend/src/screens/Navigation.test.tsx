@@ -133,3 +133,16 @@ describe('Navigation: Vorbehalte zum Bild', () => {
     expect(within(liste).queryByText(/Bahnsteigabschnitte/)).toBeNull()
   })
 })
+
+/**
+ * Im breiten Rahmen stehen Bild und Schritt nebeneinander (Spec 2026-12-24).
+ * Dafuer haelt EINE Huelle beide; in der Telefonspalte stehen sie darin
+ * untereinander wie vorher direkt in der Seite.
+ */
+describe('Navigation: Bild und Schritt in einer Flaeche', () => {
+  it('legt Schema und Schritt-Box in die Weg-Flaeche', () => {
+    const { container } = zeige(route(1, false), 0)
+    const flaeche = container.querySelector('.weg-flaeche')!
+    expect([...flaeche.children].map((k) => k.className)).toEqual(['schema-bereich', 'schrittsheet'])
+  })
+})

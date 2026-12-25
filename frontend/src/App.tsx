@@ -21,6 +21,7 @@ import { Impressum } from './components/Impressum'
 import { Daten } from './components/Daten'
 import { Angekommen } from './screens/Angekommen'
 import { Navileiste } from './components/Navileiste'
+import { Seitenrahmen } from './aufbau/Seitenrahmen'
 import { Dashboard, type StandortStand, type VariantenStand } from './screens/Dashboard'
 import { Navigation } from './screens/Navigation'
 import { Meldungen } from './screens/Meldungen'
@@ -1125,6 +1126,18 @@ function App() {
     </>
   )
 
+  // Die Leiste: einmal gebaut, `Seitenrahmen` stellt sie auf jeder Seite ans
+  // Ende des Rahmens. Bis zum 24.12.2026 stand sie hier fuenfmal.
+  const leiste = (
+    <Navileiste
+      aktuell={bildschirm}
+      hatRoute={route !== null}
+      ungelesen={ungelesen(meldungen)}
+      hervorgehoben={hervorgehoben(meldungen)}
+      onWechsel={(b) => setBildschirm(b, 'leiste')}
+    />
+  )
+
   function uebernimmVorschlag(angenommen: Meldung, danach: Bildschirm) {
     if (!angenommen.vorschlag) return
     const uebernommen = angenommen.vorschlag
@@ -1167,8 +1180,7 @@ function App() {
 
   if (bildschirm === 'angekommen' && werte) {
     return (
-      <main className="app">
-        {meldung}
+      <Seitenrahmen seite="angekommen" oben={meldung} leiste={leiste} lesbar>
         <Angekommen
           gleis={werte.gleisAb}
           {...(werte.haltestellen ? { ortText: ortsangabe(werte, 'ab') } : {})}
@@ -1185,14 +1197,7 @@ function App() {
             setBildschirm('eingabe')
           }}
         />
-        <Navileiste
-          aktuell={bildschirm}
-          hatRoute={route !== null}
-          ungelesen={ungelesen(meldungen)}
-          hervorgehoben={hervorgehoben(meldungen)}
-          onWechsel={(b) => setBildschirm(b, 'leiste')}
-        />
-      </main>
+      </Seitenrahmen>
     )
   }
 
@@ -1205,8 +1210,7 @@ function App() {
       : undefined
     const restSek = vorschau?.restSek
     return (
-      <main className="app">
-        {meldung}
+      <Seitenrahmen seite="meldungen" oben={meldung} leiste={leiste} lesbar>
         <Meldungen
           meldungen={meldungen}
           alteRoute={route}
@@ -1216,14 +1220,7 @@ function App() {
           unerreichbar={vorschau?.unerreichbar}
           onUebernehmen={(angenommen) => uebernimmVorschlag(angenommen, 'dashboard')}
         />
-        <Navileiste
-          aktuell={bildschirm}
-          hatRoute={route !== null}
-          ungelesen={ungelesen(meldungen)}
-          hervorgehoben={hervorgehoben(meldungen)}
-          onWechsel={(b) => setBildschirm(b, 'leiste')}
-        />
-      </main>
+      </Seitenrahmen>
     )
   }
 
@@ -1233,8 +1230,7 @@ function App() {
     const abgefahren =
       !!werte.abfahrtZeit && heuteUm(werte.abfahrtZeit).getTime() - jetzt < -ABGEFAHREN_KULANZ_MS
     return (
-      <main className="app app-dashboard">
-        {meldung}
+      <Seitenrahmen seite="dashboard" oben={meldung} leiste={leiste}>
         <Dashboard
           werte={werte}
           pfad={werte.haltestellen ? 'haltestelle' : 'bahnhof'}
@@ -1253,14 +1249,7 @@ function App() {
           onNavigation={() => setBildschirm('navigation')}
           onMeldungen={() => setBildschirm('meldungen')}
         />
-        <Navileiste
-          aktuell={bildschirm}
-          hatRoute={route !== null}
-          ungelesen={ungelesen(meldungen)}
-          hervorgehoben={hervorgehoben(meldungen)}
-          onWechsel={(b) => setBildschirm(b, 'leiste')}
-        />
-      </main>
+      </Seitenrahmen>
     )
   }
 
@@ -1269,8 +1258,7 @@ function App() {
     return (
       // `app-navigation`: Diese Seite rollt nicht. Kopf oben, Bild im festen
       // Bereich, Schritt-Box und Leiste unten am Rand - siehe App.css.
-      <main className="app app-navigation">
-        {meldung}
+      <Seitenrahmen seite="navigation" oben={meldung} leiste={leiste}>
         {/* Der Vorbehalt der Datenstufe steht unter dem Titel, nicht daneben:
             Dort bricht „Gleis 12 → Gleis 104" auf 360 px sonst in zwei Zeilen
             um, und die nimmt das feste Bild. */}
@@ -1329,14 +1317,7 @@ function App() {
             onBestaetigen={bestaetigeAnkunft}
           />
         )}
-        <Navileiste
-          aktuell={bildschirm}
-          hatRoute={route !== null}
-          ungelesen={ungelesen(meldungen)}
-          hervorgehoben={hervorgehoben(meldungen)}
-          onWechsel={(b) => setBildschirm(b, 'leiste')}
-        />
-      </main>
+      </Seitenrahmen>
     )
   }
 
@@ -1344,8 +1325,7 @@ function App() {
   // breiten Layout die Tafeln). Kopf und Fusszeile stehen IN ihrem
   // Rollbereich, kommen aber von hier - nur App kennt den Standort.
   return (
-    <main className="app app-eingabe">
-      {meldung}
+    <Seitenrahmen seite="eingabe" oben={meldung} leiste={leiste}>
       <Eingabe
         laden={laden}
         fehler={fehler}
@@ -1456,14 +1436,7 @@ function App() {
           void berechne(neueWerte)
         }}
       />
-      <Navileiste
-        aktuell={bildschirm}
-        hatRoute={route !== null}
-        ungelesen={ungelesen(meldungen)}
-        hervorgehoben={hervorgehoben(meldungen)}
-        onWechsel={(b) => setBildschirm(b, 'leiste')}
-      />
-    </main>
+    </Seitenrahmen>
   )
 }
 

@@ -14,7 +14,8 @@ describe('App.css: die Eingabe', () => {
   it('haelt die Spalte auf Sichtfeldhoehe', () => {
     const spalte = deklarationenVon(css, '.app-eingabe')
     expect(spalte).toContain('height: 100dvh')
-    expect(spalte).toContain('overflow: hidden')
+    // Senkrecht gekappt, seitlich offen fuer die Leiste (leiste-css.test.ts).
+    expect(spalte).toContain('overflow-y: clip')
   })
 
   it('laesst den Rollbereich rollen und schrumpfen', () => {
@@ -69,8 +70,10 @@ describe('App.css: breites Layout der Eingabe', () => {
     )
   })
 
-  it('wird ab 700 px breiter als die Telefonspalte', () => {
-    expect(deklarationenVon(ab700, '.app-eingabe')).toContain('max-width: 1280px')
+  it('wird ab 700 px breiter als die Telefonspalte - im Rahmen aller Seiten', () => {
+    // Seit dem 24.12.2026 keine eigene Breite der Eingabe mehr: Der Rahmen ist
+    // auf jeder Seite gleich (rahmen-breite-css.test.ts).
+    expect(deklarationenVon(ab700, '.app')).toContain('max-width: var(--rahmen-breit)')
   })
 
   it('stellt ab 900 px Formular, Ankunft und Abfahrt nebeneinander', () => {

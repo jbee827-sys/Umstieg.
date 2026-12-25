@@ -29,6 +29,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Bahnhofsseiten: versteckt, bis gluehbirne-seiten.js ein iOS-Gerät erkennt;
+   display: grid oben darf das nicht überstimmen. */
+.gluehbirne-knopf[hidden] {
+  display: none;
+}
+
 .gluehbirne-knopf:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
@@ -48,15 +54,6 @@
   animation: gluehbirne-glimmen 2.4s ease-in-out infinite;
 }
 
-/* Gesehen: 20 % kleiner, ohne Strahlen, ohne Leuchten. */
-.gluehbirne-knopf[data-zustand='gesehen'] svg {
-  width: 32px;
-  height: 32px;
-}
-
-.gluehbirne-knopf[data-zustand='gesehen'] .gluehbirne-strahlen {
-  display: none;
-}
 
 @keyframes gluehbirne-glimmen {
   0%,
@@ -76,7 +73,7 @@
   z-index: 30;
   width: min(240px, calc(100vw - 32px));
   box-sizing: border-box;
-  padding: 14px 16px;
+  padding: 14px 44px 14px 16px;
   background: var(--color-bg);
   color: var(--color-text);
   border: 2px solid var(--color-text);
@@ -112,11 +109,17 @@
   font-weight: 600;
 }
 
-/* „Umstieg“ führt zum App Store (10.12.2026): unterstrichen, in Schriftfarbe -
-   auch auf den Bahnhofsseiten, wo `.bahnhofsseite a` sonst Rot setzt (diese
-   Datei steht dort nach den Seitenregeln). */
-.gluehbirne-blase a {
-  color: inherit;
+.gluehbirne-blase .gluehbirne-linkzeile {
+  margin-top: 10px;
+}
+
+/* Seit 14.12.2026 (Julian): sichtbarer Link unter dem Satz, blau und
+   unterstrichen - bewusste Ausnahme von DESIGN.md, wo es kein Blau gibt.
+   #0b57d0 auf Weiß 6,6:1, #8ab4f8 auf der Nachtfläche 8,1:1. Zwei Klassen,
+   damit `.bahnhofsseite a` (Rot) auf den Bahnhofsseiten nicht gewinnt. */
+.gluehbirne-blase .gluehbirne-link {
+  color: #0b57d0;
+  font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
@@ -128,15 +131,45 @@
   border-radius: 4px;
 }
 
+/* Das × oben rechts: 44 px Tippfläche (DESIGN.md), ohne Rahmen. */
+.gluehbirne-zu {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gluehbirne-zu:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -4px;
+  border-radius: var(--radius-gross);
+}
+
 /* Im Dunkeln hebt sich die Blase etwas vom Grund ab (Entwurf: #222120). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-darstellung='hell']) .gluehbirne-blase {
     background: var(--color-surface);
   }
+  :root:not([data-darstellung='hell']) .gluehbirne-blase .gluehbirne-link {
+    color: #8ab4f8;
+  }
 }
 
 :root[data-darstellung='dunkel'] .gluehbirne-blase {
   background: var(--color-surface);
+}
+
+:root[data-darstellung='dunkel'] .gluehbirne-blase .gluehbirne-link {
+  color: #8ab4f8;
 }
 
 @keyframes gluehbirne-auf {

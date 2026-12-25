@@ -1,57 +1,78 @@
-import { useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { istApp } from '../plattform/istApp'
 import { GluehbirneSymbol } from './GluehbirneSymbol'
 import { HinweisText } from './HinweisText'
-import { KNOPF_NAME, SCHLUESSEL } from './texte'
+import { GESCHLOSSEN, KNOPF_NAME, SCHLUESSEL } from './texte'
+import { diesesGeraet, istIosGeraet, istSafariAufIos } from './zielgeraet'
 import './gluehbirne.css'
 
 /**
  * Hinweis auf die App: eine Glühbirne unter dem „i“ im Kopf der Eingabe
  * (Entwurf vom 06.12.2026, Design-Leinwand „Umstieg – App-Store-Glühbirne“).
  *
- * - Neu: Die Linien leuchten und glimmen.
- * - Antippen öffnet die Sprechblase, erneutes Antippen schließt sie.
- * - Nach dem Schließen ist die Birne 20 % kleiner und leuchtet nicht mehr -
- *   auch beim nächsten Besuch. Dafür liegt im localStorage das Wort
- *   „gesehen“ (Datenschutzerklärung, „Der Hinweis auf die App“). Vorher
- *   liegt dort nichts.
+ * Seit 14.12.2026 (Spec 2026-12-14, Weg C, Julian):
+ * - Nur auf iPhone und iPad außerhalb von Safari (zielgeraet.ts), nicht in
+ *   der App selbst. In Safari zeigt iOS Apples eigenes Banner (index.html,
+ *   `apple-itunes-app`) - dort gar keine Glühbirne (Julian, 14.12.2026).
+ * - Die Blase klappt beim Laden einmal von selbst auf.
+ * - Schließen (×, Esc oder erneutes Tippen auf die Birne) lässt Birne und
+ *   Blase für den Rest der Sitzung verschwinden: `sessionStorage`
+ *   „geschlossen“ (Datenschutzerklärung, „Der Hinweis auf die App“). Vorher
+ *   liegt dort nichts; den alten `localStorage`-Eintrag „gesehen“ löscht sie.
  *
  * Sie steht im Kopf, nicht fest über der Seite: Der Kopf liegt im
  * Rollbereich der Eingabe, und die Birne soll mit dem „i“ rollen (Julian,
- * 06.12.2026). In der App selbst erscheint sie nicht. Auf den Bahnhofsseiten
- * steht dieselbe Birne als Markup (GluehbirneStatisch, gluehbirne-seiten.js).
+ * 06.12.2026). Auf den Bahnhofsseiten steht dieselbe Birne als Markup
+ * (GluehbirneStatisch, gluehbirne-seiten.js).
  */
-function schonGesehen(): boolean {
+function schonGeschlossen(): boolean {
   try {
-    return localStorage.getItem(SCHLUESSEL) === 'gesehen'
+    return sessionStorage.getItem(SCHLUESSEL) === GESCHLOSSEN
   } catch {
     return false
   }
 }
 
-function merkeGesehen(): void {
+function merkeGeschlossen(): void {
   try {
-    localStorage.setItem(SCHLUESSEL, 'gesehen')
+    sessionStorage.setItem(SCHLUESSEL, GESCHLOSSEN)
   } catch {
-    // Speicher gesperrt (privates Fenster): Dann leuchtet sie beim nächsten
-    // Besuch eben wieder.
+    // Speicher gesperrt: Dann kommt sie beim nächsten Laden eben wieder.
+  }
+}
+
+function loescheAltenEintrag(): void {
+  try {
+    localStorage.removeItem(SCHLUESSEL)
+  } catch {
+    // gesperrt - dann liegt dort auch nichts
   }
 }
 
 export function Gluehbirne() {
-  const [offen, setOffen] = useState(false)
-  const [gesehen, setGesehen] = useState(schonGesehen)
+  const [geraet] = useState(diesesGeraet)
+  const [geschlossen, setGeschlossen] = useState(schonGeschlossen)
+  const [offen, setOffen] = useState(true)
   const blasenId = useId()
+  const sichtbar = !istApp() && istIosGeraet(geraet) && !istSafariAufIos(geraet) && !geschlossen
 
-  if (istApp()) return null
+  useEffect(loescheAltenEintrag, [])
 
-  function tippen() {
-    if (offen && !gesehen) {
-      setGesehen(true)
-      merkeGesehen()
+  const schliessen = useCallback(() => {
+    merkeGeschlossen()
+    setGeschlossen(true)
+  }, [])
+
+  useEffect(() => {
+    if (!sichtbar || !offen) return
+    const taste = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') schliessen()
     }
-    setOffen(!offen)
-  }
+    document.addEventListener('keydown', taste)
+    return () => document.removeEventListener('keydown', taste)
+  }, [sichtbar, offen, schliessen])
+
+  if (!sichtbar) return null
 
   return (
     <>
@@ -61,13 +82,13 @@ export function Gluehbirne() {
         aria-label={KNOPF_NAME}
         aria-expanded={offen}
         aria-controls={blasenId}
-        data-zustand={gesehen ? 'gesehen' : 'neu'}
-        onClick={tippen}
+        data-zustand="neu"
+        onClick={() => (offen ? schliessen() : setOffen(true))}
       >
         <GluehbirneSymbol />
       </button>
       <div className="gluehbirne-blase" id={blasenId} hidden={!offen}>
-        {offen && <HinweisText />}
+        {offen && <HinweisText onSchliessen={schliessen} />}
       </div>
     </>
   )

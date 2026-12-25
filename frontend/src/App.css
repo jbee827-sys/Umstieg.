@@ -1,7 +1,10 @@
 /* Mobil zuerst: eine Spalte, max. 430 px, große Touch-Ziele (min. 44 px). */
 
 .app {
-  max-width: 430px;
+  /* Der Rahmen - auf jeder Seite derselbe; im breiten Layout unten
+     `--rahmen-breit`. Keine Seite setzt eine eigene Breite
+     (rahmen-breite-css.test.ts). */
+  max-width: var(--rahmen-schmal);
   margin: 0 auto;
   /*
    * `dvh` nach `vh`: Auf dem Handy zaehlt `100vh` die Adressleiste mit, die
@@ -45,7 +48,15 @@
 .app-navigation {
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  /*
+   * Nur senkrecht kappen, und mit `clip` statt `hidden` (23.12.2026): Die
+   * Leiste reicht seitlich ueber die Spalte hinaus bis an den Bildrand
+   * (`.navileiste`). `hidden` schnitte sie auf die Spaltenbreite zurueck und
+   * liesse sich mit `visible` nicht kombinieren. Seitlich kappt `html`.
+   * Gilt ebenso fuer `.app-dashboard` und `.app-eingabe`.
+   */
+  overflow-x: visible;
+  overflow-y: clip;
 }
 
 /*
@@ -65,7 +76,8 @@
 .app-dashboard {
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
 }
 /* Rollbereich und schwebender Knopf - die Bezugsflaeche des Knopfs. */
 .dashboard-flaeche {
@@ -90,6 +102,14 @@
      Sonst bliebe das Letzte am Ende des Rollens unter dem Knopf. */
   margin: 0 -20px;
   padding: 0 20px 76px;
+}
+/* Die zwei Spalten des breiten Rahmens (Lage, Wahl). In der Telefonspalte
+   stehen sie untereinander und setzen den Abstand, den vorher der
+   Rollbereich zwischen seinen Kindern setzte. */
+.dashboard-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 /*
@@ -1438,6 +1458,16 @@
   min-height: 0;
   margin: 0;
 }
+/* Bild und Schritt-Box zusammen (Spec 2026-12-24) - der dehnbare Teil der
+   Seite. Darin dehnt sich das Bild, die Schritt-Box bleibt fest; der
+   Abstand ist der, den vorher `.app` zwischen beiden setzte. */
+.weg-flaeche {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 18px;
+}
 
 .schema-flaeche {
   width: 100%;
@@ -1449,10 +1479,32 @@
 /* Untere Navigationsleiste. sticky statt fixed: Der Inhalt darueber soll
    scrollen, die Leiste aber nie ueber dem letzten Element kleben. */
 .navileiste {
+  /* Breiteste Knopfgruppe - vier Knoepfe ueber 1400 px waeren keine Leiste
+     mehr. Dieselbe Breite wie die lesbare Spalte, auf derselben Achse. */
+  --leiste-gruppe: var(--inhalt-lesbar);
   position: sticky;
   bottom: 0;
   display: flex;
   gap: 4px;
+  /*
+   * Die Leiste gehoert dem Bildschirm, nicht der Seite (23.12.2026).
+   *
+   * Sie steht als letztes Kind in der Spalte jeder Seite, und die Spalten
+   * sind verschieden breit: die Eingabe ab 700 px bis 1280 px, alle anderen
+   * 430 px. Auf dem iPad sprang die Leiste deshalb bei jedem Seitenwechsel
+   * zwischen 1240 und 390 px - und weil sie als `view-transition-name`
+   * stillstehen soll, zog der Uebergang den Sprung als Groessenanimation
+   * sichtbar nach. Derselbe Fehlertyp wie am 03.09.2026 (die Leiste sass an
+   * drei Hoehen): Ihre Lage hing an der Seite, in der sie steckt.
+   *
+   * Jetzt reicht sie immer ueber das ganze Sichtfeld - `50% - 50vw` hebt
+   * die Mitte der Spalte gegen die Mitte des Bildschirms auf - und die
+   * Knopfgruppe steht mittig, hoechstens `--leiste-gruppe` breit. Breite und
+   * Lage haengen damit an keiner Seite mehr. Seitenregeln fuer `.navileiste`
+   * gibt es nicht; `leiste-css.test.ts` haelt das fest.
+   */
+  align-self: stretch;
+  margin-inline: calc(50% - 50vw);
   /*
    * `auto`, nicht `24px`. Die Leiste ist das letzte Kind der Spalte `.app`;
    * `sticky` haelt sie nur dann unten, wenn es ueberhaupt etwas zu rollen
@@ -1463,7 +1515,10 @@
    * beim Rollen langer Seiten weiter am unteren Rand.
    */
   margin-top: auto;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  /* Seitlich die Kamerakerbe eines Handys quer, unten der Home-Balken. */
+  padding: 8px max(calc(8px + env(safe-area-inset-right)), calc((100vw - var(--leiste-gruppe)) / 2))
+    calc(8px + env(safe-area-inset-bottom))
+    max(calc(8px + env(safe-area-inset-left)), calc((100vw - var(--leiste-gruppe)) / 2));
   background: var(--color-bg);
   border-top: 1px solid var(--color-neutral-300);
   /*
@@ -1578,6 +1633,8 @@
   background: var(--color-neutral-100);
 }
 .schema-bandkopf {
+  /* Schrumpfen darf im festen Band nur das Bild (24.12.2026). */
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -1628,6 +1685,9 @@
 }
 /* accent-700 statt accent: dunkel genug für 12 px auf hellem Grund. */
 .schema-bandfuss {
+  /* Nicht schrumpfen: Im breiten Schema wollte das Bild hoeher werden, und
+     die Fusszeile wurde unten abgeschnitten (Sichtpruefung 24.12.2026). */
+  flex: none;
   margin: 6px 0 0;
   font-size: 0.667rem;
   font-weight: 700;
@@ -1977,9 +2037,17 @@
   min-height: 33dvh;
   background: var(--color-gruen);
   color: var(--color-bg);
-  /* Bis an den Rand statt als Karte: hebt das Polster von `.app` auf. */
-  margin: calc(-24px - env(safe-area-inset-top)) -20px 0;
-  padding: calc(26px + env(safe-area-inset-top)) 20px 26px;
+  /*
+   * Bis an den Rand statt als Karte: oben hebt sie das Polster von `.app`
+   * auf, seitlich reicht sie bis an den Bildschirmrand (24.12.2026, vorher
+   * bis an den Spaltenrand mit -20 px - am Handy dasselbe). Der Text steht in
+   * der lesbaren Spalte.
+   */
+  margin: calc(-24px - env(safe-area-inset-top)) 0 0;
+  margin-inline: calc(50% - 50vw);
+  /* `100%` ist die lesbare Spalte: Der Text steht buendig mit ihr, auch
+     am Handy quer, wo sie 390 px schmal ist. */
+  padding: calc(26px + env(safe-area-inset-top)) max(20px, calc((100vw - 100%) / 2)) 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2037,7 +2105,7 @@
 }
 .stoermeldung-inhalt {
   width: 100%;
-  max-width: 430px;
+  max-width: var(--rahmen-schmal);
   margin: 0 auto;
   padding: 20px 20px 22px;
 }
@@ -2831,7 +2899,8 @@
 .app-eingabe {
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
 }
 .eingabe-flaeche {
   position: relative;
@@ -2841,6 +2910,22 @@
   flex-direction: column;
   gap: 18px;
 }
+/*
+ * Die lesbare Spalte kurzer Seiten (Meldungen, Angekommen; `Seitenrahmen` mit
+ * `lesbar`). In der Telefonspalte wirkungslos - sie ist schmaler als 560 px,
+ * und die Huelle setzt denselben Abstand wie `.app`. Im breiten Rahmen
+ * steht der Inhalt mittig, auf einer Achse mit der Knopfgruppe der Leiste,
+ * statt ueber 1240 px auseinanderzulaufen.
+ */
+.bildschirm-lesbar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: var(--inhalt-lesbar);
+  margin-inline: auto;
+}
+
 /* Unten so viel Polster wie Knopf und sein Abstand hoch sind, plus Luft:
    Sonst bliebe die Fusszeile am Ende des Rollens unter dem Knopf. */
 .eingabe-rollbereich {
@@ -3020,8 +3105,10 @@
 /* Dieselbe Abfrage wie `BREIT_ABFRAGE` in `aufbau/breite.ts`: Breite UND
    Hoehe - ein Handy quer bleibt bei der Telefonspalte. */
 @media (min-width: 700px) and (min-height: 600px) {
-  .app-eingabe {
-    max-width: 1280px;
+  /* Der breite Rahmen - fuer JEDE Seite, nicht nur die Eingabe (Spec
+     2026-12-24). Wie die Seiten ihn fuellen, steht bei ihnen. */
+  .app {
+    max-width: var(--rahmen-breit);
   }
   .eingabe-flaeche {
     display: grid;
@@ -3050,13 +3137,57 @@
     grid-area: knopf;
     position: static;
   }
-  /* Vier Knoepfe ueber 1400 px waeren keine Leiste mehr. */
-  .app-eingabe .navileiste {
-    padding-inline: max(8px, calc((100% - 560px) / 2));
+  /*
+   * Die Uebersicht im breiten Rahmen (Spec 2026-12-24): links die Lage
+   * (Bahnhof, Ampel, Gleise), rechts die Wahl (Standort, Route, Hinweise).
+   * Gedehnt auf 1240 px liefe eine Spalte zu weit auseinander. Das Polster
+   * unten bleibt fuer beide - der Knopf schwebt nur ueber der rechten, und
+   * deren Letztes darf nicht unter ihm enden.
+   */
+  .dashboard-rollbereich {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  /* „Navigation starten" gehoert zur Wahl: ueber der rechten Spalte, ab
+     ihrer Kante (halbe Breite plus halber Spaltenabstand). */
+  /* `width: auto`: Mit den 100 % von `.knopf-primaer` war er neben `left`
+     1240 px breit und ragte rechts aus der Seite (Messung 24.12.2026). */
+  .dashboard-flaeche > .knopf-schwebend {
+    left: calc(50% + 20px);
+    width: auto;
   }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
+  /*
+   * Der Weg im breiten Rahmen: das Bild links ueber die volle Hoehe, der
+   * Schritt rechts. In der Telefonspalte teilen sich beide die Hoehe, und
+   * das Bild nimmt nur, was die Schritt-Box uebrig laesst. Die Schritt-Box
+   * steht oben, auf Hoehe des aktiven Bandes: unten buendig sprang der Blick
+   * diagonal von links oben nach rechts unten (Sichtpruefung 24.12.2026).
+   * Klappt sie die Karte auf, rollt sie in sich, statt die Seite zu
+   * verlaengern (die Seite rollt nicht). Erst ab 900 px wie die drei
+   * Spalten der Eingabe: Auf einem iPad 11" hochkant (834 px) blieben dem
+   * Bild sonst 362 px, schmaler als am Handy (Messung 24.12.2026).
+   */
+  .weg-flaeche {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  .weg-flaeche > .schrittsheet {
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  /* Buendig mit dem aktiven Band: Das Ebenenschema haelt oben ANKER_H frei
+     (schema/masse.ts, 56 px), die Karte des Haltestellenpfads nicht. */
+  .weg-flaeche > .schema-bereich:not(.haltestellen-bild) + .schrittsheet {
+    margin-top: 56px;
+  }
   /* Rechts nur in den Spaltenabstand: Mit den -20 px des Handys ragte die
      Rollleiste 2 px in die Ankunftstafel (Sichtpruefung 11.10.2026). */
   .eingabe-rollbereich {
@@ -3088,6 +3219,14 @@
 .quelle-weg {
   view-transition-name: quelle-weg;
 }
+/*
+ * Stillstehen kann nur, was auf jeder Seite gleich gross ist und gleich
+ * liegt - sonst zieht der Uebergang den Unterschied als Groessenanimation
+ * nach (die Leiste bis zum 23.12.2026). Leiste und Stoermeldung haengen am
+ * Sichtfeld, das Echtzeit-Banner am Rahmen, und der ist seit dem 24.12.2026
+ * auf jeder Seite gleich breit. Vom 23. bis 24.12. blendete das Banner im
+ * breiten Layout mit der Seite ueber, weil die Eingabe dort breiter war.
+ */
 ::view-transition-old(root) {
   animation-duration: var(--dauer-normal);
 }
