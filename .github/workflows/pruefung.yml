@@ -8,6 +8,8 @@
 # frontend / backend: Lint und Typprüfung, Tests, Build - in getrennten
 #   Aufträgen auf getrennten Maschinen (lokal nie gleichzeitig: dort erzeugt
 #   das falsche Zeitüberschreitungen).
+# geraete: misst die gebaute App in acht Bildschirmgrößen (Leiste, waagerechtes
+#   Rollen, Tippflächen) - jsdom rechnet kein Layout.
 # abhaengigkeiten: `npm audit` - BLOCKIERT bei hohen Lücken in dem, was
 #   ausgeliefert wird (`--omit=dev`); Lücken in Entwicklungswerkzeugen werden
 #   nur gemeldet, Updates kommen über Dependabot (.github/dependabot.yml).
@@ -43,6 +45,25 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  geraete:
+    name: Gerätematrix (Chromium, WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium webkit
+      - run: npm run build
+      - run: npm run test:geraete
 
   backend:
     name: Backend (Lint, Tests, Build)

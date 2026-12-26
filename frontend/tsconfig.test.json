@@ -40,6 +40,7 @@
     "src/**/*.test.tsx",
     "src/testhilfen",
     "src/test-setup.ts",
-    "src/aufbau/testbreite.ts"
+    "src/aufbau/testbreite.ts",
+    "geraetematrix"
   ]
 }

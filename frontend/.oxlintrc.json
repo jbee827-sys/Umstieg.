@@ -14,6 +14,9 @@
     "perf": "error"
   },
 
+  // Playwright bedient EINE Seite Schritt fuer Schritt; parallel waere falsch.
+  "overrides": [{ "files": ["geraetematrix/**"], "rules": { "no-await-in-loop": "off" } }],
+
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],

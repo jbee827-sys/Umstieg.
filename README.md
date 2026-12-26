@@ -184,6 +184,14 @@ npm test
 npm run lint      # oxlint + tsc --noEmit
 ```
 
+**Gerätematrix** (in `frontend/`): misst die gebaute App in Chromium und WebKit
+in acht Bildschirmgrößen, ohne Backend.
+
+```bash
+npx playwright install chromium webkit   # einmalig
+npm run build && npm run test:geraete
+```
+
 Die Backend-Tests laufen mit `TZ=UTC` wie die Produktion.
 
 ## Datenschutz

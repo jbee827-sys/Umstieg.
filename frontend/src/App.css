@@ -227,11 +227,14 @@
   cursor: pointer;
 }
 
-/* 34 px sieht man, 44 px trifft man: Die Trefferfläche reicht über den Rand. */
+/* 34 px sieht man, 44 px trifft man: Die Trefferfläche reicht über den Rand.
+   `inset` zählt ab der Innenkante des 2-px-Rands (innen 30 px). Nach oben
+   steht sie nicht über: Dort schneidet der Rollbereich der Eingabe sie ab.
+   Breite 7 + 30 + 7, Höhe 2 + 30 + 12 = 44. */
 .tour-knopf::after {
   content: '';
   position: absolute;
-  inset: -5px;
+  inset: -2px -7px -12px;
 }
 
 .tour-knopf:focus-visible {

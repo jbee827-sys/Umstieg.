@@ -34,3 +34,6 @@ dist-abzug/
 # App-Bau (npm run build:app) - erzeugt, nie ins Repo. Was davon ins
 # iOS-Projekt kopiert wird (ios/App/App/public), schliesst ios/.gitignore aus.
 dist-app/
+
+# Geraetematrix (npm run test:geraete): Testbrowser, Fotos, Zwischenablage
+.playwright/
