@@ -10,6 +10,7 @@
 #   das falsche Zeitüberschreitungen).
 # geraete: misst die gebaute App in acht Bildschirmgrößen (Leiste, waagerechtes
 #   Rollen, Tippflächen) - jsdom rechnet kein Layout.
+# datenbank: Migrationen und pgTAP-Tests gegen eine lokale Supabase (Docker).
 # abhaengigkeiten: `npm audit` - BLOCKIERT bei hohen Lücken in dem, was
 #   ausgeliefert wird (`--omit=dev`); Lücken in Entwicklungswerkzeugen werden
 #   nur gemeldet, Updates kommen über Dependabot (.github/dependabot.yml).
@@ -82,6 +83,28 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  datenbank:
+    name: Datenbank (Migrationen, Rechte)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend
+      - name: Lokale Supabase mit allen Migrationen
+        run: backend/node_modules/.bin/supabase db start
+      - name: pgTAP
+        run: |
+          set -o pipefail
+          backend/node_modules/.bin/supabase test db 2>&1 | tee test.log || {
+            grep -E 'not ok|# |ERROR|Failed|Result' test.log | head -30 | sed 's/^/::error::/'
+            exit 1
+          }
 
   abhaengigkeiten:
     name: Abhängigkeiten (npm audit)

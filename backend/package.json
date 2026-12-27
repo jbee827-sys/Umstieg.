@@ -11,6 +11,7 @@
     "start:prod": "node dist/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:db": "node scripts/test-db.mjs",
     "lint": "oxlint && tsc --noEmit",
     "bahnhofsseiten": "tsx scripts/bahnhofsseiten-daten.ts",
     "vorfuehrdaten": "tsx scripts/vorfuehrdaten.ts"
@@ -24,6 +25,8 @@
     "nodemailer": "^10.5.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-pgtap": "0.1.4",
     "@types/node": "^22.15.0",
     "@types/nodemailer": "^8.0.2",
     "oxlint": "^1.81.0",

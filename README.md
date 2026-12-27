@@ -192,6 +192,13 @@ npx playwright install chromium webkit   # einmalig
 npm run build && npm run test:geraete
 ```
 
+**Datenbank** (in `backend/`): spielt `supabase/migrations` in ein lokales
+Postgres (PGlite, ohne Docker) und führt `supabase/tests` aus.
+
+```bash
+npm run test:db
+```
+
 Die Backend-Tests laufen mit `TZ=UTC` wie die Produktion.
 
 ## Datenschutz
