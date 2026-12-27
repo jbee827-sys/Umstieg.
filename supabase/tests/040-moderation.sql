@@ -53,7 +53,7 @@ select is(test.als('autor', $$select meine_beitraege()->0->>'status'$$), 'gesper
 select is(test.als('k1', format('select widersprechen(%L, %L)', (select id from intern.mitteilung where art = 'beitrag_gesperrt'), 'Bitte pruefen')), 'FEHLER nicht_gefunden', 'fremder Widerspruch');
 select is(test.als('autor', format('select widersprechen(%L, %L)', (select id from intern.mitteilung where art = 'beitrag_gesperrt'), 'Bitte pruefen')), '', 'Widerspruch');
 select is(test.als('mod', $$select moderation_liste()->'beitraege'->0->>'widerspruch'$$, 'mod@example.org'), 'Bitte pruefen', 'in der Liste');
-select is(test.e('mod', 'wiederherstellen', null, 'mod@example.org'), '', 'Wiederherstellen'); select is(test.st(), 'sichtbar', 'wieder da');
+select test.weiter('1 minute'); select is(test.e('mod', 'wiederherstellen', null, 'mod@example.org'), '', 'Wiederherstellen'); select is(test.st(), 'sichtbar', 'wieder da');
 select is(test.als('autor', $$select meine_mitteilungen()->0->>'art'$$), 'beitrag_wiederhergestellt', 'Mitteilung dazu');
 
 -- Schwere Gruende, Sperren mit Begruendung
