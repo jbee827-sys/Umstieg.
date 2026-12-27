@@ -8,5 +8,5 @@ Spec: [`2026-12-27-community-datenbank-design.md`](../specs/2026-12-27-community
 - [x] 4. Hinweise und Reaktionen: alle Fälle aus `07` Abschnitt 8 (`030`)
 - [x] 5. Melden, Moderation, Mitteilungen, Zeitlauf (`040`)
 - [x] 6. Rechte-Matrix (`090`)
-- [ ] 7. `db push` nach `umstieg-test`, Startliste, Beispieldaten, Gegenprobe mit echtem Clerk-Token
-- [ ] 8. CI grün, Übernahme in `feat/community`, Protokoll
+- [x] 7. `db push` nach `umstieg-test`, Startliste, Beispieldaten, Gegenprobe mit echtem Clerk-Token
+- [x] 8. CI grün, Übernahme in `feat/community`, Protokoll
