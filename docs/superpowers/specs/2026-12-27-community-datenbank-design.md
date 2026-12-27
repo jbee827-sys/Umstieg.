@@ -46,6 +46,8 @@ Community eingeschaltet, Profil vorhanden, nicht gesperrt, Tagesgrenze frei
 
 ## Regeln, die hier festgelegt wurden
 
+- **Barrierefrei** schließt Treppe und Rolltreppe aus, solange weder Aufzug noch
+  Rampe angegeben ist (Julian, 27.12.2026).
 - **`reagieren` ist eindeutig statt umschaltend:** Die Oberfläche schickt die
   gewünschte Reaktion oder `null` zum Zurücknehmen. So verfälscht eine doppelt
   gesendete Anfrage nichts. Erneutes „Aktuell“ nach 24 h erneuert den Zeitpunkt.

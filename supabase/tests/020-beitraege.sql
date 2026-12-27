@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(48);
+select plan(50);
 select test.um('2027-01-10 12:00+01');
 insert into intern.wortliste (wort, art) values ('testschimpf', 'teil');
 select test.konto(k) from unnest(array['user_a', 'user_b', 'user_c', 'user_d', 'user_e']) k;
@@ -21,6 +21,8 @@ select is(test.neu('user_a', '{"eva":"abc"}'), 'FEHLER angabe_fehlt', 'EVA-Numme
 select is(test.neu('user_a', '{"status":"sichtbar"}'), 'FEHLER feld_unbekannt', 'fremde Felder abgewiesen');
 select is(test.neu('user_a', '{"barrierefrei":true,"bausteine":{"anlagen":["treppe"]}}'), 'FEHLER treppe_barrierefrei', 'barrierefrei ueber Treppe');
 select matches(test.neu('user_a', '{"barrierefrei":true,"titel":"Mit Aufzug","bausteine":{"anlagen":["treppe","aufzug"]}}'), '^[0-9a-f-]{36}$', 'mit Aufzug erlaubt');
+select is(test.neu('user_a', '{"barrierefrei":true,"bausteine":{"anlagen":["rolltreppe"]}}'), 'FEHLER treppe_barrierefrei', 'barrierefrei ueber Rolltreppe');
+select matches(test.neu('user_a', '{"barrierefrei":true,"titel":"Rampe daneben","bausteine":{"anlagen":["rolltreppe","rampe"]}}'), '^[0-9a-f-]{36}$', 'Rolltreppe mit Rampe erlaubt');
 select is(test.neu('user_a', '{"gleis_ab":"14"}'), 'FEHLER gleiches_gleis', 'gleiches Gleis');
 select matches(test.neu('user_a', '{"gleis_ab":"14","bausteine":{"abschnitt":"C"}}'), '^[0-9a-f-]{36}$', 'gleiches Gleis mit Abschnitt');
 select is(test.neu('user_a', '{"gehzeit_sek":20}'), 'FEHLER rueckfrage_gehzeit', 'Rueckfrage kurze Zeit');
