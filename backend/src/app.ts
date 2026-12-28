@@ -6,6 +6,7 @@ import Fastify, {
   type FastifyInstance,
   type FastifyServerOptions,
 } from 'fastify';
+import { adresseVon } from './core/aufrufer.js';
 import { holeAnlagen } from './clients/fasta.js';
 import { overpassQuery, protokolliereVersuch } from './clients/overpass.js';
 import { erzeugeOverpassPausen } from './clients/overpass-pausen.js';
@@ -171,9 +172,9 @@ export function buildApp(
      * gleichzeitig aussperren. Genau daran scheitern solche Konfigurationen
      * ueblicherweise - sie sehen richtig aus und zaehlen den Falschen.
      *
-     * Vertretbar, weil ausschliesslich hinter dem Fly-Proxy betrieben, der
-     * `X-Forwarded-For` selbst setzt. Direkt aus dem Netz erreichbar waere der
-     * Wert faelschbar und die Grenze umgehbar.
+     * Fuer Grenzen reicht das nicht: Der erste Eintrag von
+     * `X-Forwarded-For` stammt vom Aufrufer. Sie zaehlen deshalb nach
+     * `adresseVon` (core/aufrufer.ts).
      */
     trustProxy: true,
     /**
@@ -265,7 +266,7 @@ export function buildApp(
     global: true,
     timeWindow: '1 minute',
     max: (req) => GRENZEN[req.routeOptions?.url ?? ''] ?? STANDARD_GRENZE,
-    keyGenerator: (req) => `${req.ip}|${req.routeOptions?.url ?? 'unbekannt'}`,
+    keyGenerator: (req) => `${adresseVon(req)}|${req.routeOptions?.url ?? 'unbekannt'}`,
     /*
      * Flys Gesundheitspruefung fragt regelmaessig an. Liefe sie in die Grenze,
      * hielte die Plattform die Maschine fuer tot und startete sie neu - die
