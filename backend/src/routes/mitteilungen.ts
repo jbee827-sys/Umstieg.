@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { adresseVon } from '../core/aufrufer.js';
 import { istGueltigeEva } from '../clients/stations.js';
 import type { Plattform, ReiseAnmeldung, WachOrt, ZugDerReise } from '../core/reisewache.js';
 import type { Reisewachen } from '../core/reisewachen.js';
@@ -125,7 +126,7 @@ export function registriereMitteilungsRouten(
     const p = pruefeAnmeldung(anfrage.body);
     if (!p.ok) return antwort.code(400).send({ fehler: p.fehler });
     if (!wachen) return antwort.code(503).send({ fehler: 'nicht-eingerichtet' });
-    switch (wachen.melde(p.token, p.plattform, p.reise, anfrage.ip)) {
+    switch (wachen.melde(p.token, p.plattform, p.reise, adresseVon(anfrage))) {
       case 'ok':
         return antwort.code(204).send();
       case 'zu-viele':

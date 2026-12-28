@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { adresseVon } from '../core/aufrufer.js';
 import { erzeugeCache } from '../cache/lru.js';
 import type { HaltestellenClient } from '../clients/haltestellen.js';
 import { Ueberwachung, type LiveEreignis, type Protokoll } from '../core/ueberwachung.js';
@@ -213,7 +214,7 @@ export function registriereLiveRouten(
      * moeglich. Die Absage laeuft ueber die normale Fastify-Antwort und
      * traegt deshalb die CORS-Header von `@fastify/cors` ganz von selbst.
      */
-    const aufrufer = req.ip;
+    const aufrufer = adresseVon(req);
     if (offen >= grenzen.gesamt || (jeAufrufer.get(aufrufer) ?? 0) >= grenzen.jeAufrufer) {
       sicherheit?.melde('sse-verbindungen', route);
       return reply.code(503).send({
