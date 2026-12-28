@@ -1,6 +1,6 @@
 # Neue App-Struktur (Paket D3) – Design
 
-Stand: 27.12.2026 · **Entwurf, Freigabe durch Julian offen** · Grundlage: Konzept
+Stand: 27.12.2026 · **freigegeben von Julian** · Grundlage: Konzept
 V2.0.0 `05` (Abschnitte 2–4) und Design-Vorschau A4 (bestätigt 10.12.2026)
 
 ## Ziel
@@ -25,7 +25,7 @@ Schalter keine Wirkung (Test).
 - Ohne Reise gedämpft (`aria-disabled`), Abzeichen wie bisher.
 - Das Plus führt zur Eingabe. Die laufende Reise bleibt, bis ein neuer Umstieg
   berechnet ist.
-- **Abweichung vom Konzept (offen, E1):** „Umstieg starten“ bleibt als
+- **Abweichung vom Konzept (Julian, 27.12.2026):** „Umstieg starten“ bleibt als
   beschrifteter Knopf auf der Eingabe. Ein Plus sagt nicht „berechnen“, und
   derselbe Knopf hätte sonst je nach Seite zwei Bedeutungen.
 
@@ -40,8 +40,10 @@ Schalter keine Wirkung (Test).
 - Inhalt in D3: **Einstellungen · Etwas melden · Einführung ansehen**, unten
   klein Datenschutz · Impressum · Daten.
 - Anmelden, Beitrag erstellen, Beiträge ansehen, Meine Beiträge, Favoriten,
-  Moderation und Community-Regeln kommen mit D2 bzw. E dazu. **Bis dahin stehen
-  sie nicht da** – kein Knopf führt ins Leere.
+  Moderation und Community-Regeln kommen mit D2 bzw. E dazu. In der
+  Test-Umgebung stehen Anmelden, Beitrag erstellen, Beiträge ansehen und
+  Community-Regeln schon da und sagen, dass sie in Arbeit sind (Julian);
+  außerhalb davon erscheinen sie erst, wenn sie funktionieren.
 - **Einstellungen** (zweite Ansicht im Blatt): Gehtempo, Darstellung, anonyme
   Zählung. Das Gehtempo gilt ab der nächsten Berechnung und wird in der App
   gemerkt.

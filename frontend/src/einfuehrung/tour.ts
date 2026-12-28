@@ -3,11 +3,12 @@ import 'driver.js/dist/driver.css'
 import './einfuehrung.css'
 import { PFAD } from '../navigation/adressen'
 import { ruhigGewuenscht } from '../navigation/uebergang'
+import { neueStruktur } from '../plattform/neueStruktur'
 import daten from './daten/berlin-hbf-14-6.json'
 import { beispielEntwurf } from './beispielreise'
 import { formularStand, setzeFormularVorgabe } from './formularstand'
 import { baueAppNeu } from './neuaufbau'
-import { SCHRITTE } from './schritte'
+import { LEISTE_MIT_PLUS, SCHRITTE } from './schritte'
 import { sichere, stelleWiederHer } from './sitzungssicherung'
 import { aktiviereVorfuehrquelle, deaktiviereVorfuehrquelle, type Vorfuehrdaten } from './vorfuehrquelle'
 import { warte, ziel } from './warte'
@@ -133,7 +134,7 @@ export async function starteTour(optionen: TourOptionen = {}): Promise<void> {
       element,
       popover: {
         title: schritt.titel,
-        description: schritt.text,
+        description: schritt.ziel === 'leiste' && neueStruktur() ? LEISTE_MIT_PLUS : schritt.text,
         showButtons: zurueck ? ['previous', 'next', 'close'] : ['next', 'close'],
         nextBtnText: schritt.weiterText ?? 'Weiter',
         prevBtnText: 'Zurück',

@@ -20,6 +20,34 @@ const GROESSEN = {
 } as const
 
 const PORT = 4183
+/** Derselbe Stand als Bau der Test-Umgebung: zeigt mit `?ansicht=app` die App-Struktur. */
+const PORT_APP = 4184
+
+const groessen = Object.entries(GROESSEN).map(([name, [width, height]]) => ({ name, viewport: { width, height } }))
+
+const website = (['chromium', 'webkit'] as const).flatMap((browserName) =>
+  groessen.map(({ name, viewport }) => ({
+    name: `${browserName}-${name}`,
+    testMatch: 'rahmen.spec.ts',
+    use: { browserName, viewport },
+  })),
+)
+
+// Die App laeuft nur in WebKit und nur auf iPhone und iPad.
+const app = groessen
+  .filter(({ name }) => name !== 'desktop')
+  .map(({ name, viewport }) => ({
+    name: `app-${name}`,
+    // Die Tour einmal am Telefon, sie dauert.
+    testMatch: ['rahmen.spec.ts', 'menue.spec.ts', ...(name === 'iphone' ? ['tour.spec.ts'] : [])],
+    use: { browserName: 'webkit' as const, viewport, baseURL: `http://127.0.0.1:${PORT_APP}` },
+  }))
+
+const vorschau = (port: number, ordner: string) => ({
+  command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock --outDir ${ordner}`,
+  url: `http://127.0.0.1:${port}`,
+  reuseExistingServer: false,
+})
 
 export default defineConfig({
   testDir: './geraetematrix',
@@ -37,15 +65,6 @@ export default defineConfig({
     contextOptions: { reducedMotion: 'reduce' },
     screenshot: 'only-on-failure',
   },
-  projects: (['chromium', 'webkit'] as const).flatMap((browserName) =>
-    Object.entries(GROESSEN).map(([name, [width, height]]) => ({
-      name: `${browserName}-${name}`,
-      use: { browserName, viewport: { width, height } },
-    })),
-  ),
-  webServer: {
-    command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
-    url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: false,
-  },
+  projects: [...website, ...app],
+  webServer: [vorschau(PORT, 'dist'), vorschau(PORT_APP, 'dist-geraete')],
 })

@@ -9,6 +9,8 @@ interface SeitenrahmenProps {
   oben?: ReactNode
   /** Die Navileiste - in `App` einmal gebaut, hier immer zuletzt. */
   leiste: ReactNode
+  /** ☰ der App (components/Kopfmenue.tsx) - auf der Website keins. */
+  menue?: ReactNode
   /** Kurze Seiten: Inhalt in einer lesbaren Spalte (`--inhalt-lesbar`). */
   lesbar?: boolean
   children: ReactNode
@@ -24,9 +26,10 @@ interface SeitenrahmenProps {
  * Jetzt ist der Rahmen auf jeder Seite derselbe (`.app`, Breite aus den
  * Tokens in `index.css`); nur der Inhalt darin ordnet sich je Seite an.
  */
-export function Seitenrahmen({ seite, oben, leiste, lesbar = false, children }: SeitenrahmenProps) {
+export function Seitenrahmen({ seite, oben, leiste, menue, lesbar = false, children }: SeitenrahmenProps) {
   return (
-    <main className={`app app-${seite}`} data-seite={seite}>
+    <main className={`app app-${seite}${menue ? ' app-mit-menue' : ''}`} data-seite={seite}>
+      {menue}
       {oben}
       {lesbar ? <div className="bildschirm-lesbar">{children}</div> : children}
       {leiste}

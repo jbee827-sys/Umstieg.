@@ -422,6 +422,16 @@ ist unbrauchbar, egal wie gut er aussieht.
 
 Kein sechster Bildschirm. Kein Zusammenlegen. Kein Umbenennen.
 
+**App-Struktur von 2.0 (Spec 2026-12-27, nur App):** Statt „Eingabe“ steht links
+ein rotes Plus („Neuer Umstieg“, 52 px rund), daneben Übersicht · Weg ·
+Meldungen in gleich breiten Knöpfen; der aktuelle auf Kartengrau mit 3 px roter
+Marke. Das Plus führt nur zur Eingabe, gerechnet wird mit „Umstieg starten“.
+Das Menü ☰ steht auf jeder Seite oben rechts an derselben Stelle und öffnet ein
+Blatt von rechts (höchstens 360 px); Einstellungen, „Etwas melden“, Einführung
+und Rechtsseiten stehen dort statt in der Eingabe. Was rechts oben beginnt,
+hält 48 px Platz – `geraetematrix/menue.spec.ts` prüft es. Die Website behält
+Leiste, „i“ und Fußzeile.
+
 **`angekommen` fehlt in der Leiste mit Absicht:** Es ist das Ende der Reise, kein
 Ort zum Nachschlagen. Als Dauereintrag lud es dazu ein, mitten im Umstieg
 getroffen zu werden und die laufende Navigation zu beenden. Erreichbar ist der

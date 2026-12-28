@@ -30,6 +30,10 @@ export interface TourSchritt {
   weiterText?: string
 }
 
+/** Derselbe Schritt fuer die App-Struktur von 2.0 (rotes Plus, Menü). */
+export const LEISTE_MIT_PLUS =
+  'Mit dem roten <strong>Plus</strong> gibst du einen neuen Umstieg ein. Daneben springst du zwischen Übersicht, Weg und <strong>Meldungen</strong> – dort stehen Gleiswechsel und Verspätungen.'
+
 export const SCHRITTE: TourSchritt[] = [
   {
     bildschirm: 'eingabe',

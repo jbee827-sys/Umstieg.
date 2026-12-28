@@ -37,3 +37,4 @@ dist-app/
 
 # Geraetematrix (npm run test:geraete): Testbrowser, Fotos, Zwischenablage
 .playwright/
+dist-geraete/

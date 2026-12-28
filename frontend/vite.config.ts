@@ -49,6 +49,12 @@ export default defineConfig(({ mode }) => {
       },
       build: { outDir: 'dist-app' },
     }),
+    // Geraetematrix der App-Struktur: ein Web-Bau, der `?ansicht=app` kennt
+    // (src/plattform/neueStruktur.ts). Wird nie ausgeliefert.
+    ...(mode === 'geraete' && {
+      define: { 'import.meta.env.VITE_UMGEBUNG': JSON.stringify('test') },
+      build: { outDir: 'dist-geraete' },
+    }),
     server: {
       https: zertifikat,
       host: true,

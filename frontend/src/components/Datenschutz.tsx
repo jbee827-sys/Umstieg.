@@ -455,6 +455,8 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
           Gelöscht wird sie, sobald du „Angekommen“ bestätigst; ein neuer
           Umstieg ersetzt sie, und nach 6 Stunden ohne Änderung verwirft die App
           sie beim nächsten Öffnen. Auch sie verlässt dein Gerät dafür nicht.
+          Wählst du im Menü unter „Einstellungen“ ein Gehtempo, merkt sich die
+          App auch dieses eine Wort.
         </p>
         <p>
           <strong>Nutzungszählung nur mit Einwilligung:</strong> Die oben
@@ -481,8 +483,8 @@ export function Datenschutz({ onZurueck }: { onZurueck?: () => void }) {
           „Einstellungen“ → „Anonyme Nutzungszählung“ → „Aus“; danach wird
           nichts mehr gesendet. Deine Antwort merkt sich die App im{' '}
           <code>localStorage</code> als Wort „ja“ oder „nein“ – dort liegen
-          in der App sonst nur die Darstellung und die laufende Reise (siehe
-          „Speicher auf dem Gerät“).
+          in der App sonst nur die Darstellung, dein Gehtempo und die laufende
+          Reise (siehe „Speicher auf dem Gerät“).
         </p>
         <p>
           <strong>Links zu anderen Seiten</strong> (etwa zu den Datenquellen

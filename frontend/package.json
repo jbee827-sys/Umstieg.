@@ -11,7 +11,7 @@
     "build:app-test": "tsc -b && vite build --mode app-test",
     "app:ios": "npm run build:app && cap sync ios",
     "test": "vitest run",
-    "test:geraete": "playwright test",
+    "test:geraete": "vite build --mode geraete --logLevel warn && playwright test",
     "lint": "oxlint && tsc -b --noEmit",
     "preview": "vite preview"
   },

@@ -49,10 +49,10 @@ describe('Eingabe: „Etwas melden"', () => {
     expect(document.activeElement).toBe(knopf)
   })
 
-  it('zeigt den Knopf auch in der App und oeffnet dort den Dialog', async () => {
+  // Seit 2.0 steht „Etwas melden“ in der App im Menü (Kopfmenue.test.tsx).
+  it('zeigt den Knopf in der App nicht - dort steht er im Menü', async () => {
     umgebung.app = true
     zeige()
-    await userEvent.click(screen.getByRole('button', { name: 'Etwas melden' }))
-    screen.getByRole('dialog', { name: 'Etwas melden' })
+    expect(screen.queryByRole('button', { name: 'Etwas melden' })).toBeNull()
   })
 })

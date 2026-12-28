@@ -47,6 +47,8 @@ import type { Bildschirm } from './navigation/bildschirme'
 import { PFAD, bildschirmAusPfad, brauchtReise, startBildschirm } from './navigation/adressen'
 import { rechtsseiteAusPfad, schliesseRechtsseite, useRechtsseite } from './navigation/rechtsseiten'
 import { useMesspunkte } from './analytik/messpunkte'
+import { Kopfmenue } from './components/Kopfmenue'
+import { neueStruktur } from './plattform/neueStruktur'
 import { setzeEinwilligung, sollFragen, useEinwilligung, zaehleInApp } from './analytik/einwilligung'
 import { leereReise, liesReise, schreibeReise } from './sitzung/reisespeicher'
 import { mitUebergang, uebergangsart, type Ausloeser } from './navigation/uebergang'
@@ -1128,8 +1130,21 @@ function App() {
 
   // Die Leiste: einmal gebaut, `Seitenrahmen` stellt sie auf jeder Seite ans
   // Ende des Rahmens. Bis zum 24.12.2026 stand sie hier fuenfmal.
+  const mitMenue = neueStruktur()
+  // Die Einfuehrungstour (einfuehrung/tour.ts) wird erst hier nachgeladen -
+  // mit driver.js und den Beispieldaten. Kein automatischer Start, nichts
+  // gespeichert (Plan Einfuehrungstour).
+  const starteEinfuehrung = () => {
+    setTourLaedt(true)
+    void import('./einfuehrung/tour')
+      .then((tour) => tour.starteTour())
+      .catch(() => undefined)
+      .finally(() => setTourLaedt(false))
+  }
+  const menue = mitMenue ? <Kopfmenue onEinfuehrung={starteEinfuehrung} /> : undefined
   const leiste = (
     <Navileiste
+      mitPlus={mitMenue}
       aktuell={bildschirm}
       hatRoute={route !== null}
       ungelesen={ungelesen(meldungen)}
@@ -1180,7 +1195,7 @@ function App() {
 
   if (bildschirm === 'angekommen' && werte) {
     return (
-      <Seitenrahmen seite="angekommen" oben={meldung} leiste={leiste} lesbar>
+      <Seitenrahmen seite="angekommen" oben={meldung} leiste={leiste} menue={menue} lesbar>
         <Angekommen
           gleis={werte.gleisAb}
           {...(werte.haltestellen ? { ortText: ortsangabe(werte, 'ab') } : {})}
@@ -1210,7 +1225,7 @@ function App() {
       : undefined
     const restSek = vorschau?.restSek
     return (
-      <Seitenrahmen seite="meldungen" oben={meldung} leiste={leiste} lesbar>
+      <Seitenrahmen seite="meldungen" oben={meldung} leiste={leiste} menue={menue} lesbar>
         <Meldungen
           meldungen={meldungen}
           alteRoute={route}
@@ -1230,7 +1245,7 @@ function App() {
     const abgefahren =
       !!werte.abfahrtZeit && heuteUm(werte.abfahrtZeit).getTime() - jetzt < -ABGEFAHREN_KULANZ_MS
     return (
-      <Seitenrahmen seite="dashboard" oben={meldung} leiste={leiste}>
+      <Seitenrahmen seite="dashboard" oben={meldung} leiste={leiste} menue={menue}>
         <Dashboard
           werte={werte}
           pfad={werte.haltestellen ? 'haltestelle' : 'bahnhof'}
@@ -1258,7 +1273,7 @@ function App() {
     return (
       // `app-navigation`: Diese Seite rollt nicht. Kopf oben, Bild im festen
       // Bereich, Schritt-Box und Leiste unten am Rand - siehe App.css.
-      <Seitenrahmen seite="navigation" oben={meldung} leiste={leiste}>
+      <Seitenrahmen seite="navigation" oben={meldung} leiste={leiste} menue={menue}>
         {/* Der Vorbehalt der Datenstufe steht unter dem Titel, nicht daneben:
             Dort bricht „Gleis 12 → Gleis 104" auf 360 px sonst in zwei Zeilen
             um, und die nimmt das feste Bild. */}
@@ -1325,7 +1340,7 @@ function App() {
   // breiten Layout die Tafeln). Kopf und Fusszeile stehen IN ihrem
   // Rollbereich, kommen aber von hier - nur App kennt den Standort.
   return (
-    <Seitenrahmen seite="eingabe" oben={meldung} leiste={leiste}>
+    <Seitenrahmen seite="eingabe" oben={meldung} leiste={leiste} menue={menue}>
       <Eingabe
         laden={laden}
         fehler={fehler}
@@ -1347,25 +1362,19 @@ function App() {
                 <img className="lockup-hell" src="/lockup-zwei-gleise.png" alt="" width={1003} height={181} />
                 <img className="lockup-dunkel" src="/lockup-zwei-gleise-dunkel.png" alt="" width={1003} height={181} />
               </h1>
-              {/* Die Einfuehrungstour (einfuehrung/tour.ts) wird erst hier
-                  nachgeladen - mit driver.js und den Beispieldaten. Kein
-                  automatischer Start, nichts gespeichert (Plan Einfuehrungstour). */}
-              <button
-                type="button"
-                className="tour-knopf"
-                aria-label="Einführung starten"
-                title="Einführung starten"
-                disabled={tourLaedt}
-                onClick={() => {
-                  setTourLaedt(true)
-                  void import('./einfuehrung/tour')
-                    .then((tour) => tour.starteTour())
-                    .catch(() => undefined)
-                    .finally(() => setTourLaedt(false))
-                }}
-              >
-                i
-              </button>
+              {/* In der App steht die Einfuehrung im Menü. */}
+              {!mitMenue && (
+                <button
+                  type="button"
+                  className="tour-knopf"
+                  aria-label="Einführung starten"
+                  title="Einführung starten"
+                  disabled={tourLaedt}
+                  onClick={starteEinfuehrung}
+                >
+                  i
+                </button>
+              )}
               {/* Hinweis auf die App: unter dem „i“, rollt mit dem Kopf
                   (apphinweis/Gluehbirne.tsx). In der App selbst nicht. */}
               <Gluehbirne />
@@ -1426,7 +1435,7 @@ function App() {
             <hr className="trennlinie" />
           </>
         }
-        fuss={<Fusszeile />}
+        fuss={mitMenue ? null : <Fusszeile />}
         onBerechnen={(neueWerte, entwurf) => {
           // Erst sichern, dann rechnen: Scheitert der Abruf, steht die
           // Eingabe trotzdem noch da. Sie ist die Arbeit des Nutzers, nicht

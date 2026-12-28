@@ -1,0 +1,231 @@
+/* Menü der App (Kopfmenue.tsx, Spec 2026-12-27). */
+
+/* ☰ steht auf jeder Seite an derselben Stelle: Der Platz liegt ueber der
+   ganzen Hoehe des Rahmens und nimmt keinen Raum im Aufbau ein; der Knopf
+   haftet darin oben, auch wenn die Seite rollt. */
+.app-mit-menue {
+  position: relative;
+}
+.kopfmenue-platz {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  right: 10px;
+  bottom: 0;
+  width: 44px;
+  /* Ueber dem Inhalt und der Leiste (10), unter der Stoermeldung (50). */
+  z-index: 11;
+  pointer-events: none;
+}
+.kopfmenue-knopf {
+  position: sticky;
+  top: calc(18px + env(safe-area-inset-top));
+  view-transition-name: kopfmenue;
+  /* Eigener Grund: Beim Rollen liegt Inhalt darunter, bei „Angekommen“ Gruen. */
+  background: var(--color-bg);
+  pointer-events: auto;
+}
+.kopfmenue-knopf,
+.kopfmenue-zeichen {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pille);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.kopfmenue-zeichen {
+  background: transparent;
+}
+
+/* Was sonst unter dem Knopf laege, haelt rechts Platz. */
+.app-mit-menue .kopf .lockup,
+.app-mit-menue .routen-kopf,
+.app-mit-menue .stoerung-titel,
+.app-mit-menue .angekommen-flaeche h1,
+.app-mit-menue > .quelle-weg {
+  padding-right: 48px;
+  box-sizing: border-box;
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .app-mit-menue .dashboard-spalte.wahl,
+  .app-mit-menue .tafel-spalte {
+    padding-top: 48px;
+  }
+  .app-mit-menue .angekommen-flaeche h1,
+  .app-mit-menue .stoerung-titel {
+    padding-right: 0;
+  }
+}
+
+.kopfmenue {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(85vw, 360px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.kopfmenue::backdrop {
+  background: color-mix(in srgb, #201e1d 55%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kopfmenue {
+    animation: kopfmenue-ein var(--dauer-ruhig) var(--verlauf-ein);
+  }
+  .kopfmenue::backdrop {
+    animation: kopfmenue-grund var(--dauer-ruhig) var(--verlauf-ein);
+  }
+}
+@keyframes kopfmenue-ein {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes kopfmenue-grund {
+  from {
+    opacity: 0;
+  }
+}
+.kopfmenue-inhalt {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) 20px;
+}
+.kopfmenue-inhalt .feld-hilfe {
+  margin: 8px 0 0;
+}
+.kopfmenue-kopf {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* × steht genau dort, wo vorher ☰ stand. */
+  margin-right: -10px;
+}
+.kopfmenue-kopf h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.222rem;
+  font-weight: 800;
+}
+.kopfmenue-kopf > .kopfmenue-zeichen:first-child {
+  margin-left: -12px;
+}
+.kopfmenue-anmelden {
+  min-height: 48px;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-pille);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kopfmenue-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kopfmenue-liste li {
+  border-bottom: 1px solid var(--color-neutral-300);
+}
+.kopfmenue-zeile {
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.kopfmenue-arbeit {
+  margin: 0;
+  color: var(--color-neutral-700);
+}
+.kopfmenue-fuss {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.kopfmenue-fuss button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-neutral-700);
+  font: inherit;
+  font-size: var(--schrift-label);
+  text-align: left;
+  cursor: pointer;
+}
+.kopfmenue :focus-visible,
+.kopfmenue-knopf:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Leiste mit rotem Plus. Hoehe und Lage der Leiste selbst: App.css. */
+.navileiste-plus {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-right: 4px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pille);
+  background: var(--color-accent);
+  color: var(--color-auf-akzent);
+  cursor: pointer;
+}
+.navileiste-bereich {
+  /* Gleich breit, egal welcher fett ist: sonst rueckt die Leiste auf dem
+     iPhone SE bei jedem Wechsel (geraetematrix). */
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  color: var(--color-neutral-700);
+  font-size: 0.889rem;
+  font-weight: 500;
+}
+@media (max-width: 359px) {
+  .navileiste-bereich {
+    font-size: var(--schrift-label);
+  }
+}
+.navileiste-bereich.aktuell {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.navileiste-bereich.aktuell::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}

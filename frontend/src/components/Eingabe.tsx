@@ -26,9 +26,9 @@ import { EtwasMelden } from './EtwasMelden'
 import type { Umstieg } from '../reise/reisetext'
 import type { EingabeEntwurf } from '../sitzung/eingabespeicher'
 import { meldeFormularAn } from '../einfuehrung/formularstand'
-import { ladeDarstellung, waehleDarstellung, type Darstellung } from '../einstellungen/darstellung'
-import { setzeEinwilligung, useEinwilligung } from '../analytik/einwilligung'
-import { istApp } from '../plattform/istApp'
+import { Einstellungen } from '../einstellungen/Einstellungen'
+import { useGehtempo } from '../einstellungen/gehtempo'
+import { neueStruktur } from '../plattform/neueStruktur'
 import { useGeteilterText, verwirfGeteiltenText } from '../plattform/uebergabe'
 import { useBreitesLayout } from '../aufbau/breite'
 
@@ -140,18 +140,6 @@ function zugzeile(e: TafelEintrag, richtung: 'an' | 'ab'): ReactNode {
   )
 }
 
-const PROFILE: { wert: Gehprofil; label: string }[] = [
-  { wert: 'zuegig', label: 'Zügig' },
-  { wert: 'normal', label: 'Normal' },
-  { wert: 'langsam', label: 'Langsam / Gepäck' },
-]
-
-const DARSTELLUNGEN: { wert: Darstellung; label: string }[] = [
-  { wert: 'system', label: 'System' },
-  { wert: 'hell', label: 'Hell' },
-  { wert: 'dunkel', label: 'Dunkel' },
-]
-
 // Breit (Spec 2026-10-11, BRIEF.md 4): Pflicht sind Bahnhof und die beiden
 // Gleise - als Kacheln mit denselben Woertern wie die Karten der Uebersicht,
 // die Zuege waehlt man in den Tafeln daneben, der Import ist eine Abkuerzung
@@ -190,11 +178,12 @@ export function Eingabe({
   const [gleisAb, setGleisAb] = useState(entwurf?.gleisAb ?? '')
   const [wagenAn, setWagenAn] = useState(entwurf?.wagenAn ?? '')
   const [wagenAb, setWagenAb] = useState(entwurf?.wagenAb ?? '')
-  const [profil, setProfil] = useState<Gehprofil>(entwurf?.profil ?? 'normal')
-  // Keine Reiseangabe, sondern eine Geraeteeinstellung: Sie steht nicht im
-  // Entwurf, sondern im eigenen Speicher (einstellungen/darstellung.ts).
-  const [darstellung, setDarstellung] = useState<Darstellung>(ladeDarstellung)
-  const einwilligung = useEinwilligung()
+  // In der App ist das Gehtempo eine gemerkte Einstellung im Menü, auf der
+  // Website eine Angabe dieser Eingabe (einstellungen/gehtempo.ts).
+  const imMenue = neueStruktur()
+  const gemerktesTempo = useGehtempo()
+  const [eigenesTempo, setProfil] = useState<Gehprofil>(entwurf?.profil ?? 'normal')
+  const profil = imMenue ? gemerktesTempo : eigenesTempo
   const [zugAnkunft, setZugAnkunft] = useState<TafelEintrag | null>(entwurf?.zugAnkunft ?? null)
   const [zugAbfahrt, setZugAbfahrt] = useState<TafelEintrag | null>(entwurf?.zugAbfahrt ?? null)
   // Haltestellenpfad: die Fahrten aus den Haltestellentafeln.
@@ -1186,74 +1175,23 @@ export function Eingabe({
           </>
         )}
 
-        <details className="einstellungen">
-          <summary>Einstellungen</summary>
-          <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld">
-            <label>Gehtempo</label>
-            <div className="wahl-gruppe" role="group" aria-label="Gehtempo">
-              {PROFILE.map((p) => (
-                <button
-                  key={p.wert}
-                  type="button"
-                  className="wahl-knopf"
-                  aria-pressed={profil === p.wert}
-                  onClick={() => setProfil(p.wert)}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld">
-            <label>Darstellung</label>
-            <div className="wahl-gruppe" role="group" aria-label="Darstellung">
-              {DARSTELLUNGEN.map((d) => (
-                <button
-                  key={d.wert}
-                  type="button"
-                  className="wahl-knopf"
-                  aria-pressed={darstellung === d.wert}
-                  onClick={() => {
-                    waehleDarstellung(d.wert)
-                    setDarstellung(d.wert)
-                  }}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          {/* Widerruf der Nutzungszaehlung - nur in der App, wo sie gefragt
-              wird (analytik/einwilligung.ts). */}
-          {istApp() && (
-            <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="feld">
-              <label>Anonyme Nutzungszählung</label>
-              <div className="wahl-gruppe" role="group" aria-label="Anonyme Nutzungszählung">
-                {(['ja', 'nein'] as const).map((wert) => (
-                  <button
-                    key={wert}
-                    type="button"
-                    className="wahl-knopf"
-                    aria-pressed={einwilligung === wert}
-                    onClick={() => setzeEinwilligung(wert)}
-                  >
-                    {wert === 'ja' ? 'Erlaubt' : 'Aus'}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
-        </details>
+        {/* In der App stehen beide im Menü (components/Kopfmenue.tsx). */}
+        {!imMenue && (
+          <>
+            <details className="einstellungen">
+              <summary>Einstellungen</summary>
+              <Einstellungen profil={profil} onProfil={setProfil} />
+            </details>
 
-        {/* „Etwas melden" (Spec 2026-11-10): direkt unter den Einstellungen,
-            linksbuendig. Seit dem 16.11.2026 auch in der App - dazu gehoeren
-            die Angaben „E-Mail-Adresse“ und „Kundensupport“ im App-Datenschutz
-            (PrivacyInfo.xcprivacy, docs/app-store-eintrag.md). */}
-        <div className="etwas-melden-einstieg">
-          <button type="button" className="textknopf" ref={meldenKnopfRef} onClick={() => setMeldenOffen(true)}>
-            Etwas melden
-          </button>
-        </div>
+            {/* „Etwas melden" (Spec 2026-11-10): direkt unter den Einstellungen,
+                linksbuendig. */}
+            <div className="etwas-melden-einstieg">
+              <button type="button" className="textknopf" ref={meldenKnopfRef} onClick={() => setMeldenOffen(true)}>
+                Etwas melden
+              </button>
+            </div>
+          </>
+        )}
 
         {fehler && <div className="fehler-box">{fehler}</div>}
         {fuss}
