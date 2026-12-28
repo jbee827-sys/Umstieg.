@@ -1,12 +1,17 @@
-import cors from '@fastify/cors';
+import cors, { type FastifyCorsOptions } from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, {
   LogController,
   type FastifyError,
   type FastifyInstance,
   type FastifyServerOptions,
+  type FastifyRequest,
 } from 'fastify';
+import { erzeugeCommunityClient, type CommunityClient } from './clients/community.js';
 import { adresseVon } from './core/aufrufer.js';
+import { erzeugeTokenpruefer, type Tokenpruefer } from './core/clerkToken.js';
+import { registriereClerkEreignis, registriereClerkProxy } from './routes/clerk.js';
+import { registriereCommunityRouten } from './routes/community.js';
 import { holeAnlagen } from './clients/fasta.js';
 import { overpassQuery, protokolliereVersuch } from './clients/overpass.js';
 import { erzeugeOverpassPausen } from './clients/overpass-pausen.js';
@@ -79,6 +84,11 @@ export interface AppClients extends ApiClients {
    * keiner; fehlt das Feld, entscheidet `FIREBASE_SERVICE_ACCOUNT`.
    */
   fcmVersand?: Versand | null;
+  /** Community (2.0) - injizierbar fuer Tests; sonst entscheidet die Umgebung. */
+  community?: CommunityClient;
+  pruefeToken?: Tokenpruefer;
+  communityDienst?: CommunityClient;
+  clerkHolen?: typeof fetch;
   /** Reisewachen - injizierbar fuer Tests; ohne Angabe aus Ueberwachung und Versand gebaut. */
   reisewachen?: Reisewachen | null;
 }
@@ -135,6 +145,10 @@ const GRENZEN: Record<string, number> = {
   // Reisewache (Konzept Mitteilungen 6.1): An- und Abmelden teilen sich den
   // Zaehler. Die App meldet bei jedem Oeffnen neu an, gedrosselt auf 10 s.
   '/api/mitteilungen/reise': 20,
+  // Schreibweg der Website (Spec 2026-12-28); je Konto zaehlt die Route selbst.
+  '/api/community/:funktion': 30,
+  // Clerks Skript fragt beim Anmelden mehrmals kurz hintereinander.
+  '/__clerk/v1/*': 120,
 };
 
 /** Fuer alles, was keine eigene Grenze hat. */
@@ -219,11 +233,16 @@ export function buildApp(
     .split(',')
     .map((h) => h.trim())
     .filter(Boolean);
+  const webHerkuenfte = erlaubteHerkuenfte.filter((h) => h.startsWith('https://'));
   if (erlaubteHerkuenfte.length > 0) {
     // POST fuer /api/zaehle (Nutzungszaehlung der App, routes/zaehler.ts),
     // /api/meldung („Etwas melden", routes/meldung.ts);
     // PUT und DELETE fuer das An- und Abmelden der Reise (routes/mitteilungen.ts).
-    app.register(cors, { origin: erlaubteHerkuenfte, methods: ['GET', 'POST', 'PUT', 'DELETE'] });
+    app.register(cors, () => (req: FastifyRequest, fertig: (fehler: Error | null, o: FastifyCorsOptions) => void) =>
+      fertig(null, req.url.startsWith('/__clerk/')
+        ? // Clerks Sitzung lebt in Cookies - nur hier, nur fuer die Websites.
+          { origin: webHerkuenfte, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], exposedHeaders: ['authorization'] }
+        : { origin: erlaubteHerkuenfte, methods: ['GET', 'POST', 'PUT', 'DELETE'] }));
   }
 
   /**
@@ -410,6 +429,18 @@ export function buildApp(
    */
   app.register(async (instanz) => {
     instanz.get('/api/health', async () => ({ status: 'ok' }));
+
+    // Community (2.0): Jeder Teil nur, wenn alles dafuer eingerichtet ist.
+    const env = (name: string) => process.env[name]?.trim() || undefined;
+    const [sbUrl, sbSchluessel, sbGeheim, aussteller] = [env('SUPABASE_URL'), env('SUPABASE_PUBLISHABLE_KEY'), env('SUPABASE_SECRET_KEY'), env('CLERK_ISSUER')];
+    const community = clients.community ?? (sbUrl && sbSchluessel ? erzeugeCommunityClient(sbUrl, sbSchluessel) : undefined);
+    const pruefeToken = clients.pruefeToken ?? (aussteller ? erzeugeTokenpruefer(aussteller) : undefined);
+    if (community && pruefeToken) registriereCommunityRouten(instanz, { community, pruefeToken, herkuenfte: webHerkuenfte });
+    const dienst = clients.communityDienst ?? (sbUrl && sbGeheim ? erzeugeCommunityClient(sbUrl, sbGeheim) : undefined);
+    const ereignisGeheimnis = env('CLERK_WEBHOOK_SECRET');
+    if (dienst && ereignisGeheimnis) registriereClerkEreignis(instanz, { geheimnis: ereignisGeheimnis, dienst });
+    const [proxyUrl, clerkGeheimnis] = [env('CLERK_PROXY_URL'), env('CLERK_SECRET_KEY')];
+    if (proxyUrl && clerkGeheimnis) registriereClerkProxy(instanz, { proxyUrl, geheimnis: clerkGeheimnis, ...(clients.clerkHolen && { holen: clients.clerkHolen }) });
 
     // EIN Pausenzustand fuer Vordergrund und Erneuerung (Spec 2026-10-14):
     // Wer uns abweist, bekommt auch von der naechsten Nutzeranfrage keine.

@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(54);
+select plan(57);
 select test.um('2027-01-10 12:00+01');
 select test.konto(k) from unnest(array['autor', 'k1', 'k2', 'k3', 'k4', 'mod', 'mod2']) k;
 select test.konto('jung', '1 day'); select test.konto('chef', '30 days', 'verwaltung');
@@ -78,6 +78,9 @@ select is(test.als('chef', $$select einstellwert_setzen('hinweis_tage_aufzug', '
 select is(test.als('chef', $$select einstellwert_setzen('community_aktiv', '5')$$), 'FEHLER angabe_ungueltig', 'falsche Art');
 select is(test.als('chef', $$select wort_setzen('Testschimpf', 'teil', true)$$), '', 'Wort ergaenzen');
 select ok(intern.wort_gesperrt('testschimpf'), 'wirkt sofort');
+select is(test.als('autor', $$select konto_entfernen('autor')$$), 'FEHLER 42501', 'Konto entfernt sich nicht selbst');
+select is(test.als(null, $$select konto_entfernen('autor')$$, null, 'service_role'), 'true', 'Backend entfernt');
+select ok((select count(*) > 0 and bool_and(autor_id is null) from intern.beitrag), 'Beitraege bleiben ohne Namen');
 select test.weiter('13 months'); select intern.zeitlauf(); select is((select count(*)::int from intern.moderation), 0, 'Protokoll nach 12 Monaten geloescht');
 select * from finish();
 rollback;

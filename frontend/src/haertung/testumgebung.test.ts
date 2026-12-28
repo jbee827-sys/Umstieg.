@@ -23,8 +23,8 @@ const hier = dirname(fileURLToPath(import.meta.url))
 const vercel = JSON.parse(readFileSync(resolve(hier, '../../../vercel.json'), 'utf-8')) as { headers: Regel[] }
 
 const nurHost = (r: Regel['has']) => r?.some((b) => b.type === 'host' && b.value === TESTADRESSE) ?? false
-const produktion = vercel.headers.find((r) => r.source === '/(.*)' && nurHost(r.missing))
-const test = vercel.headers.find((r) => r.source === '/(.*)' && nurHost(r.has))
+const produktion = vercel.headers.find((r) => r.source === '/((?!(?:anmelden|konto)$).*)' && nurHost(r.missing))
+const test = vercel.headers.find((r) => r.source === '/((?!(?:anmelden|konto)$).*)' && nurHost(r.has))
 const kopf = (r: Regel | undefined, k: string) => r?.headers.find((h) => h.key === k)?.value
 
 describe('Köpfe der Testadresse in vercel.json', () => {
@@ -33,9 +33,10 @@ describe('Köpfe der Testadresse in vercel.json', () => {
     expect(test).toBeDefined()
   })
 
-  it('setzt die CSP nur in genau diesen beiden Regeln', () => {
+  it('setzt die CSP sonst nur auf /anmelden und /konto (csp-anmelden.test.ts)', () => {
     const mitCsp = vercel.headers.filter((r) => kopf(r, 'Content-Security-Policy'))
-    expect(mitCsp).toEqual([produktion, test])
+    expect(mitCsp.slice(0, 2)).toEqual([produktion, test])
+    expect(mitCsp.slice(2).map((r) => r.source)).toEqual(['/(anmelden|konto)', '/(anmelden|konto)'])
   })
 
   it('hält die Testadresse aus Suchmaschinen heraus', () => {
@@ -52,7 +53,8 @@ describe('Köpfe der Testadresse in vercel.json', () => {
   it('weicht sonst nicht von der Produktion ab', () => {
     const erwartet = kopf(produktion, 'Content-Security-Policy')!.replace(
       'https://umstieg-backend.fly.dev',
-      'https://api-test.umstieg.online',
+      // Clerks Testinstanz laeuft ohne Proxy unter ihrer eigenen Adresse.
+      'https://api-test.umstieg.online https://*.clerk.accounts.dev',
     )
     expect(kopf(test, 'Content-Security-Policy')).toBe(erwartet)
     const ohne = (r: Regel | undefined) => r?.headers.filter((h) => !['Content-Security-Policy', 'X-Robots-Tag'].includes(h.key))

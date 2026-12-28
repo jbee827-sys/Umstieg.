@@ -8,14 +8,14 @@ insert into soll select n, 'konto' from unnest(array['mein_profil', 'profil_anle
   'blockieren', 'beitrag_anlegen', 'beitrag_aendern', 'beitrag_loeschen', 'meine_beitraege', 'hinweis_geben', 'hinweis_erledigt', 'reagieren', 'beitrag_melden',
   'meine_mitteilungen', 'mitteilung_gelesen', 'widersprechen', 'moderation_liste', 'beitrag_entscheiden', 'hinweis_entscheiden', 'konto_sperren', 'konto_entsperren',
   'moderator_setzen', 'einstellwert_setzen', 'wort_setzen']) n;
-insert into soll values ('gast_melden', 'backend');
+insert into soll values ('gast_melden', 'backend'), ('konto_entfernen', 'backend');
 -- Von Supabase selbst oder einer Erweiterung angelegte Funktionen zaehlen nicht.
 create temp view ist as select p.oid, p.proname::text as name, p.prosecdef, p.proconfig from pg_proc p where p.pronamespace = 'public'::regnamespace
   and p.proname <> 'rls_auto_enable' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e');
 
 select plan(24);
 select set_eq('select name from ist', 'select name from soll', 'Schnittstelle ist genau diese Liste');
-select is((select count(*)::int from ist), 32, 'keine Ueberladungen');
+select is((select count(*)::int from ist), 33, 'keine Ueberladungen');
 select is_empty($$select i.name from ist i join soll s using (name) where has_function_privilege('anon', i.oid, 'execute') <> (s.wer = 'alle')$$, 'Gast: nur Lesen');
 select is_empty($$select i.name from ist i join soll s using (name) where has_function_privilege('authenticated', i.oid, 'execute') <> (s.wer in ('alle', 'konto'))$$, 'Konto');
 select is_empty($$select i.name from ist i join soll s using (name) where has_function_privilege('service_role', i.oid, 'execute') <> (s.wer in ('alle', 'backend'))$$, 'Backend');

@@ -35,7 +35,7 @@ function csp(): string {
   const config = JSON.parse(readFileSync(vercelJsonPfad, 'utf-8')) as {
     headers: { source: string; headers: { key: string; value: string }[] }[]
   }
-  const regel = config.headers.find((h) => h.source === '/(.*)')
+  const regel = config.headers.find((h) => h.source === '/((?!(?:anmelden|konto)$).*)')
   const eintrag = regel?.headers.find((h) => h.key === 'Content-Security-Policy')
   if (!eintrag) throw new Error('Content-Security-Policy-Header fehlt in vercel.json')
   return eintrag.value

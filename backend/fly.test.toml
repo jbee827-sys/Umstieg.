@@ -15,7 +15,8 @@
 # Secrets (nie aus fly.toml uebernehmen, nie Produktionswerte fuer Supabase/R2):
 #   CORS_ORIGIN=https://test.umstieg.online,capacitor://localhost (App!), DB_CLIENT_ID, DB_CLIENT_SECRET,
 #   MOTIS_KONTAKT, SMTP_*, MELDUNG_AN, FIREBASE_SERVICE_ACCOUNT,
-#   spaeter Supabase-, Clerk- und R2-Testzugaenge.
+#   CLERK_ISSUER, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (Schreibweg der Website),
+#   spaeter CLERK_WEBHOOK_SECRET, SUPABASE_SECRET_KEY und R2-Testzugaenge.
 #
 # Ab hier wie fly.toml:
 # Fly.io-Konfiguration fuer das Backend. Der App-Name steht unten und wird
